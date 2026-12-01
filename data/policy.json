@@ -24,8 +24,8 @@
       "status": "official",
       "title": "Visa services may still be limited",
       "label": "Services may be limited",
-      "summary": "In February 2026, the U.S. Embassy in Beirut stopped normal visa services. Some immigration firms now say services have started again, but we could not find a State Department notice, so check the embassy's website.",
-      "body": "On February 23, 2026, the State Department ordered the non-emergency staff of the U.S. Embassy in Beirut to leave. Its notice of February 25, 2026, which is still posted, says that routine visa processing is not currently available at the embassy, which is giving priority to emergency services for U.S. citizens. Applicants who had an interview in Beirut are to be emailed a new, later date.\n\nSince its April 2 update, the State Department's scheduling tool has given Beirut the same month for spouses, children and parents of U.S. citizens: February 2026. In October 2026, two immigration firms wrote that the embassy has started all routine visa services again. We could not find a State Department notice about this. Check lb.usembassy.gov/visas for the embassy's current status.",
+      "summary": "In February 2026, the U.S. Embassy in Beirut stopped normal visa services. Its website now says routine processing of nonimmigrant (temporary) visas has started again, and for immigrant visas it sends readers to the State Department's website.",
+      "body": "On February 23, 2026, the State Department ordered the non-emergency staff of the U.S. Embassy in Beirut to leave. Its notice of February 25, 2026, which is still posted, says that routine visa processing is not currently available at the embassy, which is giving priority to emergency services for U.S. citizens. Applicants who had an interview in Beirut are to be emailed a new, later date.\n\nSince its April 2 update, the State Department's scheduling tool has given Beirut the same month for spouses, children and parents of U.S. citizens: February 2026. In October 2026, two immigration firms wrote that the embassy has started all routine visa services again.\n\nOn December 1, 2026, the embassy's visa page said: \"The U.S. Embassy in Lebanon has resumed routine nonimmigrant visa processing.\" Nonimmigrant visas are temporary visas, such as visitor and student visas. For immigrant visas, the page tells readers to read more at travel.state.gov. Check lb.usembassy.gov/visas for the embassy's current status.",
       "scope": { "posts": ["beirut"] },
       "overridesSchedule": true,
       "start": "2026-02-25",
@@ -36,6 +36,10 @@
           "url": "https://travel.state.gov/content/travel/en/News/visas-news/limited-services-available-at-the-us-embassy-in-lebanon.html"
         },
         {
+          "label": "U.S. Embassy in Lebanon: Visas (as of December 1, 2026)",
+          "url": "https://lb.usembassy.gov/visas/"
+        },
+        {
           "label": "Boundless: Current Status of U.S. Visa Services By Country (October 14, 2026)",
           "url": "https://www.boundless.com/blog/us-embassy-and-consulate-statuses"
         },
@@ -44,7 +48,7 @@
           "url": "https://www.jeelani-law.com/articles/us-visa-services-by-country-october-2026"
         }
       ],
-      "lastChecked": "2026-11-24"
+      "lastChecked": "2026-12-01"
     },
     {
       "id": "khartoum-no-consular-operations",
