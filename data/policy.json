@@ -25,7 +25,7 @@
       "title": "Visa services may still be limited",
       "label": "Services may be limited",
       "summary": "In February 2026, the U.S. Embassy in Beirut stopped normal visa services. Its website now says routine processing of nonimmigrant (temporary) visas has started again, and for immigrant visas it sends readers to the State Department's website.",
-      "body": "On February 23, 2026, the State Department ordered the non-emergency staff of the U.S. Embassy in Beirut to leave. Its notice of February 25, 2026, which is still posted, says that routine visa processing is not currently available at the embassy, which is giving priority to emergency services for U.S. citizens. Applicants who had an interview in Beirut are to be emailed a new, later date.\n\nSince its April 2 update, the State Department's scheduling tool has given Beirut the same month for spouses, children and parents of U.S. citizens: February 2026. In October 2026, two immigration firms wrote that the embassy has started all routine visa services again.\n\nOn December 1, 2026, the embassy's visa page said: \"The U.S. Embassy in Lebanon has resumed routine nonimmigrant visa processing.\" Nonimmigrant visas are temporary visas, such as visitor and student visas. For immigrant visas, the page tells readers to read more at travel.state.gov. Check lb.usembassy.gov/visas for the embassy's current status.",
+      "body": "On February 23, 2026, the State Department ordered the non-emergency staff of the U.S. Embassy in Beirut to leave. Its notice of February 25, 2026, which is still posted, says that routine visa processing is not currently available at the embassy, which is giving priority to emergency services for U.S. citizens. Applicants who had an interview in Beirut are to be emailed a new, later date.\n\nSince its April 2 update, the State Department's scheduling tool has given Beirut the same month for spouses, children and parents of U.S. citizens: February 2026.\n\nOn December 1, 2026, the embassy's visa page said: \"The U.S. Embassy in Lebanon has resumed routine nonimmigrant visa processing.\" Nonimmigrant visas are temporary visas, such as visitor and student visas. In early December 2026, two immigration firms wrote the same. None of them says that immigrant visa services have started again. For immigrant visas, the embassy's page tells readers to read more at travel.state.gov. Check lb.usembassy.gov/visas for the embassy's current status.",
       "scope": { "posts": ["beirut"] },
       "overridesSchedule": true,
       "start": "2026-02-25",
@@ -40,12 +40,12 @@
           "url": "https://lb.usembassy.gov/visas/"
         },
         {
-          "label": "Boundless: Current Status of U.S. Visa Services By Country (October 14, 2026)",
+          "label": "Boundless: Current Status of U.S. Visa Services By Country (December 4, 2026)",
           "url": "https://www.boundless.com/blog/us-embassy-and-consulate-statuses"
         },
         {
-          "label": "Jeelani Law Firm: U.S. Visa Services By Country, October 2026 Update (October 22, 2026)",
-          "url": "https://www.jeelani-law.com/articles/us-visa-services-by-country-october-2026"
+          "label": "Jeelani Law Firm: U.S. Visa Services By Country, December 2026 Update (December 7, 2026)",
+          "url": "https://www.jeelani-law.com/articles/us-visa-services-by-country-december-2026"
         }
       ],
       "lastChecked": "2026-12-01"
@@ -79,7 +79,7 @@
       "title": "Visa services may still be limited",
       "label": "Services may be limited",
       "summary": "In February 2026, the U.S. Embassy in Jerusalem and its office in Tel Aviv stopped normal visa services. Some immigration firms say services have started again, but we could not find a State Department notice, so check the embassy's website.",
-      "body": "On February 27, 2026, after allowing non-emergency staff to leave Israel, the State Department said that routine visa processing was not currently available at the U.S. Embassy in Jerusalem and its Branch Office in Tel Aviv. It said applicants with interviews from March 2 to 6 would get an email about a new date when services started again. The notice is still posted, unchanged, and does not say if services have started again.\n\nThe State Department's scheduling tool has since moved the month it gives Jerusalem for spouses, children and parents of U.S. citizens: from February 2026 in its April 2 update to August 2026 in its September 23 update. In October 2026, two immigration firms wrote that the embassy and the Tel Aviv office have started all routine visa services again. We could not find a State Department notice about this. Check il.usembassy.gov/visas for the embassy's current status.",
+      "body": "On February 27, 2026, after allowing non-emergency staff to leave Israel, the State Department said that routine visa processing was not currently available at the U.S. Embassy in Jerusalem and its Branch Office in Tel Aviv. It said applicants with interviews from March 2 to 6 would get an email about a new date when services started again. The notice is still posted, unchanged, and does not say if services have started again.\n\nThe State Department's scheduling tool has since moved the month it gives Jerusalem for spouses, children and parents of U.S. citizens: from February 2026 in its April 2 update to August 2026 in its September 23 update. In early December 2026, two immigration firms wrote that the embassy and the Tel Aviv office are open for routine visa services. We could not find a State Department notice about this. Check il.usembassy.gov/visas for the embassy's current status.",
       "scope": { "posts": ["jerusalem", "tel-aviv"] },
       "start": "2026-02-27",
       "end": null,
@@ -89,12 +89,12 @@
           "url": "https://travel.state.gov/content/travel/en/News/visas-news/limited-visa-services-available-at-us-embassy-in-jerusalem-and-branch-office-in-tel-aviv.html"
         },
         {
-          "label": "Boundless: Current Status of U.S. Visa Services By Country (October 14, 2026)",
+          "label": "Boundless: Current Status of U.S. Visa Services By Country (December 4, 2026)",
           "url": "https://www.boundless.com/blog/us-embassy-and-consulate-statuses"
         },
         {
-          "label": "Jeelani Law Firm: U.S. Visa Services By Country, October 2026 Update (October 22, 2026)",
-          "url": "https://www.jeelani-law.com/articles/us-visa-services-by-country-october-2026"
+          "label": "Jeelani Law Firm: U.S. Visa Services By Country, December 2026 Update (December 7, 2026)",
+          "url": "https://www.jeelani-law.com/articles/us-visa-services-by-country-december-2026"
         }
       ],
       "lastChecked": "2026-12-01"
