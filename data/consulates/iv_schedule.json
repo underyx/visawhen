@@ -6832,6 +6832,860 @@
         "preference": "2026-11",
         "employment": "2026-11"
       }
+    },
+    "2026-12-08": {
+      "abidjan": {
+        "name": "Abidjan",
+        "relative": "2026-03",
+        "preference": "2026-07",
+        "employment": "2026-12"
+      },
+      "abu-dhabi": {
+        "name": "Abu Dhabi",
+        "relative": "2025-03",
+        "preference": "2025-07",
+        "employment": "2023-10"
+      },
+      "accra": {
+        "name": "Accra",
+        "relative": "2024-03",
+        "preference": "2023-11",
+        "employment": "2023-11"
+      },
+      "addis-ababa": {
+        "name": "Addis Ababa",
+        "relative": "2025-07",
+        "preference": "2025-07",
+        "employment": "2026-12"
+      },
+      "algiers": {
+        "name": "Algiers",
+        "relative": "2026-07",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "almaty": {
+        "name": "Almaty",
+        "relative": "2026-07",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "amman": {
+        "name": "Amman",
+        "relative": "2025-10",
+        "preference": "2023-08",
+        "employment": "2026-09"
+      },
+      "amsterdam": {
+        "name": "Amsterdam",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "ankara": {
+        "name": "Ankara",
+        "relative": "2025-03",
+        "preference": "2023-09",
+        "employment": "2026-06"
+      },
+      "antananarivo": {
+        "name": "Antananarivo",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "ashgabat": {
+        "name": "Ashgabat",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "asmara": {
+        "name": "Asmara",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "asuncion": {
+        "name": "Asuncion",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "athens": {
+        "name": "Athens",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "auckland": {
+        "name": "Auckland",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "baghdad": {
+        "name": "Baghdad",
+        "relative": "2025-11",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "bangkok": {
+        "name": "Bangkok",
+        "relative": "2026-06",
+        "preference": "2026-12",
+        "employment": "2026-06"
+      },
+      "beirut": {
+        "name": "Beirut",
+        "relative": "2026-02",
+        "preference": "2024-10",
+        "employment": "2026-12"
+      },
+      "belgrade": {
+        "name": "Belgrade",
+        "relative": "2026-08",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "belmopan": {
+        "name": "Belmopan",
+        "relative": "2026-08",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "bern": {
+        "name": "Bern",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "bishkek": {
+        "name": "Bishkek",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "bogota": {
+        "name": "Bogota",
+        "relative": "2026-02",
+        "preference": "2025-09",
+        "employment": "2023-12"
+      },
+      "bratislava": {
+        "name": "Bratislava",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "brazzaville": {
+        "name": "Brazzaville",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "bridgetown": {
+        "name": "Bridgetown",
+        "relative": "2026-06",
+        "preference": "2026-07",
+        "employment": "2026-12"
+      },
+      "brussels": {
+        "name": "Brussels",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "bucharest": {
+        "name": "Bucharest",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "budapest": {
+        "name": "Budapest",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "buenos-aires": {
+        "name": "Buenos Aires",
+        "relative": "2026-07",
+        "preference": "2026-10",
+        "employment": "2026-06"
+      },
+      "bujumbura": {
+        "name": "Bujumbura",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "cairo": {
+        "name": "Cairo",
+        "relative": "2026-02",
+        "preference": "2026-02",
+        "employment": "2026-12"
+      },
+      "casablanca": {
+        "name": "Casablanca",
+        "relative": "2025-12",
+        "preference": "2025-12",
+        "employment": "2026-12"
+      },
+      "chisinau": {
+        "name": "Chisinau",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "ciudad-juarez": {
+        "name": "Ciudad Juarez",
+        "relative": "2024-01",
+        "preference": "2023-08",
+        "employment": "2023-07"
+      },
+      "colombo": {
+        "name": "Colombo",
+        "relative": "2026-08",
+        "preference": "2026-12",
+        "employment": "2026-07"
+      },
+      "cotonou": {
+        "name": "Cotonou",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "dakar": {
+        "name": "Dakar",
+        "relative": "2026-06",
+        "preference": "2026-06",
+        "employment": "2026-12"
+      },
+      "dar-es-salaam": {
+        "name": "Dar Es Salaam",
+        "relative": "2025-10",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "dhaka": {
+        "name": "Dhaka",
+        "relative": "2025-08",
+        "preference": "2021-12",
+        "employment": "2022-09"
+      },
+      "djibouti": {
+        "name": "Djibouti",
+        "relative": "2025-06",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "doha": {
+        "name": "Doha",
+        "relative": "2024-10",
+        "preference": "2026-12",
+        "employment": "2023-10"
+      },
+      "dublin": {
+        "name": "Dublin",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "dushanbe": {
+        "name": "Dushanbe",
+        "relative": "2025-06",
+        "preference": "2025-06",
+        "employment": "2026-12"
+      },
+      "frankfurt": {
+        "name": "Frankfurt",
+        "relative": "2026-06",
+        "preference": "2026-12",
+        "employment": "2026-05"
+      },
+      "freetown": {
+        "name": "Freetown",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "georgetown": {
+        "name": "Georgetown",
+        "relative": "2026-03",
+        "preference": "2025-02",
+        "employment": "2026-12"
+      },
+      "guangzhou": {
+        "name": "Guangzhou",
+        "relative": "2026-04",
+        "preference": "2025-03",
+        "employment": "2023-08"
+      },
+      "guatemala-city": {
+        "name": "Guatemala City",
+        "relative": "2025-07",
+        "preference": "2026-06",
+        "employment": "2026-12"
+      },
+      "guayaquil": {
+        "name": "Guayaquil",
+        "relative": "2025-09",
+        "preference": "2026-06",
+        "employment": "2026-12"
+      },
+      "hamilton": {
+        "name": "Hamilton",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "hanoi": {
+        "name": "Hanoi",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "harare": {
+        "name": "Harare",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "havana": {
+        "name": "Havana",
+        "relative": "2025-12",
+        "preference": "2022-10",
+        "employment": "2026-12"
+      },
+      "helsinki": {
+        "name": "Helsinki",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "ho-chi-minh-city": {
+        "name": "Ho Chi Minh City",
+        "relative": "2026-05",
+        "preference": "2025-01",
+        "employment": "2023-05"
+      },
+      "hong-kong": {
+        "name": "Hong Kong",
+        "relative": "2026-07",
+        "preference": "2026-07",
+        "employment": "2026-07"
+      },
+      "islamabad": {
+        "name": "Islamabad",
+        "relative": "2025-09",
+        "preference": "2024-10",
+        "employment": "2026-05"
+      },
+      "jakarta": {
+        "name": "Jakarta",
+        "relative": "2026-07",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "jerusalem": {
+        "name": "Jerusalem",
+        "relative": "2026-08",
+        "preference": "2025-06",
+        "employment": "2026-12"
+      },
+      "johannesburg": {
+        "name": "Johannesburg",
+        "relative": "2025-07",
+        "preference": "2025-03",
+        "employment": "2023-08"
+      },
+      "kabul": {
+        "name": "Kabul",
+        "relative": null,
+        "preference": null,
+        "employment": null
+      },
+      "kampala": {
+        "name": "Kampala",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "kathmandu": {
+        "name": "Kathmandu",
+        "relative": "2025-12",
+        "preference": "2026-01",
+        "employment": "2026-01"
+      },
+      "khartoum": {
+        "name": "Khartoum",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "kigali": {
+        "name": "Kigali",
+        "relative": "2026-01",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "kingston": {
+        "name": "Kingston",
+        "relative": "2026-04",
+        "preference": "2024-03",
+        "employment": "2026-04"
+      },
+      "kinshasa": {
+        "name": "Kinshasa",
+        "relative": "2025-05",
+        "preference": "2025-10",
+        "employment": "2026-12"
+      },
+      "kuala-lumpur": {
+        "name": "Kuala Lumpur",
+        "relative": "2026-08",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "kuwait-city": {
+        "name": "Kuwait",
+        "relative": "2026-03",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "kyiv": {
+        "name": "Kyiv",
+        "relative": "2026-10",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "la-paz": {
+        "name": "La Paz",
+        "relative": "2026-07",
+        "preference": "2026-09",
+        "employment": "2026-12"
+      },
+      "lagos": {
+        "name": "Lagos",
+        "relative": "2025-05",
+        "preference": "2025-07",
+        "employment": "2025-02"
+      },
+      "libreville": {
+        "name": "Libreville",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "lilongwe": {
+        "name": "Lilongwe",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "lima": {
+        "name": "Lima",
+        "relative": "2026-03",
+        "preference": "2025-04",
+        "employment": "2026-12"
+      },
+      "ljubljana": {
+        "name": "Ljubljana",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "lome": {
+        "name": "Lome",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "london": {
+        "name": "London",
+        "relative": "2026-06",
+        "preference": "2026-03",
+        "employment": "2026-02"
+      },
+      "luanda": {
+        "name": "Luanda",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "lusaka": {
+        "name": "Lusaka",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "madrid": {
+        "name": "Madrid",
+        "relative": "2026-07",
+        "preference": "2026-03",
+        "employment": "2026-03"
+      },
+      "managua": {
+        "name": "Managua",
+        "relative": "2026-07",
+        "preference": "2026-07",
+        "employment": "2026-12"
+      },
+      "manama": {
+        "name": "Manama",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "manila": {
+        "name": "Manila",
+        "relative": "2026-02",
+        "preference": "2021-06",
+        "employment": "2023-05"
+      },
+      "monrovia": {
+        "name": "Monrovia",
+        "relative": "2024-10",
+        "preference": "2025-09",
+        "employment": "2026-12"
+      },
+      "montevideo": {
+        "name": "Montevideo",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "montreal": {
+        "name": "Montreal",
+        "relative": "2026-04",
+        "preference": "2025-09",
+        "employment": "2026-05"
+      },
+      "moscow": {
+        "name": "Moscow",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "mumbai": {
+        "name": "Mumbai (Bombay)",
+        "relative": "2026-03",
+        "preference": "2025-02",
+        "employment": "2026-04"
+      },
+      "muscat": {
+        "name": "Muscat",
+        "relative": "2025-06",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "naha": {
+        "name": "Naha",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "nairobi": {
+        "name": "Nairobi",
+        "relative": "2025-07",
+        "preference": "2024-11",
+        "employment": "2024-02"
+      },
+      "naples": {
+        "name": "Naples",
+        "relative": "2026-04",
+        "preference": "2026-12",
+        "employment": "2026-03"
+      },
+      "nassau": {
+        "name": "Nassau",
+        "relative": "2022-11",
+        "preference": "2022-12",
+        "employment": "2026-12"
+      },
+      "new-delhi": {
+        "name": "New Delhi",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "niamey": {
+        "name": "Niamey",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "nicosia": {
+        "name": "Nicosia",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "ouagadougou": {
+        "name": "Ouagadougou",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "panama-city": {
+        "name": "Panama City",
+        "relative": "2026-06",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "paris": {
+        "name": "Paris",
+        "relative": "2026-07",
+        "preference": "2026-12",
+        "employment": "2026-06"
+      },
+      "phnom-penh": {
+        "name": "Phnom Penh",
+        "relative": "2025-11",
+        "preference": "2023-09",
+        "employment": "2023-06"
+      },
+      "port-au-prince": {
+        "name": "Port Au Prince",
+        "relative": "2021-06",
+        "preference": "2020-08",
+        "employment": "2026-12"
+      },
+      "port-moresby": {
+        "name": "Port Moresby",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "port-of-spain": {
+        "name": "Port Of Spain",
+        "relative": "2026-07",
+        "preference": "2026-07",
+        "employment": "2026-07"
+      },
+      "prague": {
+        "name": "Prague",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "praia": {
+        "name": "Praia",
+        "relative": "2026-07",
+        "preference": "2026-02",
+        "employment": "2026-12"
+      },
+      "pristina": {
+        "name": "Pristina",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "rangoon": {
+        "name": "Rangoon",
+        "relative": "2026-07",
+        "preference": "2026-06",
+        "employment": "2026-12"
+      },
+      "reykjavik": {
+        "name": "Reykjavik",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "riga": {
+        "name": "Riga",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "rio-de-janeiro": {
+        "name": "Rio De Janeiro",
+        "relative": "2026-06",
+        "preference": "2025-09",
+        "employment": "2025-09"
+      },
+      "riyadh": {
+        "name": "Riyadh",
+        "relative": "2025-06",
+        "preference": "2024-10",
+        "employment": "2023-10"
+      },
+      "san-jose": {
+        "name": "San Jose",
+        "relative": "2026-07",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "san-salvador": {
+        "name": "San Salvador",
+        "relative": "2025-02",
+        "preference": "2025-07",
+        "employment": "2026-12"
+      },
+      "santiago": {
+        "name": "Santiago",
+        "relative": "2026-07",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "santo-domingo": {
+        "name": "Santo Domingo",
+        "relative": "2025-02",
+        "preference": "2024-02",
+        "employment": "2025-05"
+      },
+      "sarajevo": {
+        "name": "Sarajevo",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "seoul": {
+        "name": "Seoul",
+        "relative": "2026-07",
+        "preference": "2026-02",
+        "employment": "2023-11"
+      },
+      "singapore": {
+        "name": "Singapore",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "skopje": {
+        "name": "Skopje",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "sofia": {
+        "name": "Sofia",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "stockholm": {
+        "name": "Stockholm",
+        "relative": "2026-04",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "suva": {
+        "name": "Suva",
+        "relative": "2026-03",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "sydney": {
+        "name": "Sydney",
+        "relative": "2026-04",
+        "preference": "2026-12",
+        "employment": "2026-01"
+      },
+      "taipei": {
+        "name": "Taipei",
+        "relative": "2026-03",
+        "preference": "2025-08",
+        "employment": "2025-06"
+      },
+      "tallinn": {
+        "name": "Tallinn",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "tashkent": {
+        "name": "Tashkent",
+        "relative": "2025-11",
+        "preference": "2026-01",
+        "employment": "2026-12"
+      },
+      "tbilisi": {
+        "name": "Tbilisi",
+        "relative": "2026-07",
+        "preference": "2026-09",
+        "employment": "2026-12"
+      },
+      "tegucigalpa": {
+        "name": "Tegucigalpa",
+        "relative": "2025-04",
+        "preference": "2026-04",
+        "employment": "2026-12"
+      },
+      "tirana": {
+        "name": "Tirana",
+        "relative": "2026-06",
+        "preference": "2026-01",
+        "employment": "2026-12"
+      },
+      "tokyo": {
+        "name": "Tokyo",
+        "relative": "2026-10",
+        "preference": "2026-12",
+        "employment": "2026-06"
+      },
+      "tunis": {
+        "name": "Tunis",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "ulaanbaatar": {
+        "name": "Ulaanbataar",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "vancouver": {
+        "name": "Vancouver",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "vienna": {
+        "name": "Vienna",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "vientiane": {
+        "name": "Vientiane",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "vilnius": {
+        "name": "Vilnius",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      },
+      "warsaw": {
+        "name": "Warsaw",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-06"
+      },
+      "yaounde": {
+        "name": "Yaounde",
+        "relative": "2026-05",
+        "preference": "2026-06",
+        "employment": "2026-12"
+      },
+      "yerevan": {
+        "name": "Yerevan",
+        "relative": "2025-03",
+        "preference": "2025-08",
+        "employment": "2025-03"
+      },
+      "zagreb": {
+        "name": "Zagreb",
+        "relative": "2026-12",
+        "preference": "2026-12",
+        "employment": "2026-12"
+      }
     }
   }
 }
