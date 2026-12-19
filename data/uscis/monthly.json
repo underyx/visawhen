@@ -5580,6 +5580,122 @@
           }
         }
       }
+    },
+    "2026-11": {
+      "url": "https://www.uscis.gov/sites/default/files/document/data/appropriation_requirement_november_2026_v1.csv",
+      "forms": {
+        "I-130": {
+          "all": {
+            "title": "Petition for Alien Relative",
+            "received": 44548,
+            "approved": 30065,
+            "denied": 3957,
+            "pending": 2543734,
+            "pendingOver6Months": 2243776,
+            "averageMonths": 23.4
+          }
+        },
+        "I-360": {
+          "all": {
+            "title": "Petition for Amerasian, Widow(er), or Special Immigrant",
+            "received": 5216,
+            "approved": 2550,
+            "denied": 717,
+            "pending": 318753,
+            "pendingOver6Months": 281570,
+            "averageMonths": 12
+          }
+        },
+        "I-485": {
+          "asylum": {
+            "title": "Application to Register Permanent Residence or Adjust Status (Asylum)",
+            "received": 3451,
+            "approved": 569,
+            "denied": 78,
+            "pending": 149889,
+            "pendingOver6Months": 121973,
+            "averageMonths": 29.1
+          },
+          "cuban": {
+            "title": "Application to Register Permanent Residence or Adjust Status (Cuban)",
+            "received": 725,
+            "approved": 445,
+            "denied": 193,
+            "pending": 355122,
+            "pendingOver6Months": 349776,
+            "averageMonths": 23.7
+          },
+          "employment": {
+            "title": "Application to Register Permanent Residence or Adjust Status (Employment)",
+            "received": 50376,
+            "approved": 12833,
+            "denied": 1162,
+            "pending": 327236,
+            "pendingOver6Months": 201300,
+            "averageMonths": 10
+          },
+          "family": {
+            "title": "Application to Register Permanent Residence or Adjust Status (Family)",
+            "received": 21063,
+            "approved": 18782,
+            "denied": 4336,
+            "pending": 602841,
+            "pendingOver6Months": 460067,
+            "averageMonths": 11.5
+          },
+          "other": {
+            "title": "Application to Register Permanent Residence or Adjust Status (Other)",
+            "received": 2502,
+            "approved": 703,
+            "denied": 178,
+            "pending": 81713,
+            "pendingOver6Months": 62916,
+            "averageMonths": 25.6
+          },
+          "refugee": {
+            "title": "Application to Register Permanent Residence or Adjust Status (Refugee)",
+            "received": 1282,
+            "approved": 44,
+            "denied": 23,
+            "pending": 162862,
+            "pendingOver6Months": 148426,
+            "averageMonths": 43.5
+          }
+        },
+        "I-751": {
+          "all": {
+            "title": "Petition to Remove Conditions on Residence",
+            "received": 11570,
+            "approved": 2308,
+            "denied": 44,
+            "pending": 388165,
+            "pendingOver6Months": 307434,
+            "averageMonths": 23
+          }
+        },
+        "I-765": {
+          "all": {
+            "title": "Application for Employment Authorization",
+            "received": 146516,
+            "approved": 138293,
+            "denied": 27239,
+            "pending": 1868998,
+            "pendingOver6Months": 1327321,
+            "averageMonths": 7.2
+          }
+        },
+        "N-400": {
+          "all": {
+            "title": "Application for Naturalization",
+            "received": 40901,
+            "approved": 11986,
+            "denied": 3605,
+            "pending": 898828,
+            "pendingOver6Months": 604578,
+            "averageMonths": 14.5
+          }
+        }
+      }
     }
   }
 }
