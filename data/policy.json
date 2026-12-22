@@ -426,6 +426,33 @@
         }
       ],
       "lastChecked": "2026-12-22"
+    },
+    {
+      "id": "n-400-edition-2027",
+      "status": "official",
+      "title": "The old edition of Form N-400 ends on January 19, 2027",
+      "label": "Old N-400 form ends",
+      "summary": "From January 19, 2027, USCIS accepts only the new edition of Form N-400, dated 01/30/26. The new form asks for your social media usernames from the last five years.",
+      "body": "USCIS published a new edition of Form N-400, the application to become a U.S. citizen, on December 17, 2026. You can use the old edition, dated 01/20/25, until January 18, 2027. USCIS will reject an old edition that is postmarked or sent online on or after January 19, 2027. The edition date is at the bottom of each page of the form.\n\nThe new form asks for every username you used on social media in the last five years, and the name of each website or app. This includes accounts that you no longer use or have deleted. The form also asks for other new information, which USCIS says it uses to check who you are and for security checks.\n\nUSCIS says it will not reject or deny an application only because a social media username or other new information is missing. But it says that you must give complete and correct information, and that missing information may delay your case.",
+      "scope": { "pages": ["/uscis/n-400", "/timeline/citizenship"] },
+      "expanded": true,
+      "start": "2026-12-17",
+      "end": "2027-01-19",
+      "sources": [
+        {
+          "label": "USCIS: USCIS Updates Naturalization Application to Collect Additional Vetting Information (December 17, 2026)",
+          "url": "https://www.uscis.gov/newsroom/alerts/uscis-updates-naturalization-application-to-collect-additional-vetting-information"
+        },
+        {
+          "label": "USCIS: Form N-400, Application for Naturalization",
+          "url": "https://www.uscis.gov/n-400"
+        },
+        {
+          "label": "USCIS: Instructions for Form N-400 (edition 01/30/26)",
+          "url": "https://www.uscis.gov/sites/default/files/document/forms/n-400instr.pdf"
+        }
+      ],
+      "lastChecked": "2026-12-22"
     }
   ]
 }
