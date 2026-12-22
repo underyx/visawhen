@@ -34,7 +34,7 @@ permissions:
 jobs:
   update-nvc-data:
     name: Update NVC data
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     outputs:

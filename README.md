@@ -6,7 +6,7 @@ Data on US visa wait times at the National Visa Center and at US embassies/consu
 
 The site is a static [Next.js](https://nextjs.org) export: `next build` renders every page (one per consulate and visa class, one per USCIS form and field office) to `out/`, which GitHub Actions deploys to Cloudflare Workers on every push to `main` (`.github/workflows/deploy.yml`, which also describes how visawhen.com is served). Only `main` is deployed.
 
-Pull requests run pre-commit, `bun lint`, `tsc`, the unit tests and a full build, with a read-only token and no secrets; one that touches `data/uscis`, `data/lib` or the packages also rebuilds `forms.json` from the reports cached on `main` (`forms.ts --offline`) and fails when it differs from the committed file.
+Pull requests run pre-commit, `bun lint`, `bun check`, the unit tests and a full build, with a read-only token and no secrets; one that touches `data/uscis`, `data/lib` or the packages also rebuilds `forms.json` from the reports cached on `main` (`forms.ts --offline`) and fails when it differs from the committed file.
 
 The data lives in this repository and is refreshed by scheduled workflows that commit their results and trigger a deploy:
 
@@ -32,7 +32,7 @@ bun install         # install dependencies
 bun run dev         # rebuilds data/consulates/consulates.sqlite, then serves the site on http://localhost:3000
 bun run build       # the static export, into out/
 bun lint            # lint
-bun run typecheck   # tsc
+bun run typecheck   # bun check
 bun run test        # the unit tests
 ```
 

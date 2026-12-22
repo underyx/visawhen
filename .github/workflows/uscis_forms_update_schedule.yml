@@ -15,7 +15,7 @@ permissions:
 jobs:
   update-forms-data:
     name: Update USCIS forms data
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     outputs:

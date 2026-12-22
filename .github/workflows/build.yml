@@ -15,7 +15,7 @@ on:
 jobs:
   build:
     name: Build with Next.js
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # The install and the build run third-party code (every package next
     # build loads), so the job gets a read-only token, and
     # checkout does not leave it in .git/config.
