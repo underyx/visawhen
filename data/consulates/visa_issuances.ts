@@ -771,7 +771,11 @@ async function main(): Promise<number> {
   mkdirSync(PDFS_DIR, { recursive: true });
   if (!offline) {
     const [ivLinks, ivStatus, ivWayback] = await listPdfs(IV_LISTING_PATH);
-    const [nivLinks, nivStatus, nivWayback] = await listPdfs(NIV_LISTING_PATH);
+    // The tables need both, so without the first there is no use for the second
+    const [nivLinks, nivStatus, nivWayback] =
+      ivLinks.length > 0
+        ? await listPdfs(NIV_LISTING_PATH)
+        : ([[], ivStatus, null] as const);
     if (ivLinks.length === 0 || nivLinks.length === 0) {
       console.log(
         `::warning::travel.state.gov returned HTTP ${ivLinks.length > 0 ? nivStatus : ivStatus}; upstream is blocking automated access, leaving existing data unchanged`,
