@@ -3,11 +3,19 @@ import { type GetStaticProps } from "next";
 import Head from "next/head";
 import Link from "next/link";
 import React from "react";
+import { getIvScheduleAsOf, getIvScheduleHistory } from "../api/consulates";
+import { getData as getNvcData } from "../api/nvc";
 import { getPathSummaryData } from "../api/timeline";
+import { getMonthlyData } from "../api/uscis";
+import { getData as getBulletinData } from "../api/visaBulletin";
+import { formatMonthYear, formatShortDate } from "../components/dates";
 import classes from "../components/Home.module.css";
 import { ListRow, ListRows } from "../components/ListRow";
 import { webSite } from "../components/structuredData";
+import { GLOBAL_VISA_WAIT_TIMES_URL } from "../components/links";
+import { latest } from "../components/nvcReview";
 import { PATHS, pathSummary } from "../components/timeline";
+import { formatBulletinMonth, newestMonth } from "../components/visaBulletin";
 
 // The front door: the visitor picks the path that matches their case and
 // gets its timeline. Each path's line here is what its first steps take
@@ -22,8 +30,64 @@ interface PathCard {
   summary: string;
 }
 
+interface Section {
+  href: string;
+  title: string;
+  text: string;
+}
+
 interface Props {
   paths: PathCard[];
+  sections: Section[];
+}
+
+/** The section pages, for people who want the numbers without a path. Each
+ * line says what is newest there, so that a visitor who comes back sees from
+ * here whether anything has changed. */
+async function getSections(): Promise<Section[]> {
+  const nvc = await getNvcData();
+  const [, review] = latest(nvc.review);
+  const [readOn, creation] = latest(nvc.creation);
+  const asOf = await getIvScheduleAsOf();
+  // the posts whose month for spouses, children and parents of US citizens
+  // moved forward in the newest update
+  const moved = (await getIvScheduleHistory("relative")).filter(
+    ({ history }) => {
+      const [before, now] = history.slice(-2).map(([, month]) => month);
+      return (
+        before !== null && now !== undefined && now !== null && now > before
+      );
+    },
+  ).length;
+  const { months } = await getMonthlyData();
+  const month = Object.keys(months).sort().at(-1);
+  const bulletin = newestMonth(await getBulletinData());
+  return [
+    {
+      href: "/uscis",
+      title: "USCIS processing times",
+      text: `Every form and field office.${
+        month === undefined ? "" : ` Newest: ${formatMonthYear(`${month}-01`)}.`
+      }`,
+    },
+    {
+      href: "/nvc",
+      title: "National Visa Center wait times",
+      text: `Document review ${review} days, case creation ${creation} days on ${formatShortDate(
+        readOn,
+      )}.`,
+    },
+    {
+      href: "/consulates",
+      title: "Consulate interview queues",
+      text: `${moved} consulates moved forward on ${formatShortDate(asOf)}.`,
+    },
+    {
+      href: "/visa-bulletin",
+      title: "Visa Bulletin dates",
+      text: `Priority date cutoffs. Newest: ${formatBulletinMonth(bulletin)}.`,
+    },
+  ];
 }
 
 export const getStaticProps: GetStaticProps<Props> = async () => ({
@@ -36,39 +100,16 @@ export const getStaticProps: GetStaticProps<Props> = async () => ({
         summary: pathSummary(path, await getPathSummaryData(path)),
       })),
     ),
+    sections: await getSections(),
   },
 });
-
-/** The sections, for people who want the numbers without a path */
-const SECTIONS = [
-  {
-    href: "/uscis",
-    title: "USCIS processing times",
-    text: "Every form, with the trend and your field office.",
-  },
-  {
-    href: "/nvc",
-    title: "National Visa Center wait times",
-    text: "Case creation and document review.",
-  },
-  {
-    href: "/consulates",
-    title: "Consulate interview queues",
-    text: "Interview months and visas issued.",
-  },
-  {
-    href: "/visa-bulletin",
-    title: "Visa Bulletin dates",
-    text: "Priority date cutoffs and how far they moved.",
-  },
-];
 
 // The site's name leads, for people who search for the site by name
 const TITLE = "VisaWhen: when will your US visa or green card come?";
 const DESCRIPTION =
   "Say where your US immigration case is, and see when each step will most likely come, as dates: USCIS processing times, National Visa Center waits, consulate interview queues and the Visa Bulletin, for family, fiancé(e), employment and citizenship cases.";
 
-export default function Home({ paths }: Props) {
+export default function Home({ paths, sections }: Props) {
   return (
     <>
       <Head>
@@ -108,7 +149,7 @@ export default function Home({ paths }: Props) {
       <Stack gap="sm" className={classes.sections}>
         <Title order={2}>Or look up the numbers</Title>
         <ul className={classes.sectionList}>
-          {SECTIONS.map(({ href, title, text }) => (
+          {sections.map(({ href, title, text }) => (
             <li key={href}>
               <Anchor component={Link} href={href} fw={600}>
                 {title}
@@ -121,7 +162,17 @@ export default function Home({ paths }: Props) {
         </ul>
       </Stack>
       <Text size="xs" c="dimmed" className={classes.footnote}>
-        Not sure which path is yours? Ask an immigration lawyer.
+        Visitor or student visa? There is no petition to wait for: see the State
+        Department&rsquo;s{" "}
+        <Anchor
+          href={GLOBAL_VISA_WAIT_TIMES_URL}
+          target="_blank"
+          rel="noopener"
+        >
+          Global Visa Wait Times
+        </Anchor>{" "}
+        for appointments. Not sure which path is yours? Ask an immigration
+        lawyer.
       </Text>
     </>
   );

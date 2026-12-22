@@ -293,6 +293,18 @@ describe("estimateTimeline", () => {
     });
   });
 
+  it("sends a case NVC is late to create to NVC's inquiry form", () => {
+    const late = { milestone: "sent-to-nvc", date: "2025-10" };
+    const creation = stage(SPOUSE_ABROAD, late, "nvc-creation");
+    assert.equal(creation.headline, "This is taking longer than usual");
+    assert.equal(creation.warningLink?.href, "https://nvc.state.gov/inquiry");
+    // no link where the wait has not started
+    assert.equal(
+      stage(SPOUSE_ABROAD, {}, "nvc-creation").warningLink,
+      undefined,
+    );
+  });
+
   it("marks the steps before a milestone done and starts the next one", () => {
     const inputs = { milestone: "nvc-created", date: "2026-08" };
     assert.equal(stage(SPOUSE_ABROAD, inputs, "i-130").status, "done");
@@ -879,14 +891,19 @@ describe("cases", () => {
       "spouse-abroad": ["Married under 2 years"],
       "spouse-in-us": ["Entered without inspection", "Married under 2 years"],
       fiance: ["Married under 2 years"],
+      "removing-conditions": [
+        "Applying for citizenship",
+        "Divorced or widowed",
+      ],
       citizenship: [],
       employment: ["EB-1: no PERM", "Premium processing", "Living abroad"],
       "other-family": ["Living abroad"],
       temporary: [],
     });
-    for (const { stages } of PATHS)
+    for (const { slug, stages } of PATHS)
       assert.ok(
-        stages.every(({ id }) => id !== "i-751" && id !== "abroad"),
+        slug === "removing-conditions" ||
+          stages.every(({ id }) => id !== "i-751" && id !== "abroad"),
         "the I-751 and the consular route are cases, not steps",
       );
   });

@@ -16,6 +16,9 @@ export const ADJUSTMENT_FILING_CHARTS_URL =
 export const NVC_TIMEFRAMES_URL =
   "https://travel.state.gov/content/travel/en/us-visas/immigrate/nvc-timeframes.html";
 
+/** NVC's Public Inquiry Form, for questions about one case */
+export const NVC_INQUIRY_URL = "https://nvc.state.gov/inquiry";
+
 /** USCIS's page of the quarterly reports the USCIS pages are built from */
 export const USCIS_DATA_URL =
   "https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data";

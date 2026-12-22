@@ -133,6 +133,7 @@ export const POLICY_PAGES = [
   "/timeline/spouse-abroad",
   "/timeline/spouse-in-us",
   "/timeline/fiance",
+  "/timeline/removing-conditions",
   "/timeline/citizenship",
   "/timeline/employment",
   "/timeline/other-family",

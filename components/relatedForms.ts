@@ -89,6 +89,12 @@ export const RELATED_FORMS: Partial<
       ".",
     ],
   },
+  "I-751": {
+    timeline: {
+      href: "/timeline/removing-conditions",
+      text: "2-year green card timeline",
+    },
+  },
   "N-400": {
     timeline: { href: "/timeline/citizenship", text: "citizenship timeline" },
   },

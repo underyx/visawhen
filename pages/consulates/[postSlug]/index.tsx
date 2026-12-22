@@ -38,6 +38,7 @@ import {
   summarizeInactivity,
   summarizeIvPostElsewhere,
 } from "../../../components/consulates";
+import TimelineLink from "../../../components/TimelineLink";
 import ConsulateAudience from "../../../components/ConsulateAudience";
 import IvScheduleCard, {
   describeRelativeQueue,
@@ -413,6 +414,9 @@ export default function ConsulateSelect({
               }
         }
       />
+      {showsMonths && relativeCutoff !== null && (
+        <TimelineLink post={{ slug: postSlug, name: postName }} />
+      )}
       {/* The news and who the months are for come after the months, as on
           /nvc: two thirds of visits are phones, where the notices pushed
           the months below the fold (Bence) */}

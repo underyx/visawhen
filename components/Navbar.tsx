@@ -6,6 +6,11 @@ import { DISCORD_URL } from "./links";
 import { Container, Flex, Image, Text } from "@mantine/core";
 import classes from "./Navbar.module.css";
 
+/** The timelines' front door, which every timeline page belongs to. Only
+ * from xs up: on a phone the section links fill the bar, the logo leads
+ * there, and the section pages link to the timelines in their text. */
+const TIMELINES = { href: "/", label: "Timelines" };
+
 const NAV_LINKS = [
   { href: "/uscis", label: "USCIS" },
   { href: "/nvc", label: "NVC" },
@@ -88,6 +93,17 @@ export default function Navbar() {
             data-hidden={hiddenLinks}
             aria-label="Sections"
           >
+            <Link
+              href={TIMELINES.href}
+              className={`${classes.link} ${classes.timelines}`}
+              aria-current={
+                pathname === "/" || pathname.startsWith("/timeline/")
+                  ? "page"
+                  : undefined
+              }
+            >
+              {TIMELINES.label}
+            </Link>
             {NAV_LINKS.map(({ href, label }) => (
               <Link
                 key={href}
@@ -104,8 +120,8 @@ export default function Navbar() {
             ))}
           </nav>
         </Flex>
-        {/* Below xs the four section links take the whole bar; the footer
-            has the Discord link on every screen. */}
+        {/* Below sm the links take the whole bar; the footer has the Discord
+            link on every screen. */}
         <a
           className={classes.discord}
           target="_blank"
@@ -114,10 +130,10 @@ export default function Navbar() {
           aria-label="Join the Discord community"
         >
           <DiscordIcon />
-          <Text component="span" inherit visibleFrom="sm">
+          <Text component="span" inherit visibleFrom="md">
             Join the Discord community
           </Text>
-          <Text component="span" inherit hiddenFrom="sm">
+          <Text component="span" inherit hiddenFrom="md">
             Discord
           </Text>
         </a>
