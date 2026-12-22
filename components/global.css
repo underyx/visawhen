@@ -13,6 +13,17 @@
   --vw-chip-height: 1.625rem;
 }
 
+/* Arial at Archivo's size, for the moment before the font arrives, so that
+ * lines break in the same places (components/font.ts) */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial");
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 98.7%;
+}
+
 body {
   background-color: var(--vw-paper);
   color: var(--vw-ink);
