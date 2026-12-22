@@ -1,4 +1,4 @@
-import "@mantine/core/styles.css";
+import "../components/mantineStyles";
 import "../components/global.css";
 import type { AppProps } from "next/app";
 import Script from "next/script";
