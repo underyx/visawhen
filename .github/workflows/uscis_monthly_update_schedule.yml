@@ -38,17 +38,15 @@ jobs:
         uses: ./.github/actions/commit-data
         with:
           message: Update USCIS monthly data
-      # Tells a Discord channel the N-400's new monthly numbers, when the
-      # commit above added a month (see data/notify.ts). Only this step sees
-      # the webhook URL; without the secret it prints the message and ends
-      # green. It pings the "n400-watch" role of the DISCORD_ROLES repository
-      # variable. A refused post fails the job, but the data is still
-      # published: it is committed by then.
+      # Tells a Discord channel the new monthly numbers of the N-400, I-130
+      # and I-485, when the commit above added a month (see data/notify.ts).
+      # Only this step sees the webhook URL; without the secret it prints the
+      # messages and ends green. A refused post fails the job, but the data is
+      # still published: it is committed by then.
       - name: Post the changes to Discord
         if: ${{ !cancelled() && steps.commit.outputs.pushed == 'true' }}
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          DISCORD_ROLES: ${{ vars.DISCORD_ROLES || secrets.DISCORD_ROLES }}
         run: bun data/notify.ts
 
   publish:
