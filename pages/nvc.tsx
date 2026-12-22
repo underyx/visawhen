@@ -253,6 +253,16 @@ function RangeBasis({ range }: { range: ReviewRange }) {
   );
 }
 
+/** The day NVC has reached, which visitors compare their own with: bold, and
+ * never split over two lines */
+function FrontDate({ reading }: { reading: ReturnType<typeof latest> }) {
+  return (
+    <Text span fw={700} inherit style={{ whiteSpace: "nowrap" }}>
+      {formatDate(front(reading))}
+    </Text>
+  );
+}
+
 interface ReviewEstimateProps {
   /** Today, or null while prerendering and hydrating */
   today: string | null;
@@ -472,9 +482,9 @@ export default function NvcBacklog({ data }: Props) {
       <Stack gap="sm">
         <Title order={2}>Document review</Title>
         <Text>
-          Time until documents submitted on <CeacLink /> are reviewed by NVC. On{" "}
-          {formatDate(reviewDate)}, NVC was reviewing documents submitted on{" "}
-          {formatDate(front(review))}.
+          On {formatDate(reviewDate)}, NVC was reviewing documents submitted on{" "}
+          <FrontDate reading={review} />. Your wait starts on the day you last
+          submitted documents on <CeacLink />.
         </Text>
         <SeriesAgeNotice
           series={data.review}
@@ -487,12 +497,12 @@ export default function NvcBacklog({ data }: Props) {
       <Stack gap="sm">
         <Title order={2}>Case creation</Title>
         <Text>
-          Time after USCIS sends a case to NVC until NVC creates a case for it
-          in <CeacLink />. On {formatDate(creationDate)}, NVC was creating cases
-          that USCIS sent on {formatDate(front(creation))}.
+          On {formatDate(creationDate)}, NVC was creating cases that USCIS sent
+          on <FrontDate reading={creation} />
+          . After that, you can see your case on <CeacLink />.
         </Text>
         <Text>
-          Count from the day{" "}
+          Your wait starts on the day{" "}
           <Anchor
             href="https://egov.uscis.gov/casestatus/landing.do"
             target="_blank"
@@ -521,16 +531,16 @@ export default function NvcBacklog({ data }: Props) {
       <Stack gap="sm">
         <Title order={2}>Inquiry response</Title>
         <Text>
-          Time until questions sent through{" "}
+          On {formatDate(inquiryDate)}, NVC was answering questions sent on{" "}
+          <FrontDate reading={inquiry} /> through{" "}
           <Anchor
             target="_blank"
             rel="noopener noreferrer"
             href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/ask-nvc.html"
           >
             NVC&rsquo;s public inquiry form
-          </Anchor>{" "}
-          are answered. On {formatDate(inquiryDate)}, NVC was answering
-          inquiries sent on {formatDate(front(inquiry))}.
+          </Anchor>
+          .
         </Text>
         <SeriesAgeNotice
           series={data.inquiry}

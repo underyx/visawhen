@@ -184,8 +184,8 @@ function noteTexts(
   ];
 }
 
-/** The sentences under a chart on its breaks and marked points: those of the
- * breaks within the points, and what a diamond means when there is one. */
+/** What a chart's dashed lines and diamonds mean, folded under a toggle that
+ * names them: on a phone the sentences were as tall as the chart. */
 function Notes({
   points,
   breaks,
@@ -197,12 +197,20 @@ function Notes({
 }) {
   const texts = noteTexts(points, breaks, suspects);
   if (texts.length === 0) return null;
+  const hasLines = texts.length > (suspects ? 1 : 0);
   return (
-    <>
+    <details>
+      <summary>
+        {hasLines && suspects
+          ? "What the dashed line and the diamond mean"
+          : hasLines
+            ? "What the dashed line means"
+            : "What the diamond means"}
+      </summary>
       {texts.map((text) => (
-        <span key={text}> {text}</span>
+        <p key={text}>{text}</p>
       ))}
-    </>
+    </details>
   );
 }
 

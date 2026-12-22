@@ -92,6 +92,9 @@ interface OfficeSummary {
   approved: number | null;
 }
 
+/** The anchor of the list of offices */
+const OFFICES_ID = "offices";
+
 /** Other names the office search finds an office by, besides its own, its
  * state and their first letters ("sf", "slc") */
 const OFFICE_ALIASES: Record<string, string[]> = {
@@ -513,6 +516,14 @@ export default function UscisForm({
           <PolicyNews page={`/uscis/${slug}`} />
           <UscisCases cases={cases} />
         </Stack>
+        {offices.length > 0 && (
+          // the list is at the end of a long page, and an office's own
+          // numbers are what many people come for
+          <Text>
+            <Anchor href={`#${OFFICES_ID}`}>Find your field office</Anchor> to
+            see its own numbers.
+          </Text>
+        )}
         {related !== undefined && (
           <Text>
             {related.next !== undefined && (
@@ -541,7 +552,8 @@ export default function UscisForm({
           </Text>
         )}
       </Stack>
-      {ranges.length > 0 && (
+      {/* for a form with one category, the stamp has said it all */}
+      {(ranges.length > 1 || (ranges.length === 1 && headline === null)) && (
         <Stack gap="sm">
           <Title order={2}>If you file today</Title>
           <Table.ScrollContainer minWidth={300}>
@@ -693,7 +705,12 @@ export default function UscisForm({
                     key={variant.key}
                     fw={variant.key === view.key ? 700 : undefined}
                   >
-                    <Table.Td>{variant.title}</Table.Td>
+                    <Table.Td>
+                      {/* its short name where it has one: USCIS's title
+                          repeats the form's */}
+                      {views.find(({ key }) => key === variant.key)?.name ??
+                        variant.title}
+                    </Table.Td>
                     <Table.Td ta="right">
                       {formatCount(variant.received)}
                     </Table.Td>
@@ -720,7 +737,10 @@ export default function UscisForm({
       )}
       {offices.length > 0 && (
         <Stack gap="sm">
-          <Title order={2}>Select your field office</Title>
+          {/* below the fixed header when the link above jumps here */}
+          <Title order={2} id={OFFICES_ID} style={{ scrollMarginTop: "5rem" }}>
+            By field office
+          </Title>
           <Text>
             Not sure which office has your case?{" "}
             <Anchor

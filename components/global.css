@@ -132,6 +132,18 @@ figure > figcaption {
   color: var(--mantine-color-dimmed);
 }
 
+figure > figcaption > details {
+  margin-top: var(--mantine-spacing-xs);
+}
+
+figure > figcaption summary {
+  font-weight: 600;
+}
+
+figure > figcaption details > p {
+  margin-block: 6px 0;
+}
+
 /* Plain links written as <a> (in the charts' captions) look like the rest.
  * :where() keeps this from overriding a component's own link styles, such
  * as the home page's index of paths. */
