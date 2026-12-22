@@ -106,7 +106,7 @@ export async function bundle(): Promise<Bundle> {
       }
       files.set(name, output);
       if (output.kind !== "entry-point") continue;
-      const imported = [...text.matchAll(/["']\.\/(shared-\w+\.js)["']/g)];
+      const imported = [...text.matchAll(/["'][./\w]*\/(shared-\w+\.js)["']/g)];
       scripts[name.replace(/-\w+\.js$/, "")] = [
         name,
         ...imported.map((match) => match[1]),

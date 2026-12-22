@@ -473,27 +473,52 @@ export function TextInput({
   );
 }
 
-/** A drop-down list with its label */
+/** The label of a group of controls */
+export function InputLabel(props: Props) {
+  return <div {...styled(props, classes.selectLabel, classes["text-sm"])} />;
+}
+
+/** A drop-down list with its label, or an aria-label, over it, and a
+ * `description` under it */
 export function NativeSelect({
   label,
+  description,
   data,
-  size: _,
+  className,
+  size = "sm",
   visibleFrom,
   hiddenFrom,
   ...props
 }: Props<{
-  label: string;
+  label?: string;
+  description?: React.ReactNode;
   data: { value: string; label: string; disabled?: boolean }[];
-  size?: string;
+  size?: "sm" | "md";
   onChange?: React.ChangeEventHandler<HTMLSelectElement>;
 }>) {
   const id = useId();
   return (
-    <Box visibleFrom={visibleFrom} hiddenFrom={hiddenFrom}>
-      <label className={classes.selectLabel} htmlFor={id}>
-        {label}
-      </label>
-      <select id={id} {...styled(props, classes.select)}>
+    <Box
+      visibleFrom={visibleFrom}
+      hiddenFrom={hiddenFrom}
+      className={className}
+    >
+      {label !== undefined && (
+        <label
+          className={cx(
+            classes.selectLabel,
+            size === "sm" && classes["text-sm"],
+          )}
+          htmlFor={id}
+        >
+          {label}
+        </label>
+      )}
+      <select
+        id={id}
+        aria-describedby={description ? `${id}d` : undefined}
+        {...styled(props, classes.select, size === "sm" && classes.selectSmall)}
+      >
         {data.map((option) => (
           <option
             key={option.value}
@@ -504,6 +529,11 @@ export function NativeSelect({
           </option>
         ))}
       </select>
+      {description && (
+        <div id={`${id}d`} className={classes.description}>
+          {description}
+        </div>
+      )}
     </Box>
   );
 }

@@ -1,6 +1,25 @@
+import {
+  type ComponentChild,
+  type ComponentType,
+  createElement,
+  hydrate,
+} from "preact";
 import { unpackProps } from "../props";
-import { type ComponentType, createElement, hydrate } from "preact";
 import { IdStart } from "../react";
+
+/** A component whose ids start with `start`, as they must differ from those
+ * of the page's other parts */
+export function withIds<P extends object>(
+  start: string,
+  Component: ComponentType<P>,
+  props: P,
+): ComponentChild {
+  return createElement(
+    IdStart.Provider,
+    { value: start, children: null },
+    createElement(Component, props),
+  );
+}
 
 let started = 0;
 
@@ -11,10 +30,6 @@ export function island<P extends object>(Component: ComponentType<P>) {
     const props = unpackProps<P>(
       element.nextElementSibling?.textContent ?? "{}",
     );
-    const ids = { value: `i${++started}-`, children: null };
-    hydrate(
-      createElement(IdStart.Provider, ids, createElement(Component, props)),
-      element,
-    );
+    hydrate(withIds(`i${++started}-`, Component, props), element);
   };
 }

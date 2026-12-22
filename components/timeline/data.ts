@@ -15,6 +15,9 @@ export interface PostQueue {
    * citizens, in each of State's updates we have, oldest first: the update's
    * date and the month, "2026-02", or null where State gave N/A */
   history: [asOf: string, month: string | null][];
+  /** The policy entry the update cannot be read against, such as a pause of
+   * the post's visa services (scheduleOverrideFor), or null */
+  disruption: { label: string; summary: string } | null;
 }
 
 export interface OfficeOption {

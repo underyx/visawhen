@@ -7,8 +7,6 @@ import {
   formatShortDate,
   MONTH_DAYS,
 } from "../dates";
-import type { PolicyEntry } from "../policy";
-import { scheduleOverrideFor } from "../policy";
 import type { PostQueue } from "./data";
 import type { StageSpec } from "./paths";
 import type { DateRange } from "./ranges";
@@ -120,20 +118,16 @@ export function interviewStage(
       headline: "Choose your consulate above to see its queue",
     };
   const [asOf, month] = post.history[post.history.length - 1];
-  const override: PolicyEntry | null = scheduleOverrideFor(
-    post.slug,
-    asOf,
-    today,
-  );
-  if (override !== null)
+  const { disruption } = post;
+  if (disruption !== null)
     return {
       ...base,
       headline: "No estimate while visa services are disrupted",
       // The chip carries the notice's own label, "Visa services paused",
       // which heads the note too: the note itself is the summary alone.
-      warning: `${override.summary} See ${post.name}’s page.`,
+      warning: `${disruption.summary} See ${post.name}’s page.`,
       news: true,
-      warningLabel: override.label,
+      warningLabel: disruption.label,
     };
   if (month === null)
     return {

@@ -1,5 +1,5 @@
-import { Group, Input, NativeSelect } from "@mantine/core";
 import React, { useId, useState } from "react";
+import { Group, InputLabel, NativeSelect } from "./ui";
 
 /** The first year the lists offer: no line in the Visa Bulletin reaches back
  * further than the early 2000s */
@@ -42,15 +42,12 @@ export default function MonthInput({
   value,
   onChange,
   today,
-  year: fallbackYear,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  /** Today, "2026-10-10", or null before the page knows it */
-  today: string | null;
-  /** The year the list ends at until today is known */
-  year: number;
+  /** Today, "2026-10-10" */
+  today: string;
 }) {
   const labelId = useId();
   const [picked, setPicked] = useState<Picked>(() => split(value));
@@ -61,24 +58,20 @@ export default function MonthInput({
     setSeen(value);
     if (value !== join(picked)) setPicked(split(value));
   }
-  const lastYear = today !== null ? Number(today.slice(0, 4)) : fallbackYear;
-  const thisYear = today !== null ? today.slice(0, 4) : null;
-  const thisMonth = today !== null ? today.slice(5, 7) : null;
+  const [thisYear, thisMonth] = today.split("-");
   const pick = (next: Picked) => {
     setPicked(next);
     const joined = join(next);
-    const allowed = today === null || joined <= today.slice(0, 7) ? joined : "";
+    const allowed = joined <= today.slice(0, 7) ? joined : "";
     setSeen(allowed);
     if (allowed !== value) onChange(allowed);
   };
   const years: string[] = [];
-  for (let year = lastYear; year >= FIRST_YEAR; year--)
+  for (let year = Number(thisYear); year >= FIRST_YEAR; year--)
     years.push(String(year));
   return (
     <div role="group" aria-labelledby={labelId}>
-      <Input.Label labelElement="div" id={labelId}>
-        {label}
-      </Input.Label>
+      <InputLabel id={labelId}>{label}</InputLabel>
       <Group gap="xs" wrap="nowrap" grow>
         <NativeSelect
           aria-label={`${label}: month`}
@@ -93,10 +86,7 @@ export default function MonthInput({
               return {
                 value: month,
                 label: name,
-                disabled:
-                  thisMonth !== null &&
-                  picked.year === thisYear &&
-                  month > thisMonth,
+                disabled: picked.year === thisYear && month > thisMonth,
               };
             }),
           ]}
@@ -112,10 +102,7 @@ export default function MonthInput({
             ...years.map((year) => ({
               value: year,
               label: year,
-              disabled:
-                thisMonth !== null &&
-                year === thisYear &&
-                picked.month > thisMonth,
+              disabled: year === thisYear && picked.month > thisMonth,
             })),
           ]}
         />

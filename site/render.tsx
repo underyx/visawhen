@@ -13,6 +13,7 @@ import * as consulateClassPages from "./pages/consulates/visaClass";
 import * as homePage from "./pages/home";
 import * as notFoundPage from "./pages/notFound";
 import * as nvcPage from "./pages/nvc";
+import * as timelinePages from "./pages/timeline";
 import * as uscisPage from "./pages/uscis";
 import * as uscisFormPages from "./pages/uscis/form";
 import * as uscisOfficePages from "./pages/uscis/office";
@@ -35,6 +36,7 @@ const MODULES: { pages: () => Promise<Page[]> }[] = [
   consulatePage,
   consulateClassPages,
   homePage,
+  timelinePages,
   uscisPage,
   uscisFormPages,
   uscisOfficePages,

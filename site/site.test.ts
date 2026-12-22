@@ -17,6 +17,16 @@ before(async () => {
   built.renderer.setSite({ today: "2026-12-22", scripts: built.scripts });
 });
 
+describe("a browser script", () => {
+  it("lists the scripts it shares code with, to load at the same time", () => {
+    const [script, ...shared] = built.scripts.NvcChart;
+    assert.match(script, /^\/static\/NvcChart-\w+\.js$/);
+    assert.ok(shared.length > 0);
+    for (const url of shared)
+      assert.ok(built.files.has(url.replace("/static/", "")), url);
+  });
+});
+
 describe("a page", () => {
   it("escapes what its head says", async () => {
     const { h, Head } = built.renderer.testing;

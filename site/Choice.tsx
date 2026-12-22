@@ -71,6 +71,7 @@ export function ChoiceSelect({
         label={label}
         data={options}
         data-choose={name}
+        size="md"
         {...props}
       />
       <Script />

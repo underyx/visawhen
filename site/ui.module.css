@@ -384,6 +384,19 @@
   color: inherit;
   cursor: pointer;
 }
+.selectSmall {
+  height: 2.25rem;
+  padding: 0 2.25rem 0 0.75rem;
+  background-position-x: right 0.5rem;
+  background-size: 1.125rem;
+  font-size: var(--mantine-font-size-sm);
+}
+.description {
+  margin-top: 0.3125rem;
+  color: var(--vw-dimmed);
+  font-size: calc(var(--mantine-font-size-sm) - 0.125rem);
+  line-height: 1.2;
+}
 .select:focus {
   outline: none;
   border-color: var(--vw-stamp);
