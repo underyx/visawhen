@@ -17,7 +17,7 @@ import {
 } from "../../components/visaBulletin";
 import { Head } from "../context";
 import type { Page } from "../render";
-import { Anchor, Stack, Text, Title } from "../../components/ui";
+import { Anchor, Stack, Text, Title, WholeCodes } from "../../components/ui";
 
 // The front door: the visitor picks the path that matches their case and
 // gets its timeline. Each path's line here is what its first steps take
@@ -140,9 +140,11 @@ function Home({ paths, sections }: Props) {
               // under the title; the visa codes identify the path under them
               <Stack gap={4}>
                 <Text fw={600}>{title}</Text>
-                <Text>{summary}</Text>
+                <Text>
+                  <WholeCodes>{summary}</WholeCodes>
+                </Text>
                 <Text size="sm" c="dimmed">
-                  {who}
+                  <WholeCodes>{who}</WholeCodes>
                 </Text>
               </Stack>
             }
