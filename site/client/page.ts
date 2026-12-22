@@ -1,7 +1,8 @@
 // The script every page carries inline, at its end: it opens the notes of
 // the chips (NoteChip), fades the header's links where some are out of view,
-// and loads the page's islands (islands.tsx). It is small, so that what is
-// on the screen answers as soon as the page's HTML has arrived.
+// has the browser fetch the next page early, and loads the page's islands
+// (islands.tsx). It is small, so that what is on the screen answers as soon
+// as the page's HTML has arrived.
 
 /** How long a note stays open after the mouse leaves its chip, so that it
  * can be moved onto the note itself */
@@ -140,6 +141,30 @@ if (strip !== null) {
   new ResizeObserver(fade).observe(strip);
   strip.addEventListener("scroll", fade, { passive: true });
 }
+
+// ---- The next page, fetched when the mouse rests on its link, or as soon as
+// a finger touches it. Browsers without speculation rules skip this.
+// Cloudflare answers these requests with an error while the zone's "Speed
+// Brain" setting is on, and the page then loads as usual.
+
+const rules = document.createElement("script");
+rules.type = "speculationrules";
+rules.textContent = JSON.stringify({
+  prefetch: [
+    {
+      where: {
+        and: [
+          { href_matches: "/*" },
+          { not: { selector_matches: '[href^="#"]' } },
+        ],
+      },
+      eagerness: matchMedia("(hover: hover)").matches
+        ? "moderate"
+        : "conservative",
+    },
+  ],
+});
+document.head.append(rules);
 
 // ---- Islands: the parts of a page that a script redraws, such as a chart.
 // Each one's scripts are loaded when it comes near the screen.
