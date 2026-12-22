@@ -3,7 +3,6 @@ import { formatCount, formatMonth } from "./consulates";
 import { ISSUANCE_STATISTICS_URLS } from "./links";
 
 import { Paper } from "@mantine/core";
-import { scaleBand, scaleLinear } from "@visx/scale";
 import { useState } from "react";
 import {
   ChartHeader,
@@ -16,6 +15,7 @@ import {
   XAxis,
   YAxis,
 } from "./Chart";
+import { bands, countAxis } from "./chartMath";
 
 /** State's listing of the monthly reports the counts come from */
 const SOURCES: Record<VisaType, { kind: string; url: string }> = {
@@ -68,20 +68,12 @@ export default function ConsulateChart({
   const rows = range === 0 ? issuances.slice(-FIRST_MONTHS) : issuances;
   const plotWidth = width - MARGIN.left - MARGIN.right;
   const plotHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
-  const step = plotWidth / rows.length;
-  const x = scaleBand({
-    domain: rows.map((row) => row.month),
-    range: [0, plotWidth],
-    // a 2px gap between bars where they are wide enough to spare it
-    paddingInner: step > 6 ? 2 / step : 0.25,
-  });
-  const barWidth = Math.min(24, x.bandwidth());
-  const y = scaleLinear({
-    domain: [0, Math.max(1, ...rows.map((row) => row.issuances))],
-    range: [plotHeight, 0],
-    nice: true,
-  });
-  const xs = rows.map((row) => (x(row.month) ?? 0) + x.bandwidth() / 2);
+  const { step, barWidth, middles: xs } = bands(rows.length, plotWidth);
+  const { y, ticks: yTicks } = countAxis(
+    Math.max(1, ...rows.map((row) => row.issuances)),
+    plotHeight,
+    5,
+  );
   const januaries = rows.flatMap((row, index) =>
     row.month.slice(5, 7) === "01"
       ? [{ x: xs[index], label: row.month.slice(0, 4) }]
@@ -108,7 +100,7 @@ export default function ConsulateChart({
         margin={MARGIN}
         description={describe(issuances, subject)}
         xs={xs}
-        band={x.step()}
+        band={step}
         tooltip={(index) => (
           <>
             <strong>{formatMonth(rows[index].month)}</strong>
@@ -125,7 +117,7 @@ export default function ConsulateChart({
             <YAxis
               // Whole visas only: a class with at most a visa or two a month
               // would otherwise get ticks at 0.5, 1.5 and so on.
-              ticks={y.ticks(5).filter(Number.isInteger)}
+              ticks={yTicks.filter(Number.isInteger)}
               y={y}
               width={plotWidth}
               format={formatCount}

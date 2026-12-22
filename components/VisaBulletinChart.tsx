@@ -1,21 +1,17 @@
 import { Paper } from "@mantine/core";
-import { curveStepAfter } from "@visx/curve";
-import { scaleUtc } from "@visx/scale";
-import { LinePath } from "@visx/shape";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   ChartHeader,
-  DASHES,
-  Dot,
-  lonePoints,
   Plot,
   RangeButtons,
   type Series as ChartSeries,
+  SeriesLine,
   TooltipLine,
   useChartWidth,
   XAxis,
   YAxis,
 } from "./Chart";
+import { dateAxis, linearScale } from "./chartMath";
 import { dateTicks } from "./dateTicks";
 import { VISA_BULLETIN_URL } from "./links";
 import {
@@ -114,13 +110,9 @@ export default function VisaBulletinChart({ series, label }: Props) {
   const shown = range === 0 ? all.filter(({ month }) => month >= from) : all;
   const plotWidth = width - MARGIN.left - MARGIN.right;
   const plotHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
-  const x = scaleUtc({
-    domain: [
-      new Date(monthStart(shown[0].month)),
-      new Date(monthStart(shown[shown.length - 1].month)),
-    ],
-    range: [0, plotWidth],
-  });
+  const start = new Date(monthStart(shown[0].month));
+  const end = new Date(monthStart(shown[shown.length - 1].month));
+  const x = linearScale([start, end], [0, plotWidth]);
   const xs = shown.map(({ month }) => x(new Date(monthStart(month))));
   // the cutoffs shown, or all of them when none are: a category current
   // for the last five years
@@ -130,20 +122,16 @@ export default function VisaBulletinChart({ series, label }: Props) {
     );
   const times =
     cutoffTimes(shown).length > 0 ? cutoffTimes(shown) : cutoffTimes(all);
-  const y = scaleUtc({
-    domain: [new Date(Math.min(...times)), new Date(Math.max(...times))],
-    range: [plotHeight, 0],
-    nice: true,
-  });
-  const yTicks = y.ticks(5);
+  const { y, ticks: yTicks } = dateAxis(
+    new Date(Math.min(...times)),
+    new Date(Math.max(...times)),
+    plotHeight,
+    5,
+  );
   const years = yTicks.every(
     (tick) => tick.getUTCMonth() === 0 && tick.getUTCDate() === 1,
   );
-  const xTicks = dateTicks(
-    new Date(monthStart(shown[0].month)),
-    new Date(monthStart(shown[shown.length - 1].month)),
-    x,
-  );
+  const xTicks = dateTicks(start, end, x);
   return (
     <Paper withBorder p="md" mx={0} component="figure">
       <ChartHeader
@@ -195,46 +183,19 @@ export default function VisaBulletinChart({ series, label }: Props) {
               left={MARGIN.left}
             />
             <XAxis ticks={xTicks} y={plotHeight} width={plotWidth} />
-            {KEYS.map((key) => {
-              const cutoffs = shown.map((bulletin) =>
-                cutoffDate(bulletin, key),
-              );
-              const pickedCutoff = picked === null ? null : cutoffs[picked];
-              return (
-                <React.Fragment key={key}>
-                  <LinePath<Date | null>
-                    data={cutoffs}
-                    x={(_, index) => xs[index]}
-                    y={(cutoff) => y(cutoff ?? 0)}
-                    defined={(cutoff) => cutoff !== null}
-                    curve={curveStepAfter}
-                    stroke={LINES[key].color}
-                    strokeWidth={2}
-                    strokeDasharray={
-                      LINES[key].mark === "dashed" ? DASHES : undefined
-                    }
-                    fill="none"
-                  />
-                  {lonePoints(
-                    cutoffs.map((cutoff) => cutoff?.getTime() ?? null),
-                  ).map((index) => (
-                    <Dot
-                      key={index}
-                      x={xs[index]}
-                      y={y(cutoffs[index] ?? 0)}
-                      color={LINES[key].color}
-                    />
-                  ))}
-                  {picked !== null && pickedCutoff !== null && (
-                    <Dot
-                      x={xs[picked]}
-                      y={y(pickedCutoff)}
-                      color={LINES[key].color}
-                    />
-                  )}
-                </React.Fragment>
-              );
-            })}
+            {KEYS.map((key) => (
+              <SeriesLine
+                key={key}
+                points={shown.map((bulletin, index) => {
+                  const cutoff = cutoffDate(bulletin, key);
+                  return cutoff === null ? null : [xs[index], y(cutoff)];
+                })}
+                picked={picked}
+                shape="steps"
+                color={LINES[key].color}
+                mark={LINES[key].mark}
+              />
+            ))}
           </>
         )}
       </Plot>

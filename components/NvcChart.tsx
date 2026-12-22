@@ -9,22 +9,19 @@ import { NVC_TIMEFRAMES_URL } from "./links";
 import { type Gap, gaps, readings } from "./nvcReview";
 
 import { Paper } from "@mantine/core";
-import { curveMonotoneX } from "@visx/curve";
-import { scaleLinear, scaleUtc } from "@visx/scale";
-import { LinePath } from "@visx/shape";
 import { useState } from "react";
 import {
   ChartHeader,
   DASHES,
-  Dot,
-  lonePoints,
   Plot,
   RangeButtons,
+  SeriesLine,
   TooltipLine,
   useChartWidth,
   XAxis,
   YAxis,
 } from "./Chart";
+import { countAxis, linearScale } from "./chartMath";
 import { dateTicks } from "./dateTicks";
 
 const TITLES = {
@@ -151,25 +148,16 @@ export default function NvcChart({ id, series }: Props) {
       : all;
   const plotWidth = width - MARGIN.left - MARGIN.right;
   const plotHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
-  const x = scaleUtc({
-    domain: [
-      new Date(points[0].date),
-      new Date(points[points.length - 1].date),
-    ],
-    range: [0, plotWidth],
-  });
-  const y = scaleLinear({
-    domain: [0, Math.max(1, ...points.map(({ days }) => days ?? 0))],
-    range: [plotHeight, 0],
-    nice: true,
-  });
-  const xs = points.map(({ date }) => x(new Date(date)));
-  const lone = lonePoints(points.map(({ days }) => days));
-  const ticks = dateTicks(
-    new Date(points[0].date),
-    new Date(points[points.length - 1].date),
-    x,
+  const start = new Date(points[0].date);
+  const end = new Date(points[points.length - 1].date);
+  const x = linearScale([start, end], [0, plotWidth]);
+  const { y, ticks: yTicks } = countAxis(
+    Math.max(1, ...points.map(({ days }) => days ?? 0)),
+    plotHeight,
+    4,
   );
+  const xs = points.map(({ date }) => x(new Date(date)));
+  const xTicks = dateTicks(start, end, x);
   return (
     <Paper withBorder p="md" mx={0} component="figure">
       <ChartHeader
@@ -196,26 +184,14 @@ export default function NvcChart({ id, series }: Props) {
         {(picked) => (
           <>
             <YAxis
-              ticks={y.ticks(4)}
+              ticks={yTicks}
               y={y}
               width={plotWidth}
               format={String}
               unit="days"
               left={MARGIN.left}
             />
-            <XAxis ticks={ticks} y={plotHeight} width={plotWidth} />
-            <LinePath<Point>
-              data={points}
-              x={({ date }) => x(new Date(date))}
-              y={({ days }) => y(days ?? 0)}
-              defined={({ gap }) => gap === null}
-              curve={curveMonotoneX}
-              stroke={LINE_COLOR}
-              strokeWidth={2}
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              fill="none"
-            />
+            <XAxis ticks={xTicks} y={plotHeight} width={plotWidth} />
             {points.map(
               ({ date, gap }) =>
                 gap !== null && (
@@ -231,21 +207,14 @@ export default function NvcChart({ id, series }: Props) {
                   />
                 ),
             )}
-            {[...lone, ...(picked === null ? [] : [picked])].map(
-              (index, order) => {
-                const { days } = points[index];
-                return (
-                  days !== null && (
-                    <Dot
-                      key={order}
-                      x={xs[index]}
-                      y={y(days)}
-                      color={LINE_COLOR}
-                    />
-                  )
-                );
-              },
-            )}
+            <SeriesLine
+              points={points.map(({ days }, index) =>
+                days === null ? null : [xs[index], y(days)],
+              )}
+              picked={picked}
+              shape="smooth"
+              color={LINE_COLOR}
+            />
           </>
         )}
       </Plot>

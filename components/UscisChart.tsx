@@ -1,24 +1,22 @@
 import { Paper } from "@mantine/core";
-import { scaleBand, scaleLinear } from "@visx/scale";
-import { LinePath } from "@visx/shape";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   ChartHeader,
   columnPath,
   DASHES,
   Diamond,
-  Dot,
-  lonePoints,
   ON_MARKS,
   Plot,
   RangeButtons,
   type Series,
+  SeriesLine,
   thin,
   TooltipLine,
   useChartWidth,
   XAxis,
   YAxis,
 } from "./Chart";
+import { bands, countAxis } from "./chartMath";
 import {
   approximately,
   CHART_QUARTERS,
@@ -70,19 +68,12 @@ function SourceCaption({ source, what }: { source: string; what: string }) {
 
 /** The quarters a chart shows, picked with its range buttons: the last
  * CHART_QUARTERS at first, or all of them. Returns them, where each goes
- * across a plot `plotWidth` wide, the year labels under them, and the
+ * across a plot `plotWidth` wide (bands), the year labels under them, and the
  * buttons (null when there are no more quarters to show). */
 function useQuarters(points: QuarterPoint[], plotWidth: number) {
   const [range, setRange] = useState(0);
   const shown = range === 0 ? points.slice(-CHART_QUARTERS) : points;
-  const step = plotWidth / shown.length;
-  const x = scaleBand({
-    domain: shown.map(({ quarter }) => quarter),
-    range: [0, plotWidth],
-    // a 2px gap between bars where they are wide enough to spare it
-    paddingInner: step > 6 ? 2 / step : 0.25,
-  });
-  const xs = shown.map(({ quarter }) => (x(quarter) ?? 0) + x.bandwidth() / 2);
+  const { step, barWidth, middles: xs } = bands(shown.length, plotWidth);
   // each year under its first quarter: "2024-Q1"
   const ticks = thin(
     shown.flatMap(({ quarter }, index) =>
@@ -99,7 +90,7 @@ function useQuarters(points: QuarterPoint[], plotWidth: number) {
         onChange={setRange}
       />
     ) : null;
-  return { shown, x, xs, ticks, buttons };
+  return { shown, step, barWidth, xs, ticks, buttons };
 }
 
 /** Dashed vertical lines at the `breaks` among the quarters `shown`, each
@@ -267,23 +258,22 @@ export function OutcomesChart({
   const margin = OUTCOMES_MARGIN;
   const plotWidth = width - margin.left - margin.right;
   const plotHeight = OUTCOMES_HEIGHT - margin.top - margin.bottom;
-  const { shown, x, xs, ticks, buttons } = useQuarters(points, plotWidth);
-  const y = scaleLinear({
-    domain: [
-      0,
-      Math.max(
-        1,
-        ...shown.flatMap((point) => [
-          (point.approved ?? 0) + (point.denied ?? 0),
-          point.pending ?? 0,
-          point.received ?? 0,
-        ]),
-      ),
-    ],
-    range: [plotHeight, 0],
-    nice: true,
-  });
-  const barWidth = Math.min(24, x.bandwidth());
+  const { shown, step, barWidth, xs, ticks, buttons } = useQuarters(
+    points,
+    plotWidth,
+  );
+  const { y, ticks: yTicks } = countAxis(
+    Math.max(
+      1,
+      ...shown.flatMap((point) => [
+        (point.approved ?? 0) + (point.denied ?? 0),
+        point.pending ?? 0,
+        point.received ?? 0,
+      ]),
+    ),
+    plotHeight,
+    5,
+  );
   const radius = barWidth >= 8 ? 4 : 0;
   const approved: Series = {
     name: "Approved",
@@ -324,7 +314,7 @@ export function OutcomesChart({
         margin={margin}
         description={describeOutcomes(points, subject, place)}
         xs={xs}
-        band={x.step()}
+        band={step}
         tooltip={(index) => {
           const point = shown[index];
           return (
@@ -362,7 +352,7 @@ export function OutcomesChart({
         {(picked) => (
           <>
             <YAxis
-              ticks={y.ticks(5)}
+              ticks={yTicks}
               y={y}
               width={plotWidth}
               format={formatCountTick}
@@ -416,38 +406,15 @@ export function OutcomesChart({
               plotHeight={plotHeight}
             />
             {lines.map(({ series, values }) => (
-              <React.Fragment key={series.name}>
-                <LinePath<number | null>
-                  data={values}
-                  x={(_, index) => xs[index]}
-                  y={(value) => y(value ?? 0)}
-                  defined={(value) => value !== null}
-                  stroke={series.color}
-                  strokeWidth={2}
-                  strokeDasharray={
-                    series.mark === "dashed" ? DASHES : undefined
-                  }
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                {[
-                  ...lonePoints(values),
-                  ...(picked === null ? [] : [picked]),
-                ].map((index, order) => {
-                  const value = values[index];
-                  return (
-                    value !== null && (
-                      <Dot
-                        key={order}
-                        x={xs[index]}
-                        y={y(value)}
-                        color={series.color}
-                      />
-                    )
-                  );
-                })}
-              </React.Fragment>
+              <SeriesLine
+                key={series.name}
+                points={values.map((value, index) =>
+                  value === null ? null : [xs[index], y(value)],
+                )}
+                picked={picked}
+                color={series.color}
+                mark={series.mark}
+              />
             ))}
             {shown.map(
               (point, index) =>
@@ -591,19 +558,16 @@ export function WaitChart({
     values: shown.map((point) => point.processingTimes[series.key] ?? null),
   }));
   const lines = [estimate, ...officials];
-  const y = scaleLinear({
-    domain: [
-      0,
-      Math.max(
-        1,
-        ...lines.flatMap(({ values }) =>
-          values.filter((value): value is number => value !== null),
-        ),
+  const { y, ticks: yTicks } = countAxis(
+    Math.max(
+      1,
+      ...lines.flatMap(({ values }) =>
+        values.filter((value): value is number => value !== null),
       ),
-    ],
-    range: [plotHeight, 0],
-    nice: true,
-  });
+    ),
+    plotHeight,
+    4,
+  );
   // The caption is left out when it has nothing to say (the office pages
   // have no median series): an empty one still takes its margin.
   const captioned =
@@ -673,7 +637,7 @@ export function WaitChart({
         {(picked) => (
           <>
             <YAxis
-              ticks={y.ticks(4)}
+              ticks={yTicks}
               y={y}
               width={plotWidth}
               format={String}
@@ -689,38 +653,15 @@ export function WaitChart({
               plotHeight={plotHeight}
             />
             {lines.map(({ series, values }) => (
-              <React.Fragment key={series.name}>
-                <LinePath<number | null>
-                  data={values}
-                  x={(_, index) => xs[index]}
-                  y={(value) => y(value ?? 0)}
-                  defined={(value) => value !== null}
-                  stroke={series.color}
-                  strokeWidth={2}
-                  strokeDasharray={
-                    series.mark === "dashed" ? DASHES : undefined
-                  }
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                {[
-                  ...lonePoints(values),
-                  ...(picked === null ? [] : [picked]),
-                ].map((index, order) => {
-                  const value = values[index];
-                  return (
-                    value !== null && (
-                      <Dot
-                        key={order}
-                        x={xs[index]}
-                        y={y(value)}
-                        color={series.color}
-                      />
-                    )
-                  );
-                })}
-              </React.Fragment>
+              <SeriesLine
+                key={series.name}
+                points={values.map((value, index) =>
+                  value === null ? null : [xs[index], y(value)],
+                )}
+                picked={picked}
+                color={series.color}
+                mark={series.mark}
+              />
             ))}
             {shown.map((point, index) => {
               const value = estimate.values[index];

@@ -14,9 +14,6 @@
   "dependencies": {
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
-    "@visx/curve": "^4.0.0",
-    "@visx/scale": "^4.0.0",
-    "@visx/shape": "^4.0.0",
     "next": "^16.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -28,8 +25,6 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "parse5": "^8.1.1",
-    "postcss": "^8.5.35",
-    "postcss-preset-mantine": "^1.18.0",
     "typescript": "^7.0.2",
     "unpdf": "^3.1.0"
   },
