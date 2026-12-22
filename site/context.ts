@@ -1,3 +1,4 @@
+import { createContext } from "react";
 import type { Thing, WithContext } from "schema-dts";
 
 // What the pages need to know from the build, and the build from the pages.
@@ -29,6 +30,10 @@ export function scriptUrls(name: string): string[] {
   if (urls === undefined) throw new Error(`No browser script named ${name}`);
   return urls;
 }
+
+/** Whether what is rendered starts out of view, as the options of a control
+ * that the page does not open with do (Choice.tsx) */
+export const OutOfView = createContext(false);
 
 /** The day the page is built for (UTC), "2026-12-22". The site is built and
  * published at least once a day (.github/workflows/daily_publish.yml), so

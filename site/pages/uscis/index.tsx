@@ -1,42 +1,33 @@
-import { sortBy } from "../../components/sortBy";
-import { SearchIcon } from "../../components/icons";
-import {
-  Anchor,
-  Highlight,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
-import { useInputState } from "@mantine/hooks";
-import { type GetStaticProps } from "next";
-import Head from "next/head";
-import React, { useMemo } from "react";
-import { getActiveForms, getData, newestQuarter } from "../../api/uscis";
+import { sortBy } from "../../../components/sortBy";
+import React from "react";
+import { getActiveForms, getData, newestQuarter } from "../../../api/uscis";
 import {
   categoryRanges,
   formatRangeMonths,
   headlineRange,
-} from "../../components/estimate";
+} from "../../../components/estimate";
 import {
   cleanData,
   formatCount,
   quarterLabel,
   toPoints,
-} from "../../components/uscis";
+} from "../../../components/uscis";
 import {
   CodeLabel,
   ListRow,
   ListRows,
   RowFigure,
-} from "../../components/ListRow";
-import { normalize } from "../../components/search";
-import SearchStatus from "../../components/SearchStatus";
+} from "../../../components/ListRow";
+import { normalize } from "../../../components/search";
 import {
   DOL_PROCESSING_TIMES_URL,
   USCIS_PROCESSING_TIMES_URL,
-} from "../../components/links";
-import { FORM_SEARCH_TERMS } from "../../api/searchTerms";
+} from "../../../components/links";
+import { FORM_SEARCH_TERMS } from "../../../api/searchTerms";
+import { Head } from "../../context";
+import type { Page } from "../../render";
+import { SearchBox } from "../../SearchBox";
+import { Anchor, Highlight, Stack, Text, Title } from "../../ui";
 
 interface FormSummary {
   slug: string;
@@ -81,7 +72,13 @@ const CATEGORY_HEADINGS: Record<string, string> = {
   "Employment Based": "Work",
 };
 
-export const getStaticProps: GetStaticProps<Props> = async () => {
+export async function pages(): Promise<Page[]> {
+  return [
+    { path: "/uscis", render: async () => <Forms {...await getProps()} /> },
+  ];
+}
+
+async function getProps(): Promise<Props> {
   const data = cleanData(await getData());
   const forms = getActiveForms(data).map((form) => {
     const points = toPoints(data.periods, form.quarters);
@@ -114,58 +111,37 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
     (period) => period.quarter === newestQuarter(data),
   );
   return {
-    props: {
-      forms,
-      latestLabel: latestPeriod ? quarterLabel(latestPeriod) : "",
-      totalPending: forms.reduce((sum, form) => sum + (form.pending ?? 0), 0),
-    },
+    forms,
+    latestLabel: latestPeriod ? quarterLabel(latestPeriod) : "",
+    totalPending: forms.reduce((sum, form) => sum + (form.pending ?? 0), 0),
   };
-};
+}
 
-export default function UscisIndex({
-  forms,
-  latestLabel,
-  totalPending,
-}: Props) {
-  const [term, setTerm] = useInputState("");
-  const groups = useMemo(() => {
-    const normalizedTerm = normalize(term);
-    // each field on its own, so that no match spans two of them ("EAD" in
-    // "relative" + "adoption")
-    const filtered = forms.filter(({ form, title, aka, keywords }) =>
-      [`${form} ${title}`, aka ?? "", ...keywords].some((text) =>
-        normalize(text).includes(normalizedTerm),
-      ),
-    );
-    const byCategory = new Map<string, typeof filtered>();
-    for (const item of filtered)
-      byCategory.set(item.category, [
-        ...(byCategory.get(item.category) ?? []),
-        item,
-      ]);
-    return sortBy([...byCategory], ([category]) => {
-      const index = CATEGORY_ORDER.indexOf(category);
-      return index === -1 ? CATEGORY_ORDER.length : index;
-    }).map(([category, items]) => ({
-      category,
-      items: sortBy(
-        items,
-        ({ pending }) => -(pending ?? 0),
-        ({ form }) => form,
-      ),
-    }));
-  }, [forms, term]);
+/** What a visitor who searches for one of the Department of Labor's own
+ * decisions types: PERM labor certification and prevailing wage
+ * determinations. People look for them here. */
+const DOL_WORDS = [
+  "pwd",
+  "perm",
+  "laborcertification",
+  "prevailingwage",
+  "eta9089",
+  "9089",
+];
 
-  const matchCount = groups.reduce((sum, { items }) => sum + items.length, 0);
-  // PERM and prevailing wage determinations are the Department of Labor's,
-  // and people search for them here
-  const normalizedTerm = normalize(term);
-  const searchesDol =
-    normalizedTerm === "pwd" ||
-    (normalizedTerm.length >= 4 &&
-      ["perm", "laborcertification", "prevailingwage", "eta9089", "9089"].some(
-        (word) => word.startsWith(normalizedTerm),
-      ));
+function Forms({ forms, latestLabel, totalPending }: Props) {
+  const byCategory = Map.groupBy(forms, ({ category }) => category);
+  const groups = sortBy([...byCategory], ([category]) => {
+    const index = CATEGORY_ORDER.indexOf(category);
+    return index === -1 ? CATEGORY_ORDER.length : index;
+  }).map(([category, items]) => ({
+    category,
+    items: sortBy(
+      items,
+      ({ pending }) => -(pending ?? 0),
+      ({ form }) => form,
+    ),
+  }));
 
   const description = `USCIS had ${formatCount(
     totalPending,
@@ -173,37 +149,23 @@ export default function UscisIndex({
 
   return (
     <Stack gap="xl">
-      <Head>
-        <title>USCIS processing times by form</title>
-        <meta name="description" content={description} />
-        <link rel="canonical" href="https://visawhen.com/uscis" />
-        <meta property="og:title" content="USCIS processing times by form" />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content="https://visawhen.com/uscis" />
-      </Head>
+      <Head
+        title="USCIS processing times by form"
+        description={description}
+        path="/uscis"
+      />
       <Stack gap="xs">
         <Title order={1}>USCIS processing times by form</Title>
         <Text size="lg">
           USCIS&rsquo;s own numbers, form by form. Newest: {latestLabel}.
         </Text>
       </Stack>
-      {/* one block: a Stack would pay its gap around the empty live region */}
-      <div>
-        <TextInput
-          size="lg"
-          label="Find your form"
-          leftSection={<SearchIcon />}
-          type="search"
-          placeholder="e.g. I-485 or work permit"
-          onChange={setTerm}
-        />
-        <SearchStatus
-          term={term}
-          count={matchCount}
-          noun={["form", "forms"]}
-          hint="Try a form number, such as I-130, or words such as green card or work permit."
-        />
-      </div>
+      <SearchBox
+        label="Find your form"
+        placeholder="e.g. I-485 or work permit"
+        noun={["form", "forms"]}
+        hint="Try a form number, such as I-130, or words such as green card or work permit."
+      />
       <Text size="xs" c="dimmed">
         Ranges: how long a decision will most likely take if you file today. For
         your own case, also check USCIS&rsquo;s{" "}
@@ -216,22 +178,16 @@ export default function UscisIndex({
         </Anchor>
         .
       </Text>
-      {searchesDol && (
-        <Text size="sm">
-          PERM and prevailing wage decisions are the Department of
-          Labor&rsquo;s, not USCIS&rsquo;s: see{" "}
-          <Anchor
-            href={DOL_PROCESSING_TIMES_URL}
-            target="_blank"
-            rel="noopener"
-          >
-            its processing times
-          </Anchor>
-          . After PERM, the employer files the I-140 with USCIS.
-        </Text>
-      )}
+      <Text size="sm" data-search-words={DOL_WORDS.join(" ")} hidden>
+        PERM and prevailing wage decisions are the Department of Labor&rsquo;s,
+        not USCIS&rsquo;s: see{" "}
+        <Anchor href={DOL_PROCESSING_TIMES_URL} target="_blank" rel="noopener">
+          its processing times
+        </Anchor>
+        . After PERM, the employer files the I-140 with USCIS.
+      </Text>
       {groups.map(({ category, items }) => (
-        <Stack gap="sm" key={category}>
+        <Stack gap="sm" key={category} data-group>
           <Title order={2}>{CATEGORY_HEADINGS[category] ?? category}</Title>
           <ListRows>
             {items.map(
@@ -240,6 +196,7 @@ export default function UscisIndex({
                 form,
                 title,
                 aka,
+                keywords,
                 badge,
                 badgeCategory,
                 officeCount,
@@ -248,6 +205,11 @@ export default function UscisIndex({
                   key={slug}
                   href={`/uscis/${slug}`}
                   coded
+                  // each field on its own, so that no match spans two of them
+                  // ("EAD" in "relative" + "adoption")
+                  find={[`${form} ${title}`, aka ?? "", ...keywords]
+                    .map(normalize)
+                    .join("|")}
                   rightSection={
                     badge !== null && (
                       <RowFigure
@@ -260,17 +222,13 @@ export default function UscisIndex({
                     <CodeLabel
                       code={form}
                       name={aka ?? title}
-                      term={term}
+                      term=""
                       note={
                         // by office: the pages with a list of offices
                         aka === null && officeCount === 0 ? undefined : (
                           <>
                             {aka !== null && (
-                              <Highlight
-                                highlight={term}
-                                component="span"
-                                inherit
-                              >
+                              <Highlight highlight="" component="span" inherit>
                                 {title}
                               </Highlight>
                             )}

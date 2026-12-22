@@ -1,34 +1,57 @@
 import React from "react";
-import { scriptUrls } from "./context";
-import { NativeSelect, SegmentedControl } from "./ui";
+import { OutOfView, scriptUrls } from "./context";
+import { ChipRadios, NativeSelect, SegmentedControl } from "./ui";
 
-// A part of a page that has one version on it per option of a control, such
-// as a table per country: the page has them all, and client/choose.ts shows
-// the one that is picked. Without it the page shows the first.
+// The parts of a page that have one version per option of a control, such as
+// a table per country: the page has them all, and client/choose.ts shows the
+// one that is picked. Without it the page shows the one it opens with.
 
 interface ControlProps {
   /** What the control chooses, as its Choices name it */
   name: string;
   options: { value: string; label: string }[];
+  /** The option the page opens with; the first when left out */
+  chosen?: string;
 }
 
 function Script() {
   return <script type="module" async src={scriptUrls("choose")[0]} />;
 }
 
-/** The control as a row of buttons */
+/** The control as a row of joined buttons */
 export function ChoiceButtons({
   name,
   options,
+  chosen = options[0].value,
   ...props
 }: ControlProps & { style?: React.CSSProperties; visibleFrom?: "sm" }) {
   return (
     <>
       <SegmentedControl
         data={options}
-        value={options[0].value}
+        value={chosen}
         data-choose={name}
         {...props}
+      />
+      <Script />
+    </>
+  );
+}
+
+/** The control as a row of chips */
+export function ChoiceChips({
+  name,
+  options,
+  chosen = options[0].value,
+  label,
+}: ControlProps & { label: string }) {
+  return (
+    <>
+      <ChipRadios
+        data={options}
+        value={chosen}
+        data-choose={name}
+        aria-label={label}
       />
       <Script />
     </>
@@ -41,7 +64,7 @@ export function ChoiceSelect({
   options,
   label,
   ...props
-}: ControlProps & { label: string; hiddenFrom?: "sm" }) {
+}: Omit<ControlProps, "chosen"> & { label: string; hiddenFrom?: "sm" }) {
   return (
     <>
       <NativeSelect
@@ -55,21 +78,64 @@ export function ChoiceSelect({
   );
 }
 
-/** What the page shows while its control (`name`) is at `value` */
-export function Choice({
+/** What the page shows for each option of a control: `children` of the
+ * option, of which only the chosen one's is in view. With one option there is
+ * no control, and nothing around it. */
+export function Choices<T extends { key: string }>({
   name,
-  value,
-  chosen,
+  options,
+  chosen = options[0].key,
+  inline = false,
   children,
-}: React.PropsWithChildren<{
+}: {
   name: string;
-  value: string;
-  /** Whether it is the option the control starts at */
-  chosen: boolean;
-}>) {
+  options: readonly T[];
+  chosen?: string;
+  /** Whether they are part of a line of text */
+  inline?: boolean;
+  children: (option: T) => React.ReactNode;
+}) {
+  if (options.length === 1) return <>{children(options[0])}</>;
+  const Element = inline ? "span" : "div";
+  return options.map((option) => (
+    <Element
+      key={option.key}
+      data-choice={name}
+      data-value={option.key}
+      hidden={option.key !== chosen}
+    >
+      <OutOfView.Provider value={option.key !== chosen}>
+        {children(option)}
+      </OutOfView.Provider>
+    </Element>
+  ));
+}
+
+/** A piece of a line of text that depends on what is chosen */
+export function ChosenText({
+  options,
+  ...props
+}: {
+  name: string;
+  options: { key: string; text: string }[];
+  chosen?: string;
+}) {
+  // often the same for all of them
+  if (options.every(({ text }) => text === options[0].text))
+    return <>{options[0].text}</>;
   return (
-    <div data-choice={name} data-value={value} hidden={!chosen}>
-      {children}
-    </div>
+    <Choices options={options} inline {...props}>
+      {({ text }) => text}
+    </Choices>
   );
+}
+
+/** The attributes of a table's row that is in bold while its option is the
+ * chosen one */
+export function chosenRow(name: string, value: string, isChosen: boolean) {
+  return {
+    "data-row-of": name,
+    "data-value": value,
+    "data-chosen": isChosen ? "" : undefined,
+  };
 }

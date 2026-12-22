@@ -131,7 +131,7 @@ function BreakLines({
           x={left ? x - 4 : x + 4}
           y={10}
           textAnchor={left ? "end" : "start"}
-          style={{ fill: BREAK_COLOR, fontSize: 11 }}
+          style={{ fill: BREAK_COLOR, fontSize: "11px" }}
         >
           {chartBreak.label}
         </text>

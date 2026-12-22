@@ -62,15 +62,13 @@ function rankAtWord(textWords: string[], term: string): number | null {
 export function rankPlace(
   typed: string,
   names: string[],
-  regions: (string | null)[],
+  regions: string[],
 ): number | null {
   const term = normalize(typed);
   if (term === "") {
     return 0;
   }
-  const regionWords = regions.flatMap((region) =>
-    region === null ? [] : [words(region)],
-  );
+  const regionWords = regions.map(words);
   const ranks = names.flatMap((name) => {
     const nameWords = words(name);
     const initials = nameWords.map((word) => word[0]).join("");

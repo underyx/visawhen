@@ -1,10 +1,7 @@
-import { Anchor, Stack, Table, Text } from "@mantine/core";
 import React from "react";
-import type { MonthlyNumbers } from "./monthlyNumbers";
-import { formatCount } from "./uscis";
-
-/** The id of the months' table, for links to it from the top of the page */
-export const MONTHS_ID = "months";
+import type { MonthlyNumbers } from "../components/monthlyNumbers";
+import { formatCount } from "../components/uscis";
+import { Anchor, Stack, Table, Text } from "./ui";
 
 /** The last few months of a form's numbers, the newest first, under the
  * quarterly chart: filings, decisions and the pile at the end of each month,
@@ -12,49 +9,51 @@ export const MONTHS_ID = "months";
  * page shows one of its categories and the months are for all of them
  * together. */
 export default function UscisMonths({
+  id,
   monthly,
   wholeForm = null,
 }: {
+  /** For links to it from the top of the page */
+  id: string;
   monthly: MonthlyNumbers;
   wholeForm?: string | null;
 }) {
   const { points, source, notes } = monthly;
   return (
-    <Stack gap="xs" id={MONTHS_ID}>
+    <Stack gap="xs" id={id}>
       <Text>
         {wholeForm === null
           ? "Month by month:"
           : `Month by month, all ${wholeForm} categories together:`}
       </Text>
       {/* narrow enough for a 360px phone without wrapping a cell */}
-      <Table.ScrollContainer minWidth={280}>
-        <Table
-          striped
-          withTableBorder
-          horizontalSpacing={4}
-          fz="sm"
-          style={{ whiteSpace: "nowrap" }}
-        >
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Month</Table.Th>
-              <Table.Th ta="right">Filed</Table.Th>
-              <Table.Th ta="right">Decided</Table.Th>
-              <Table.Th ta="right">Pending</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {[...points].reverse().map((point) => (
-              <Table.Tr key={point.quarter}>
-                <Table.Td>{point.label}</Table.Td>
-                <Table.Td ta="right">{formatCount(point.received)}</Table.Td>
-                <Table.Td ta="right">{formatCount(point.completions)}</Table.Td>
-                <Table.Td ta="right">{formatCount(point.pending)}</Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      </Table.ScrollContainer>
+      <Table
+        minWidth={280}
+        pinned={false}
+        striped
+        right="numbers"
+        spacing={4}
+        style={{ whiteSpace: "nowrap" }}
+      >
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Filed</th>
+            <th>Decided</th>
+            <th>Pending</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...points].reverse().map((point) => (
+            <tr key={point.quarter}>
+              <td>{point.label}</td>
+              <td>{formatCount(point.received)}</td>
+              <td>{formatCount(point.completions)}</td>
+              <td>{formatCount(point.pending)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
       {notes.map(({ label, text }) => (
         <Text size="xs" c="dimmed" key={`${label} ${text}`}>
           USCIS&rsquo;s note for {label}: &ldquo;{text}&rdquo;

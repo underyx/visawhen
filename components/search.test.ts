@@ -40,8 +40,8 @@ describe("rankPlace", () => {
   });
 
   it("uses the other names a place goes by, and takes the best rank", () => {
-    assert.equal(rankPlace("bombay", ["Mumbai", "Bombay"], [null]), 0);
-    assert.equal(rankPlace("mum", ["Mumbai", "Bombay"], [null]), 1);
+    assert.equal(rankPlace("bombay", ["Mumbai", "Bombay"], []), 0);
+    assert.equal(rankPlace("mum", ["Mumbai", "Bombay"], []), 1);
   });
 
   it("ranks everything first when nothing is typed", () => {
