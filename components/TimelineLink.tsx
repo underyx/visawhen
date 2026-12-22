@@ -1,7 +1,7 @@
 import { Anchor, Text } from "@mantine/core";
 import Link from "next/link";
 import React from "react";
-import { EMPTY_INPUTS, inputsToHash } from "./timeline";
+import { EMPTY_INPUTS, inputsToHash } from "./timeline/inputs";
 
 /** The line that leads from a page about one step to the timeline of the
  * whole path, as the USCIS form pages' "The spouse visa timeline puts the

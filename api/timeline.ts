@@ -43,11 +43,11 @@ import { daysBetween } from "../components/dates";
 import type {
   BulletinOptions,
   OfficeOption,
-  PathSpec,
   PostQueue,
   TimelineData,
-} from "../components/timeline";
-import { pathForms } from "../components/timeline";
+} from "../components/timeline/data";
+import type { PathSpec } from "../components/timeline/paths";
+import { pathForms } from "../components/timeline/paths";
 
 // The data a timeline page is built with, at build time: only what its
 // path's steps need, from the same files and by the same rules as the

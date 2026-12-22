@@ -14,7 +14,8 @@ import { ListRow, ListRows } from "../components/ListRow";
 import { webSite } from "../components/structuredData";
 import { GLOBAL_VISA_WAIT_TIMES_URL } from "../components/links";
 import { latest } from "../components/nvcReview";
-import { PATHS, pathSummary } from "../components/timeline";
+import { pathSummary } from "../components/timeline/estimateTimeline";
+import { PATHS } from "../components/timeline/paths";
 import { formatBulletinMonth, newestMonth } from "../components/visaBulletin";
 
 // The front door: the visitor picks the path that matches their case and

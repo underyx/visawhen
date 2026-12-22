@@ -28,27 +28,35 @@ import {
 } from "../../components/visaBulletin";
 import type {
   BulletinCell,
+  TimelineData,
+} from "../../components/timeline/data";
+import type { TimelineInputs } from "../../components/timeline/inputs";
+import type {
   PathCase,
   PathSlug,
   PathSpec,
+} from "../../components/timeline/paths";
+import type {
   StageResult,
-  TimelineData,
-  TimelineInputs,
   TimelineResult,
-} from "../../components/timeline";
+} from "../../components/timeline/stage";
+import { formatDateRange } from "../../components/dates";
 import {
   caseNote,
-  EMPTY_INPUTS,
   estimateTimeline,
-  formatDateRange,
-  formatDuration,
+} from "../../components/timeline/estimateTimeline";
+import {
+  EMPTY_INPUTS,
   inputsFromHash,
   inputsToHash,
-  movementStat,
+} from "../../components/timeline/inputs";
+import {
   pathBySlug,
   pathMilestones,
   PATHS,
-} from "../../components/timeline";
+} from "../../components/timeline/paths";
+import { movementStat } from "../../components/timeline/priorityDate";
+import { formatDuration } from "../../components/timeline/ranges";
 import classes from "../../components/Timeline.module.css";
 import stampClasses from "../../components/UscisStats.module.css";
 
@@ -56,7 +64,7 @@ import stampClasses from "../../components/UscisStats.module.css";
 // land, from where the visitor says their case is. What the visitor enters
 // lives only in the page's address, after the #, so that a filled-in
 // timeline can be bookmarked: no cookie and no analytics (see
-// TimelineInputs in components/timeline.ts).
+// TimelineInputs in components/timeline/inputs.ts).
 
 interface Props {
   slug: PathSlug;

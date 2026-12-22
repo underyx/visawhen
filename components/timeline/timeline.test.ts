@@ -1,28 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { addDays, addMonths } from "./dates";
-import type { CategoryRange } from "./estimate";
-import {
-  type BulletinCell,
-  caseNote,
-  EMPTY_INPUTS,
-  estimateTimeline,
-  formatDateRange,
-  formatDuration,
-  inputsFromHash,
-  inputsToHash,
-  monthSpan,
-  movementStat,
-  pathBySlug,
-  pathForms,
-  pathMilestones,
-  PATHS,
-  type PathSpec,
-  pathSummary,
-  queuePace,
-  type TimelineData,
-  validMonth,
-} from "./timeline";
+import { addDays, addMonths } from "../dates";
+import type { CategoryRange } from "../estimate";
+import { formatDateRange } from "../dates";
+import type { BulletinCell, TimelineData } from "./data";
+import { caseNote, estimateTimeline, pathSummary } from "./estimateTimeline";
+import { EMPTY_INPUTS, inputsFromHash, inputsToHash } from "./inputs";
+import { queuePace } from "./interview";
+import { pathBySlug, pathForms, pathMilestones, PATHS } from "./paths";
+import type { PathSpec } from "./paths";
+import { movementStat } from "./priorityDate";
+import { formatDuration, monthSpan, validMonth } from "./ranges";
 
 const TODAY = "2026-10-10";
 

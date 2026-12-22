@@ -251,7 +251,7 @@ export const PRIORITY_DATE_CUTOFFS: Record<string, string> = {
 
 /** What a priority-date category's wait is, per form and category of
  * PRIORITY_DATE_CATEGORIES, for the timeline's USCIS step (uscisStage in
- * timeline.ts, under its headline with the median) and the "Priority date"
+ * timeline/uscis.ts, under its headline with the median) and the "Priority date"
  * chip of the USCIS pages (uscisCases in UscisCases.tsx). USCIS does decide
  * many of these each quarter (7,951 I-130 preference petitions approved and
  * 8,883 denied in Apr-Jun 2026), so the text must not say they wait
