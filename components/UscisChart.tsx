@@ -1,5 +1,5 @@
-import { Paper } from "@mantine/core";
-import { useState } from "react";
+import { Paper } from "./ui";
+import { useState } from "preact/hooks";
 import {
   ChartHeader,
   columnPath,
@@ -124,13 +124,13 @@ function BreakLines({
           y1={0}
           y2={plotHeight}
           stroke={BREAK_COLOR}
-          strokeDasharray={DASHES}
+          stroke-dasharray={DASHES}
         />
         <text
           className={ON_MARKS}
           x={left ? x - 4 : x + 4}
           y={10}
-          textAnchor={left ? "end" : "start"}
+          text-anchor={left ? "end" : "start"}
           style={{ fill: BREAK_COLOR, fontSize: "11px" }}
         >
           {chartBreak.label}
@@ -302,7 +302,7 @@ export function OutcomesChart({
     { series: filed, values: shown.map((point) => point.received) },
   ];
   return (
-    <Paper withBorder p="md" mx={0} component="figure">
+    <Paper component="figure">
       <ChartHeader
         series={[approved, denied, pending, filed]}
         range={buttons}
@@ -575,7 +575,7 @@ export function WaitChart({
     ceiling !== null ||
     noteTexts(points, breaks, suspects).length > 0;
   return (
-    <Paper withBorder p="md" mx={0} component="figure">
+    <Paper component="figure">
       <ChartHeader
         {...(officials.length > 0
           ? { series: lines.map(({ series }) => series) }
@@ -675,13 +675,13 @@ export function WaitChart({
                       }L${xs[index] - 7},${y(value) + 6}Z`}
                       fill={APPROVED_COLOR}
                       stroke="#fff"
-                      strokeWidth={2}
+                      stroke-width={2}
                     />
                     <text
                       className={ON_MARKS}
                       x={xs[index]}
                       y={y(value) - 12}
-                      textAnchor="middle"
+                      text-anchor="middle"
                     >
                       off scale
                     </text>

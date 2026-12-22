@@ -1,5 +1,4 @@
-import { Anchor, Text } from "@mantine/core";
-import React from "react";
+import { Anchor, Text } from "./ui";
 import { ADJUSTMENT_FILING_CHARTS_URL } from "./links";
 import { ChipRow, NoteChip } from "./NoteChip";
 import type { Area } from "./visaBulletin";

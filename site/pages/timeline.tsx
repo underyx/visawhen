@@ -1,4 +1,4 @@
-import React from "react";
+import { Fragment } from "preact";
 import { getTimelineData } from "../../api/timeline";
 import { formatDate } from "../../components/dates";
 import { ChevronLeftIcon } from "../../components/icons";
@@ -15,12 +15,17 @@ import {
 import { formatBulletinMonth } from "../../components/visaBulletin";
 import { getToday, Head, scriptUrls } from "../context";
 import { escapeScript } from "../islands";
-import { ChipRow, NoteChip } from "../NoteChip";
-import { type PlannerData, PlannerForm, PlannerSteps, To } from "../Planner";
-import classes from "../Planner.module.css";
+import { ChipRow, NoteChip } from "../../components/NoteChip";
+import {
+  type PlannerData,
+  PlannerForm,
+  PlannerSteps,
+  To,
+} from "../../components/Planner";
+import classes from "../../components/Planner.module.css";
 import { packProps } from "../props";
 import type { Page } from "../render";
-import { Button, Stack, Text, Title } from "../ui";
+import { Button, Stack, Text, Title } from "../../components/ui";
 
 // A path's timeline: its steps in order, each with when it will most likely
 // land, from where the visitor says their case is. What the visitor enters
@@ -60,10 +65,10 @@ function TimelineCases({
               <>
                 {" See "}
                 {pathCase.links.map(({ href, text }, index) => (
-                  <React.Fragment key={href}>
+                  <Fragment key={href}>
                     {index > 0 && " and "}
                     <To href={href}>{text}</To>
-                  </React.Fragment>
+                  </Fragment>
                 ))}
                 .
               </>

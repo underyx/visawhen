@@ -1,7 +1,7 @@
 // Date helpers shared by the pages and the logic behind them. The dates in
 // the data are UTC calendar days as ISO strings ("2026-07-13"), and
 // everything here works on those strings, so no visitor's time zone can shift
-// a date by a day. This module has no React in it, so the pure logic modules
+// a date by a day. This module has no components in it, so the pure logic modules
 // (and their tests) can import it; today's date comes from Freshness.tsx.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -110,7 +110,7 @@ export function formatMonthRange(from: string, to: string): string {
 }
 
 /** A change in a cutoff date or an interview month, as the line under a
- * figure (Stat): the signed text and its Mantine colour. A month or a date
+ * figure (Stat): the signed text and its colour. A month or a date
  * moving forward (later) is good news for those waiting, so "+2 months" is
  * teal and "−3 months" red, with a real minus sign; no change is dimmed and
  * unsigned. NVC's days are the opposite, since a longer time is worse

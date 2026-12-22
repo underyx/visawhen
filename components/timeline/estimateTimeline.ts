@@ -41,9 +41,9 @@ import { uscisStage } from "./uscis";
 //
 // The visitor says where their case is (a milestone and its date), which
 // makes the steps before it done and starts the next one on that date; with
-// nothing said, the timeline is for a case started today. The prerendered
-// page does not know today's date, so until the client knows it the steps
-// show durations ("11–22 months after you file") and then dates.
+// nothing said, the timeline is for a case started today. Without
+// today's date the steps show durations ("11–22 months after you file")
+// instead of dates.
 
 function yourStepStage(
   spec: StageSpec,

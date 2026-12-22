@@ -5,7 +5,7 @@ import {
   hydrate,
 } from "preact";
 import { unpackProps } from "../props";
-import { IdStart } from "../react";
+import { IdStart } from "../../components/ids";
 
 /** A component whose ids start with `start`, as they must differ from those
  * of the page's other parts */

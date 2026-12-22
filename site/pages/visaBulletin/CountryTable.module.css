@@ -6,7 +6,7 @@
 }
 
 .country tbody {
-  border-top: 1px solid var(--mantine-color-default-border);
+  border-top: 1px solid var(--vw-rule);
 }
 
 .country tbody tr:first-child > * {
@@ -19,7 +19,7 @@
 }
 
 .country td {
-  font-size: var(--mantine-font-size-sm);
+  font-size: var(--vw-font-size-sm);
   white-space: nowrap;
 }
 

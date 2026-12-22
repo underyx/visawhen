@@ -1,6 +1,5 @@
-import { Anchor, Stack, Text } from "@mantine/core";
-import Link from "next/link";
-import React from "react";
+import { Anchor, Stack, Text } from "./ui";
+import type { ComponentChildren } from "preact";
 import { ChipRow, NoteChip } from "./NoteChip";
 
 // Who NVC's times are for: a chip for each kind of case, which opens a note
@@ -12,16 +11,13 @@ import { ChipRow, NoteChip } from "./NoteChip";
 
 interface Case {
   label: string;
-  note: React.ReactNode;
+  note: ComponentChildren;
 }
 
 const VISA_BULLETIN = (
   <>
     Your priority date is usually your longest wait, often years. NVC asks for
-    your documents once the{" "}
-    <Anchor component={Link} href="/visa-bulletin">
-      Visa Bulletin
-    </Anchor>
+    your documents once the <Anchor href="/visa-bulletin">Visa Bulletin</Anchor>
     &rsquo;s Dates for Filing chart passes it, and you get an interview once the
     Final Action Dates chart does.
   </>
@@ -36,7 +32,7 @@ const CASES: Case[] = [
           <Text span inherit fw={700}>
             Spouses, parents and children of US citizens:
           </Text>{" "}
-          <Anchor component={Link} href="/consulates">
+          <Anchor href="/consulates">
             the interview queue at your consulate
           </Anchor>{" "}
           is usually your longest wait.

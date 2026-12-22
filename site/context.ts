@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext } from "preact";
 import type { Thing, WithContext } from "schema-dts";
 
 // What the pages need to know from the build, and the build from the pages.

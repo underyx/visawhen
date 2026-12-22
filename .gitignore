@@ -7,8 +7,7 @@
 # testing
 /coverage
 
-# next.js
-/.next/
+# the built site
 /out/
 
 # production

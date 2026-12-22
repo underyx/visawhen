@@ -1,14 +1,12 @@
-import { Stack, Text } from "@mantine/core";
-import React from "react";
+import { Stack, Text } from "./ui";
 import {
   type CategoryRange,
   formatMedian,
-  formatRangeMonths,
   QUEUE_BASIS,
   slowdownWarning,
 } from "./estimate";
 import { addMonths, formatMonthRange } from "./dates";
-import { useToday } from "./Freshness";
+import { useToday } from "../site/context";
 import { WarningIcon } from "./icons";
 import MoreDetails from "./MoreDetails";
 import { NoteChip } from "./NoteChip";
@@ -69,18 +67,11 @@ function ChangeStat({
   );
 }
 
-/** A range of the wait: in months while prerendering and hydrating
- * ("11–22 months"), then as the months a decision would land in if filed
- * today ("Aug 2027 – Jul 2028"). */
+/** A range of the wait, as the months a decision would land in if filed today
+ * ("Aug 2027 – Jul 2028") */
 export function RangeText({ low, high }: { low: number; high: number }) {
   const today = useToday();
-  return (
-    <>
-      {today === null
-        ? formatRangeMonths(low, high)
-        : formatMonthRange(addMonths(today, low), addMonths(today, high))}
-    </>
-  );
+  return <>{formatMonthRange(addMonths(today, low), addMonths(today, high))}</>;
 }
 
 /** Why a point has no time to clear the backlog, when it is for want of a

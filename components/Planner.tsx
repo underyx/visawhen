@@ -1,17 +1,17 @@
-import React from "react";
-import { formatDateRange, formatShortDate } from "../components/dates";
-import { WarningIcon } from "../components/icons";
-import MoreDetails from "../components/MoreDetails";
-import { NotShown, Stat, Stats } from "../components/Stats";
-import type { BulletinCell, TimelineData } from "../components/timeline/data";
-import { estimateTimeline } from "../components/timeline/estimateTimeline";
-import type { TimelineInputs } from "../components/timeline/inputs";
-import { type PathSpec, pathMilestones } from "../components/timeline/paths";
-import { movementStat } from "../components/timeline/priorityDate";
-import { formatDuration } from "../components/timeline/ranges";
-import type { StageResult, TimelineResult } from "../components/timeline/stage";
-import stamp from "../components/UscisStats.module.css";
-import { formatCutoff } from "../components/visaBulletin";
+import type { RenderableProps } from "preact";
+import { formatDateRange, formatShortDate } from "./dates";
+import { WarningIcon } from "./icons";
+import MoreDetails from "./MoreDetails";
+import { NotShown, Stat, Stats } from "./Stats";
+import type { BulletinCell, TimelineData } from "./timeline/data";
+import { estimateTimeline } from "./timeline/estimateTimeline";
+import type { TimelineInputs } from "./timeline/inputs";
+import { type PathSpec, pathMilestones } from "./timeline/paths";
+import { movementStat } from "./timeline/priorityDate";
+import { formatDuration } from "./timeline/ranges";
+import type { StageResult, TimelineResult } from "./timeline/stage";
+import stamp from "./UscisStats.module.css";
+import { formatCutoff } from "./visaBulletin";
 import MonthInput from "./MonthInput";
 import { NoteChip } from "./NoteChip";
 import classes from "./Planner.module.css";
@@ -40,10 +40,7 @@ interface Props {
 }
 
 /** A link to a page of this site, or to an official one in a new tab */
-export function To({
-  href,
-  children,
-}: React.PropsWithChildren<{ href: string }>) {
+export function To({ href, children }: RenderableProps<{ href: string }>) {
   return href.startsWith("/") ? (
     <Anchor href={href}>{children}</Anchor>
   ) : (

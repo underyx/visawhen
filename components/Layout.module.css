@@ -62,7 +62,7 @@
 .signoff {
   font-stretch: 78%;
   font-weight: 800;
-  font-size: var(--mantine-font-size-lg);
+  font-size: var(--vw-font-size-lg);
 }
 
 @media (min-width: 36em) {

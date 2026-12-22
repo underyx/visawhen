@@ -1,6 +1,4 @@
-import { Anchor, Text } from "@mantine/core";
-import Link from "next/link";
-import React from "react";
+import { Anchor, Text } from "./ui";
 import { EMPTY_INPUTS, inputsToHash } from "./timeline/inputs";
 
 /** The line that leads from a page about one step to the timeline of the
@@ -19,7 +17,7 @@ export default function TimelineLink({
   return (
     <Text>
       The{" "}
-      <Anchor component={Link} href={`/timeline/spouse-abroad${hash}`}>
+      <Anchor href={`/timeline/spouse-abroad${hash}`}>
         spouse, parent and child visa timeline
         {post !== undefined && ` for ${post.name}`}
       </Anchor>{" "}

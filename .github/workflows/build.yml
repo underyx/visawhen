@@ -16,8 +16,8 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-26.04
-    # The install and the build run third-party code (every package next
-    # build loads), so the job gets a read-only token, and
+    # The install and the build run third-party code (the packages in
+    # package.json), so the job gets a read-only token, and
     # checkout does not leave it in .git/config.
     permissions:
       contents: read
@@ -34,28 +34,13 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      - name: Cache Next.js build
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ github.workspace }}/.next/cache
-          # A new cache whenever packages or source files change; a data-only
-          # commit reuses the cache as it is. (hashFiles takes globs, not
-          # regular expressions.)
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('bun.lock') }}-${{ hashFiles('**/*.js', '**/*.mjs', '**/*.ts', '**/*.tsx', '**/*.css', '!**/node_modules/**') }}
-          # If source files changed but packages didn't, rebuild from a prior cache.
-          restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('bun.lock') }}-
-
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
       # --frozen-lockfile: fail rather than change bun.lock. No package runs
       # an install script: package.json's trustedDependencies is empty.
       - run: bun install --frozen-lockfile
-      # Next.js runs on Bun (`bun --bun next build`, see package.json), and
-      # scripts/load-consulates-db.ts loads the consulates database with
-      # bun:sqlite, so the build needs no Node.js and no Python.
-      - run: bun run export
+      - run: bun run build
 
       # out/version.txt says which commit a host is serving; deploy.yml reads
       # it so that an older build never replaces a newer one.

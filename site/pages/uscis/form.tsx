@@ -1,6 +1,6 @@
 import { sortBy } from "../../../components/sortBy";
 import { ChevronLeftIcon } from "../../../components/icons";
-import React from "react";
+import { Fragment } from "preact";
 import {
   getActiveForms,
   getActiveOffices,
@@ -52,11 +52,16 @@ import MoreDetails from "../../../components/MoreDetails";
 import { PolicyNews } from "../../../components/PolicyBanner";
 import { breadcrumbs } from "../../../components/structuredData";
 import { ListRow, ListRows } from "../../../components/ListRow";
-import { ChoiceChips, Choices, ChosenText, chosenRow } from "../../Choice";
+import {
+  ChoiceChips,
+  Choices,
+  ChosenText,
+  chosenRow,
+} from "../../../components/Choice";
 import { Head } from "../../context";
 import { OutcomesChart, WaitChart } from "../../islands";
 import type { Page } from "../../render";
-import { SearchBox } from "../../SearchBox";
+import { SearchBox } from "../../../components/SearchBox";
 import {
   Anchor,
   Badge,
@@ -67,8 +72,8 @@ import {
   Table,
   Text,
   Title,
-} from "../../ui";
-import UscisMonths from "../../UscisMonths";
+} from "../../../components/ui";
+import UscisMonths from "../../../components/UscisMonths";
 
 interface OfficeSummary {
   slug: string;
@@ -559,9 +564,7 @@ function FormPage({
         ]}
       />
       <Button
-        variant="outline"
         href="/uscis"
-        size="xs"
         leftSection={<ChevronLeftIcon />}
         style={{ alignSelf: "flex-start" }}
       >
@@ -627,7 +630,7 @@ function FormPage({
               <>
                 {related.next.map((part, index) =>
                   typeof part === "string" ? (
-                    <React.Fragment key={index}>{part}</React.Fragment>
+                    <Fragment key={index}>{part}</Fragment>
                   ) : (
                     <Anchor href={part.href} key={index}>
                       {part.text}
@@ -825,14 +828,7 @@ function FormPage({
                     // with the denials unpublished, the approvals are all
                     // there is to show
                     (completions !== null || approved !== null) && (
-                      <Badge
-                        size="lg"
-                        radius="sm"
-                        variant="outline"
-                        color="gray"
-                        tt="none"
-                        fw={500}
-                      >
+                      <Badge size="lg" variant="outline" color="gray" fw={500}>
                         {`${
                           completions !== null
                             ? `${approximately(
@@ -848,12 +844,7 @@ function FormPage({
                     <Group gap="xs">
                       <Highlight>{name}</Highlight>
                       {stateCode !== null && (
-                        <Badge
-                          size="lg"
-                          radius="sm"
-                          color="ink"
-                          variant="light"
-                        >
+                        <Badge size="lg" color="ink" variant="light">
                           <Highlight>{stateCode}</Highlight>
                         </Badge>
                       )}

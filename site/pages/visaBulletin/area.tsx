@@ -1,4 +1,3 @@
-import React from "react";
 import { type Cutoff, getData } from "../../../api/visaBulletin";
 import { ChevronLeftIcon } from "../../../components/icons";
 import { ListRow, ListRows } from "../../../components/ListRow";
@@ -37,7 +36,7 @@ import TemporaryNotice from "../../../components/TemporaryNotice";
 import { Head, useToday } from "../../context";
 import { VisaBulletinChart } from "../../islands";
 import type { Page } from "../../render";
-import { Anchor, Button, Stack, Text, Title } from "../../ui";
+import { Anchor, Button, Stack, Text, Title } from "../../../components/ui";
 
 // The page leads with the newest bulletin's two cutoffs as figures, each
 // with how it moved since the bulletin before, then one sentence on what
@@ -362,9 +361,7 @@ function AreaPage({
         ]}
       />
       <Button
-        variant="outline"
         href="/visa-bulletin"
-        size="xs"
         leftSection={<ChevronLeftIcon />}
         style={{ alignSelf: "flex-start" }}
       >

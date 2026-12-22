@@ -1,7 +1,6 @@
-// Writes the site's pages to out/, as plain HTML with the styles inline and
-// small scripts: `bun site/build.ts`, which `bun run build` runs after
-// `next build` has written the pages that have not moved here yet.
-import { mkdir } from "node:fs/promises";
+// Writes the site to out/: its pages, as plain HTML with the styles inline and
+// small scripts, and what is in public/. `bun run build` runs it.
+import { cp, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { bundle, STATIC } from "./bundle";
 
@@ -15,6 +14,8 @@ renderer.setSite({
   scripts,
 });
 
+await rm(OUT_DIR, { recursive: true, force: true });
+await cp(path.join(import.meta.dir, "../public"), OUT_DIR, { recursive: true });
 for (const [name, file] of files)
   await Bun.write(path.join(OUT_DIR, STATIC, name), file);
 

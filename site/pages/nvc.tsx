@@ -1,5 +1,5 @@
 import { getData, type NvcData, type NvcSeries } from "../../api/nvc";
-import React from "react";
+import type { ComponentChildren } from "preact";
 import type { Dataset, WithContext } from "schema-dts";
 import {
   addDays,
@@ -11,7 +11,7 @@ import {
 } from "../../components/dates";
 import MoreDetails from "../../components/MoreDetails";
 import DiscordUpdates from "../../components/DiscordUpdates";
-import { NoteChip } from "../NoteChip";
+import { NoteChip } from "../../components/NoteChip";
 import NvcAudience from "../../components/NvcAudience";
 import { PolicyNews } from "../../components/PolicyBanner";
 import { WarningIcon } from "../../components/icons";
@@ -32,7 +32,7 @@ import stampClasses from "../../components/UscisStats.module.css";
 import { Head, useToday } from "../context";
 import { NvcChart } from "../islands";
 import type { Page } from "../render";
-import { Anchor, Stack, Text, Title } from "../ui";
+import { Anchor, Stack, Text, Title } from "../../components/ui";
 
 // The page leads with NVC's three times as figures, then the stamp: when
 // NVC will most likely review documents submitted today. The notices and
@@ -108,7 +108,7 @@ function QueueStat({ label, series, latestDate, at, now }: QueueStatProps) {
   const [date, days] = latest(series);
   const change = latestChange(series);
   const stall = getStall(series);
-  let line: React.ReactNode = null;
+  let line: ComponentChildren = null;
   let lineColor = "dimmed";
   if (date !== latestDate) line = `as of ${formatShortDate(date)}`;
   else if (change !== null) {
@@ -277,7 +277,7 @@ function ReviewEstimate({ today, series }: ReviewEstimateProps) {
   // the stamp's big line, or null for no stamp
   let value: string | null = null;
   // what the stamp rests on, under "How we worked this out"
-  let basis: React.ReactNode = null;
+  let basis: ComponentChildren = null;
   // a gap in the range's data is said beside the stamp
   let range: ReviewRange | null = null;
   if (stall !== null) {

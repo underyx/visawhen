@@ -1,10 +1,17 @@
-import { SegmentedControl } from "@mantine/core";
-import React, { useEffect, useRef, useState } from "react";
+import { SegmentedControl } from "./ui";
+import type {
+  ComponentChildren,
+  RefObject,
+  RenderableProps,
+  TargetedKeyboardEvent,
+  TargetedPointerEvent,
+} from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
 import classes from "./Chart.module.css";
 import { linePath, type LinePoint, type LineShape } from "./chartMath";
 
 // What the charts (NvcChart, ConsulateChart, UscisChart, VisaBulletinChart)
-// share. They are drawn as SVG by React, with the arithmetic in
+// share. They are drawn as SVG by Preact, with the arithmetic in
 // chartMath.ts, so the build writes each chart into its page's HTML: a phone
 // shows it before any of the page's scripts have loaded. Once they have, the
 // chart is redrawn at its box's width and answers taps, the pointer and the
@@ -25,10 +32,7 @@ interface Margin {
 
 /** A ref for a chart's box, and the width to draw the chart at: HTML_WIDTH
  * until the box is measured, then the box's width. */
-export function useChartWidth(): [
-  React.RefObject<HTMLDivElement | null>,
-  number,
-] {
+export function useChartWidth(): [RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(HTML_WIDTH);
   useEffect(() => {
@@ -58,7 +62,7 @@ function nearest(xs: number[], x: number): number {
 }
 
 interface PlotProps {
-  boxRef: React.RefObject<HTMLDivElement | null>;
+  boxRef: RefObject<HTMLDivElement | null>;
   width: number;
   height: number;
   margin: Margin;
@@ -71,10 +75,10 @@ interface PlotProps {
    * picked point gets a vertical hairline */
   band?: number;
   /** What the tooltip says about the point at an index of `xs` */
-  tooltip: (index: number) => React.ReactNode;
+  tooltip: (index: number) => ComponentChildren;
   /** The axes and marks, in the plot area's coordinates, given the index of
    * the picked point, if any */
-  children: (picked: number | null) => React.ReactNode;
+  children: (picked: number | null) => ComponentChildren;
 }
 
 /** A chart's SVG and its tooltip. Moving the pointer over the chart, tapping
@@ -98,7 +102,7 @@ export function Plot({
   const picked = active !== null && active < xs.length ? active : null;
   const plotHeight = height - margin.top - margin.bottom;
 
-  function pick(event: React.PointerEvent<SVGSVGElement>) {
+  function pick(event: TargetedPointerEvent<SVGSVGElement>) {
     const svg = svgRef.current;
     if (svg === null || xs.length === 0) return;
     const rect = svg.getBoundingClientRect();
@@ -107,7 +111,7 @@ export function Plot({
     setActive(nearest(xs, x));
   }
 
-  function step(event: React.KeyboardEvent<SVGSVGElement>) {
+  function step(event: TargetedKeyboardEvent<SVGSVGElement>) {
     if (xs.length === 0) return;
     const last = xs.length - 1;
     const moves: Record<string, () => number | null> = {
@@ -215,7 +219,7 @@ export function YAxis<T>({
       {ticks.map((tick) => (
         <g key={String(tick)} transform={`translate(0,${Math.round(y(tick))})`}>
           <line className={classes.grid} x1={0} x2={width} />
-          <text x={-6} dy="0.32em" textAnchor="end">
+          <text x={-6} dy="0.32em" text-anchor="end">
             {format(tick)}
           </text>
         </g>
@@ -231,7 +235,7 @@ export function YAxis<T>({
 
 /** The x-axis: a baseline at `y` across the plot, with labels under it.
  * The labels are keyed by their place, not their text: over several years
- * the same month's label repeats, and React leaves labels with a repeated
+ * the same month's label repeats, and Preact leaves labels with a repeated
  * key behind when the ticks change, as when a range button is pressed, so
  * that two sets of labels overlapped. */
 export function XAxis({
@@ -248,7 +252,7 @@ export function XAxis({
     <g transform={`translate(0,${y})`}>
       <line className={classes.baseline} x1={0} x2={width} />
       {ticks.map(({ x, label }, index) => (
-        <text key={index} x={Math.round(x)} y={18} textAnchor="middle">
+        <text key={index} x={Math.round(x)} y={18} text-anchor="middle">
           {label}
         </text>
       ))}
@@ -283,8 +287,8 @@ function Key({ color, mark }: { color: string; mark: Mark }) {
           y1={5}
           y2={5}
           stroke={color}
-          strokeWidth={2}
-          strokeDasharray={mark === "dashed" ? "4 3" : undefined}
+          stroke-width={2}
+          stroke-dasharray={mark === "dashed" ? "4 3" : undefined}
         />
       )}
     </svg>
@@ -306,7 +310,7 @@ export function ChartHeader({
 }: {
   series?: Series[];
   title?: string;
-  range?: React.ReactNode;
+  range?: ComponentChildren;
 }) {
   return (
     <div className={classes.header}>
@@ -353,7 +357,7 @@ export function RangeButtons({
 export function TooltipLine({
   series,
   children,
-}: React.PropsWithChildren<{ series?: Series }>) {
+}: RenderableProps<{ series?: Series }>) {
   return (
     <div className={classes.tooltipLine}>
       {series !== undefined && <Key color={series.color} mark={series.mark} />}
@@ -399,7 +403,7 @@ export function Diamond({
       d={`M${x},${y - 7}L${x + 7},${y}L${x},${y + 7}L${x - 7},${y}Z`}
       fill="#fff"
       stroke={color}
-      strokeWidth={2}
+      stroke-width={2}
     />
   );
 }
@@ -407,7 +411,7 @@ export function Diamond({
 /** A dot centred on (x, y), ringed in the chart's white */
 function Dot({ x, y, color }: { x: number; y: number; color: string }) {
   return (
-    <circle cx={x} cy={y} r={4} fill={color} stroke="#fff" strokeWidth={2} />
+    <circle cx={x} cy={y} r={4} fill={color} stroke="#fff" stroke-width={2} />
   );
 }
 
@@ -433,10 +437,10 @@ export function SeriesLine({
       <path
         d={linePath(points, shape)}
         stroke={color}
-        strokeWidth={2}
-        strokeDasharray={mark === "dashed" ? DASHES : undefined}
-        strokeLinejoin={shape === "steps" ? "miter" : "round"}
-        strokeLinecap="round"
+        stroke-width={2}
+        stroke-dasharray={mark === "dashed" ? DASHES : undefined}
+        stroke-linejoin={shape === "steps" ? "miter" : "round"}
+        stroke-linecap="round"
         fill="none"
       />
       {points.map((point, index) => {

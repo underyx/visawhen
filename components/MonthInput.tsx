@@ -1,4 +1,5 @@
-import React, { useId, useState } from "react";
+import { useState } from "preact/hooks";
+import { useId } from "./ids";
 import { Group, InputLabel, NativeSelect } from "./ui";
 
 /** The first year the lists offer: no line in the Visa Bulletin reaches back

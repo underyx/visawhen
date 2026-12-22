@@ -21,8 +21,7 @@ export function formatMonthlyRate(issuances: number | undefined): string {
 
 // The months in the data are stored as UTC midnight on their first day;
 // format them in UTC, or a visitor in an American time zone would see the
-// previous month, and the client render would disagree with the prerendered
-// HTML.
+// previous month in the charts, which are drawn again in the browser.
 const shortMonthFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "numeric",

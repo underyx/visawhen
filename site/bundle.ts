@@ -1,4 +1,3 @@
-import type { BunPlugin } from "bun";
 import { readdirSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
@@ -13,36 +12,7 @@ const COMPONENTS = path.join(SITE, "../components");
 /** Where the hashed files are served from */
 export const STATIC = "/static/";
 
-/** Until the last page has moved here from pages/, the components in
- * components/ are shared with the pages Next.js builds, and written for
- * React and Mantine. In this build they get Preact and the site's own
- * building blocks in their place. */
-const shared: BunPlugin = {
-  name: "shared-components",
-  setup(build) {
-    const replace = (filter: RegExp, file: string) =>
-      build.onResolve({ filter }, () => ({ path: path.join(SITE, file) }));
-    replace(/^@mantine\/core$/, "ui.tsx");
-    replace(/^next\/link$/, "Link.ts");
-    replace(/^react$/, "react.ts");
-    replace(/^\.\/NoteChip$/, "NoteChip.tsx");
-    replace(/^\.\/Freshness$/, "context.ts");
-    // React's names for SVG attributes are not Preact's
-    build.onLoad({ filter: /\.tsx$/ }, async ({ path: file }) => {
-      if (!file.startsWith(COMPONENTS)) return undefined;
-      const source = await Bun.file(file).text();
-      return {
-        loader: "tsx",
-        contents: source.replace(/\b(stroke[A-Z]\w+|textAnchor)=/g, (name) =>
-          name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`),
-        ),
-      };
-    });
-  },
-};
-
 const OPTIONS: Omit<Bun.BuildConfig, "entrypoints"> = {
-  plugins: [shared],
   jsx: { runtime: "automatic", importSource: "preact", development: false },
   define: { "process.env.NODE_ENV": '"production"' },
   publicPath: STATIC,

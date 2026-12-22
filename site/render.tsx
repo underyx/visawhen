@@ -1,11 +1,10 @@
 import "./site.css";
 import { render as renderToString } from "preact-render-to-string";
 import { createElement, type VNode } from "preact";
-import React from "react";
 import { Head, type HeadProps, setSite, takeHead } from "./context";
 import { escapeScript } from "./islands";
-import Layout from "./Layout";
-import { NoteChip } from "./NoteChip";
+import Layout from "../components/Layout";
+import { NoteChip } from "../components/NoteChip";
 import * as aboutPage from "./pages/about";
 import * as consulatePages from "./pages/consulates";
 import * as consulatePage from "./pages/consulates/post";
@@ -27,7 +26,7 @@ import * as visaBulletinAreaPages from "./pages/visaBulletin/area";
 export interface Page {
   /** Its address without the site's, "/consulates/london" */
   path: string;
-  render: () => Promise<React.ReactElement>;
+  render: () => Promise<VNode>;
 }
 
 /** Every module of pages, each with a pages() that lists them */
@@ -55,7 +54,7 @@ export { setSite };
 
 /** For site.test.ts, whose components must come from the same bundle */
 export const testing = {
-  h: createElement as unknown as typeof React.createElement,
+  h: createElement,
   Head,
   NoteChip,
 };

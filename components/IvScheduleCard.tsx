@@ -1,6 +1,5 @@
-import { Alert, Anchor, Paper, Stack, Text, Title } from "@mantine/core";
-import Link from "next/link";
-import React from "react";
+import { Alert, Anchor, Paper, Stack, Text, Title } from "./ui";
+import { Fragment, type ComponentChildren } from "preact";
 import {
   elsewhereNames,
   FEW_IMMIGRANT_VISAS,
@@ -17,7 +16,7 @@ import {
   previousLine,
 } from "./consulates";
 import { daysBetween, formatShortDate } from "./dates";
-import { useToday } from "./Freshness";
+import { useToday } from "../site/context";
 import { AFRICA_HUBS_URL, EMBASSIES_URL, IV_POSTS_URL } from "./links";
 import MoreDetails from "./MoreDetails";
 import { hasEnded, overridesUpdate, type PolicyEntry } from "./policy";
@@ -276,13 +275,11 @@ export function ElsewhereNote({
         <Text size="sm">
           The State Department sends immigrant visa applicants from {country} to{" "}
           {posts.map(({ slug, name, only }, index) => (
-            <React.Fragment key={slug}>
+            <Fragment key={slug}>
               {index > 0 && (index === posts.length - 1 ? " and " : ", ")}
-              {/* Plain anchor: the consulate page's _next/data JSON is not
-                  deployed (see the note in components/ListRow.tsx) */}
               <Anchor href={`/consulates/${slug}`}>{name}</Anchor>
               {only !== undefined && ` (${only} only)`}
-            </React.Fragment>
+            </Fragment>
           ))}
           , not {postName}.
         </Text>
@@ -373,12 +370,10 @@ export default function IvScheduleCard({
   elsewhere,
   inactive = false,
 }: Props) {
-  // The prerendered page is served for weeks, so whether the update is stale
-  // is decided on the client only.
   const today = useToday();
-  const ageDays = today === null ? null : daysBetween(asOf, today);
+  const ageDays = daysBetween(asOf, today);
   const updated = formatShortDate(asOf);
-  const toolLink = (children: React.ReactNode) => (
+  const toolLink = (children: ComponentChildren) => (
     <Anchor href={source} target="_blank" rel="noopener noreferrer">
       {children}
     </Anchor>
@@ -433,9 +428,8 @@ export default function IvScheduleCard({
             previous: previousMonth(schedule, category),
           }));
   const cutoffs = schedule === null ? [] : listedCutoffs(schedule);
-  // An override that ends later applies in the prerendered page, which
-  // cannot know today's date, and on the client until it ends; after that it
-  // still applies until State publishes an update dated on or after its end.
+  // An override applies until it ends, and after that until State publishes
+  // an update dated on or after its end.
   const overridden =
     scheduleOverride !== undefined &&
     overridesUpdate(scheduleOverride, asOf, today);
@@ -461,12 +455,12 @@ export default function IvScheduleCard({
   const visaBulletin = first === undefined || first !== "relative";
 
   return (
-    <Paper withBorder p="md">
+    <Paper>
       <Stack gap="sm">
         <Title order={2} size="h3">
           Interview scheduling at {postName}
         </Title>
-        {ageDays !== null && ageDays > MAX_AGE_DAYS && (
+        {ageDays > MAX_AGE_DAYS && (
           <TemporaryNotice>
             Our newest update is from {updated}, {ageDays} days ago.{" "}
             {toolLink("Check the tool")} for a newer one.
@@ -590,10 +584,7 @@ export default function IvScheduleCard({
                 <Text size="sm">
                   Family preference and employment cases also need a current
                   priority date in the{" "}
-                  <Anchor component={Link} href="/visa-bulletin">
-                    Visa Bulletin
-                  </Anchor>
-                  .
+                  <Anchor href="/visa-bulletin">Visa Bulletin</Anchor>.
                 </Text>
               )}
             </MoreDetails>

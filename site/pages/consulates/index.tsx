@@ -1,5 +1,4 @@
 import { sortBy } from "../../../components/sortBy";
-import React from "react";
 import {
   getAllPosts,
   getIvScheduleAsOf,
@@ -25,8 +24,8 @@ import { normalize } from "../../../components/search";
 import { checkPostCountries, POST_COUNTRIES } from "../../../api/searchTerms";
 import { Head, useToday } from "../../context";
 import type { Page } from "../../render";
-import { SearchBox } from "../../SearchBox";
-import { Badge, Highlight, Stack, Text, Title } from "../../ui";
+import { SearchBox } from "../../../components/SearchBox";
+import { Badge, Highlight, Stack, Text, Title } from "../../../components/ui";
 
 interface Post extends PostRow {
   /** "Mexico", "Turkey (Türkiye)" */
@@ -140,10 +139,8 @@ function PostBadge({
     <Stack gap={2} align="flex-end">
       <Badge
         size="lg"
-        radius="sm"
         variant={quiet ? "light" : "outline"}
         color="gray"
-        tt="none"
         fw={500}
       >
         {badge}

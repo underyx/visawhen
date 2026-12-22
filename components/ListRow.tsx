@@ -1,6 +1,5 @@
-import { Badge, Highlight, NavLink, Text } from "@mantine/core";
-import Link from "next/link";
-import React from "react";
+import { Badge, Highlight, NavLink, Text } from "./ui";
+import type { ComponentChildren, RenderableProps } from "preact";
 import classes from "./ListRow.module.css";
 
 interface ListRowsProps {
@@ -13,7 +12,7 @@ interface ListRowsProps {
 export function ListRows({
   twoColumns = false,
   children,
-}: React.PropsWithChildren<ListRowsProps>) {
+}: RenderableProps<ListRowsProps>) {
   return (
     <div
       className={
@@ -48,9 +47,7 @@ interface CodeLabelProps {
   /** What it is, in plain words, running on from the code */
   name: string;
   /** A small line under it, such as the form's official title */
-  note?: React.ReactNode;
-  /** What the visitor typed in the search box, to highlight */
-  term: string;
+  note?: ComponentChildren;
   /** The code's badge as an outline, for a row that leads nowhere */
   quiet?: boolean;
 }
@@ -58,13 +55,7 @@ interface CodeLabelProps {
 /** The label of a row for something with a code: the code as a badge in the
  * line of its name, so that a long name wraps under the badge instead of
  * starting on a line of its own on a phone. */
-export function CodeLabel({
-  code,
-  name,
-  note,
-  term,
-  quiet = false,
-}: CodeLabelProps) {
+export function CodeLabel({ code, name, note, quiet = false }: CodeLabelProps) {
   return (
     <>
       <Badge
@@ -74,13 +65,11 @@ export function CodeLabel({
         color={quiet ? "gray" : "ink"}
         variant={quiet ? "outline" : "light"}
       >
-        <Highlight highlight={term} component="span" inherit>
+        <Highlight component="span" inherit>
           {code}
         </Highlight>
       </Badge>{" "}
-      <Highlight highlight={term} component="span">
-        {name}
-      </Highlight>
+      <Highlight component="span">{name}</Highlight>
       {note !== undefined && <span className={classes.note}>{note}</span>}
     </>
   );
@@ -89,9 +78,9 @@ export function CodeLabel({
 interface Props {
   href: string;
   /** Wraps onto as many lines as it needs */
-  label: React.ReactNode;
+  label: ComponentChildren;
   /** Kept at the right, never shrunk */
-  rightSection?: React.ReactNode;
+  rightSection?: ComponentChildren;
   /** For a CodeLabel with a RowFigure: on a phone the two share the first
    * line, and the name gets the row's whole width under them */
   coded?: boolean;
@@ -113,7 +102,6 @@ export function ListRow({
 }: Props) {
   return (
     <NavLink
-      component={Link}
       href={href}
       data-find={find}
       data-place={place && JSON.stringify(place)}

@@ -1,5 +1,4 @@
-// `bun run dev:site`: serves the pages site/ builds on http://localhost:3001,
-// each bundled and rendered afresh when it is asked for.
+// `bun run dev`: serves the site on http://localhost:3000, each page bundled and rendered afresh when it is asked for.
 import path from "node:path";
 import { bundle, STATIC } from "./bundle";
 
@@ -9,7 +8,7 @@ const PUBLIC = path.join(import.meta.dir, "../public");
 let files = new Map<string, Blob>();
 
 const server = Bun.serve({
-  port: 3001,
+  port: 3000,
   async fetch(request) {
     const { pathname } = new URL(request.url);
     if (pathname.startsWith(STATIC)) {

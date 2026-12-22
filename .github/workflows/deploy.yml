@@ -29,10 +29,10 @@ on:
 # The Worker redirects /nvc/, /nvc.html and /index.html with a 307; no link on
 # the site or entry in the sitemap uses those forms.
 #
-# HTML and /_next/data JSON must not be cached past a deploy (see
+# HTML must not be cached past a deploy (see
 # public/_headers). Until late September 2026 a cache rule on the zone kept
 # them in Cloudflare's cache for over 100 minutes on visawhen.com; it has been
-# deleted. Keep any cache rule on the zone to /static/* and /_next/static/*.
+# deleted. Keep any cache rule on the zone to /static/*.
 
 jobs:
   deploy:

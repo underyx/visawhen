@@ -10,7 +10,11 @@ import {
   pathMilestones,
   type PathSpec,
 } from "../../components/timeline/paths";
-import { type PlannerData, PlannerForm, PlannerSteps } from "../Planner";
+import {
+  type PlannerData,
+  PlannerForm,
+  PlannerSteps,
+} from "../../components/Planner";
 import { unpackProps } from "../props";
 import { withIds } from "./hydrate";
 
