@@ -417,13 +417,13 @@ export default function NvcBacklog({ data }: Props) {
         />
       </Head>
       <Stack gap="sm">
-        <Box>
+        <Stack gap="xs">
           <Title order={1}>NVC timeframes</Title>
           <Text size="lg">
             The National Visa Center&rsquo;s own processing times, updated
             weekly. Newest: {formatDate(latestDate)}.
           </Text>
-        </Box>
+        </Stack>
         {stale && (
           <TemporaryNotice>
             Our newest data is from {formatDate(latestDate)}, {ageDays} days

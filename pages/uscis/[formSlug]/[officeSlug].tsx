@@ -1,7 +1,6 @@
 import { ChevronLeftIcon } from "../../../components/icons";
 import {
   Anchor,
-  Box,
   Button,
   Chip,
   Group,
@@ -639,7 +638,7 @@ export default function UscisOffice({
         </Button>
       </Group>
       <Stack gap="sm">
-        <Box>
+        <Stack gap="xs">
           <Title order={1}>
             {form} processing at {fullName}
           </Title>
@@ -647,7 +646,7 @@ export default function UscisOffice({
             USCIS&rsquo;s own quarterly numbers for this office. Newest:{" "}
             {current.label}.
           </Text>
-        </Box>
+        </Stack>
         {views.length > 1 && (
           <Chip.Group
             multiple={false}
