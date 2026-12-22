@@ -4,6 +4,8 @@ import {
   type CategoryRange,
   formatMedian,
   formatRangeMonths,
+  QUEUE_BASIS,
+  slowdownWarning,
 } from "./estimate";
 import { addMonths, formatMonthRange } from "./dates";
 import { useToday } from "./Freshness";
@@ -172,6 +174,10 @@ export default function UscisStats({
         ? "Approvals"
         : "Denials";
   const [withheldLow, withheldHigh] = WITHHELD_RANGE;
+  const warning =
+    headline === null
+      ? null
+      : slowdownWarning(headline, medianLabel ?? current.label);
   return (
     <Stack gap="lg">
       {headline !== null && (
@@ -199,9 +205,10 @@ export default function UscisStats({
                 } and widens it by how far real waits landed from the median in past quarters. In past quarters, the typical wait fell in the most likely range about half the time, and in the could-be range 8 times in 10.`}
                 {headline.shock &&
                   " We make the range wider when USCIS decides far fewer cases than usual. But in past slowdowns like this, the typical wait fell inside the could-be range only about 2 times in 3."}
+                {headline.queueMonths !== null && ` ${QUEUE_BASIS}`}
               </Text>
             </MoreDetails>
-            {headline.shock && headline.shockRatio !== null && (
+            {warning !== null && (
               // A warning chip at the figure it qualifies, as /nvc's "stalled"
               // chip is (Bence's design): a phone visitor reads the stamp and
               // leaves, so the caveat that it understates cannot sit lower.
@@ -212,12 +219,7 @@ export default function UscisStats({
                   tone="warning"
                   title="USCIS is deciding fewer of these cases"
                 >
-                  <Text size="sm">
-                    USCIS decided {Math.round((1 - headline.shockRatio) * 100)}%
-                    fewer {headline.name} cases in{" "}
-                    {medianLabel ?? current.label} than its average over the
-                    four quarters before. Plan for the later end of the range.
-                  </Text>
+                  <Text size="sm">{warning}</Text>
                 </NoteChip>
               </div>
             )}

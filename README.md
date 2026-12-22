@@ -36,7 +36,7 @@ bun run typecheck   # tsc
 bun run test        # the unit tests
 ```
 
-The unit tests (`*.test.ts` next to the modules they test, run by `bun test`, written with `node:test` and `node:assert`) cover the logic the pages rest on: the planning ranges and the rules that suppress them (`components/estimate.ts`), the NVC review range (`components/nvcReview.ts`), which policy notices a page shows (`components/policy.ts`), the USCIS figures and the chart notes (`components/uscis.ts`), the Visa Bulletin arithmetic, the search ranking and the redirects check, and the scrapers' parsers (`data/**/*.test.ts`), including the CSV, XLSX and PDF readers in `data/lib/`. The NVC backtest (`bun data/nvc/backtest.mjs`) runs the same modules against NVC's published timeframes.
+The unit tests (`*.test.ts` next to the modules they test, run by `bun test`, written with `node:test` and `node:assert`) cover the logic the pages rest on: the planning ranges and the rules that suppress them (`components/estimate.ts`), the NVC review range (`components/nvcReview.ts`), which policy notices a page shows (`components/policy.ts`), the USCIS figures and the chart notes (`components/uscis.ts`), the Visa Bulletin arithmetic, the search ranking and the redirects check, and the scrapers' parsers (`data/**/*.test.ts`), including the CSV, XLSX and PDF readers in `data/lib/`. The NVC backtest (`bun data/nvc/backtest.mjs`) runs the same modules against NVC's published timeframes, and the USCIS backtest (`bun data/uscis/backtest.ts`, with form names to list their rows) runs the planning ranges against what USCIS's later quarterly reports said; rerun it before changing a number in `components/estimate.ts`.
 
 ## Running the scrapers
 
