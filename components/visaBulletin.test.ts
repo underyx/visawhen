@@ -234,6 +234,24 @@ describe("the series of a category in an area", () => {
     assert.equal(cutoffChange([]), null);
   });
 
+  it("is brief for the tables, without the month", () => {
+    const brief = (series: Series) => cutoffChange(series, { brief: true });
+    assert.deepEqual(
+      brief([
+        ["2026-09", "2025-01-01"],
+        ["2026-10", "2025-02-01"],
+      ]),
+      { text: "+1 month", color: "teal.9" },
+    );
+    assert.deepEqual(
+      brief([
+        ["2026-09", "C"],
+        ["2026-10", "2025-01-01"],
+      ]),
+      { text: "was current", color: "red.9" },
+    );
+  });
+
   it("says which way the line moved, current at its front", () => {
     assert.equal(cutoffDirection("2024-01-01", "2024-03-01"), 1);
     assert.equal(cutoffDirection("2024-03-01", "2024-01-01"), -1);

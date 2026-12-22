@@ -5,8 +5,9 @@
 // in forms.json or the consulate tables, which the scrapers regenerate.
 
 interface FormSearchTerms {
-  /** A plain-language name, shown under the form's title, "Work permit
-   * (EAD)"; null when the title says it already */
+  /** What people call it, in plain words, "Work permit (EAD)": the name the
+   * list leads with, with USCIS's title under it. Null when the title is as
+   * plain as it gets. */
   aka: string | null;
   /** More words and phrases that find the form, not shown */
   keywords: string[];
@@ -56,8 +57,18 @@ export const FORM_SEARCH_TERMS: Record<string, FormSearchTerms> = {
     aka: "Citizenship (naturalization)",
     keywords: ["naturalize", "citizen"],
   },
-  "N-600": { aka: null, keywords: ["child born abroad"] },
-  "N-565": { aka: null, keywords: ["lost certificate", "replace certificate"] },
+  "N-600": {
+    aka: "Citizenship certificate, for citizens through a parent",
+    keywords: ["child born abroad"],
+  },
+  "N-565": {
+    aka: "Replacing a citizenship or naturalization certificate",
+    keywords: ["lost certificate", "replace certificate"],
+  },
+  "N-336": {
+    aka: "Hearing after USCIS denies the N-400",
+    keywords: ["appeal", "denial", "naturalization"],
+  },
   "N-648": {
     aka: "Disability exception for the citizenship test",
     keywords: ["citizenship test", "naturalization test"],
@@ -83,27 +94,36 @@ export const FORM_SEARCH_TERMS: Record<string, FormSearchTerms> = {
   },
   "I-821D": { aka: "DACA", keywords: ["dreamers", "deferred action"] },
   "I-821": { aka: "TPS", keywords: ["temporary protected status"] },
-  "I-589": { aka: null, keywords: ["asylee"] },
+  "I-589": { aka: "Asylum", keywords: ["asylee"] },
   "I-730": {
     aka: "Follow-to-join for relatives of refugees and asylees",
     keywords: ["follow to join"],
   },
   "I-601A": {
-    aka: null,
+    aka: "Waiver for past unlawful stay, filed before you leave the US",
     keywords: ["waiver", "3 year bar", "10 year bar"],
   },
-  "I-526": { aka: "EB-5 investor petition", keywords: ["EB5", "investor"] },
-  "I-526E": { aka: "EB-5 investor petition", keywords: ["EB5", "investor"] },
+  "I-526": {
+    aka: "EB-5 investor petition (standalone)",
+    keywords: ["EB5", "investor"],
+  },
+  "I-526E": {
+    aka: "EB-5 investor petition (regional center)",
+    keywords: ["EB5", "investor"],
+  },
   "I-829": {
     aka: "EB-5 investor: removing conditions",
     keywords: ["EB5", "conditional green card"],
   },
-  "I-956": { aka: null, keywords: ["EB5"] },
-  "I-956F": { aka: null, keywords: ["EB5"] },
-  "I-956G": { aka: null, keywords: ["EB5"] },
-  "I-956H": { aka: null, keywords: ["EB5"] },
-  "I-956K": { aka: null, keywords: ["EB5"] },
-  "I-924": { aka: null, keywords: ["EB5"] },
+  "I-956": { aka: "EB-5 regional center application", keywords: ["EB5"] },
+  "I-956F": { aka: "EB-5 regional center project", keywords: ["EB5"] },
+  "I-956G": { aka: "EB-5 regional center yearly report", keywords: ["EB5"] },
+  "I-956H": { aka: "EB-5 regional center staff and owners", keywords: ["EB5"] },
+  "I-956K": { aka: "EB-5 promoter registration", keywords: ["EB5"] },
+  "I-924": {
+    aka: "EB-5 regional center application (old form)",
+    keywords: ["EB5"],
+  },
   "I-360": {
     aka: "VAWA, widow(er), special immigrant juvenile, religious worker and others",
     keywords: ["SIJ"],
@@ -111,14 +131,27 @@ export const FORM_SEARCH_TERMS: Record<string, FormSearchTerms> = {
   "I-918": { aka: "U visa", keywords: ["crime victim"] },
   "I-914": { aka: "T visa", keywords: ["human trafficking"] },
   "I-290B": {
-    aka: null,
+    aka: "Appeal, or asking USCIS to look at a decision again",
     keywords: ["appeal", "reopen", "reconsider", "denial"],
   },
   "I-102": { aka: "Replacing an I-94 record", keywords: ["I94"] },
-  "I-600": { aka: null, keywords: ["adoption"] },
-  "I-800": { aka: null, keywords: ["adoption", "orphan"] },
+  "I-600": {
+    aka: "Adopting an orphan from a country outside the Hague Convention",
+    keywords: ["adoption"],
+  },
+  "I-800": {
+    aka: "Adopting a child from a Hague Convention country",
+    keywords: ["adoption", "orphan"],
+  },
   "I-881": { aka: "NACARA", keywords: ["cancellation of removal"] },
-  "I-941": { aka: null, keywords: ["startup", "founder"] },
+  "I-941": { aka: "Parole for startup founders", keywords: ["startup"] },
+  "I-824": {
+    aka: "Sending an approved case to another consulate, or a new approval notice",
+    keywords: ["duplicate approval notice"],
+  },
+  "I-870": { aka: "Credible fear screening", keywords: ["asylum"] },
+  "I-899": { aka: "Reasonable fear screening", keywords: ["asylum"] },
+  "I-929": { aka: "Family of a U visa holder", keywords: ["U visa"] },
 };
 
 /** The country of each post in the consulate data, by post slug, with other

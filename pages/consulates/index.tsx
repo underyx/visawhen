@@ -1,14 +1,6 @@
 import { sortBy } from "../../components/sortBy";
 import { SearchIcon } from "../../components/icons";
-import {
-  Badge,
-  Box,
-  Highlight,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
+import { Badge, Highlight, Stack, Text, TextInput, Title } from "@mantine/core";
 import { type GetStaticProps } from "next";
 import Head from "next/head";
 import React, { useMemo } from "react";
@@ -223,13 +215,13 @@ export default function ConsulateSelect({
         <meta property="og:description" content={description} />
         <meta property="og:url" content="https://visawhen.com/consulates" />
       </Head>
-      <Box>
+      <Stack gap="xs">
         <Title order={1}>US embassies and consulates</Title>
         <Text size="lg">
           Each one&rsquo;s interview month, and how many visas it issues per
           month.
         </Text>
-      </Box>
+      </Stack>
       {/* one block: a Stack would pay its gap around the empty live region */}
       <div>
         <TextInput
@@ -248,7 +240,7 @@ export default function ConsulateSelect({
         />
       </div>
       {filteredPosts.length > 0 && (
-        <ListRows>
+        <ListRows twoColumns>
           {filteredPosts.map(({ post, postSlug, country }) => (
             <ListRow
               key={postSlug}

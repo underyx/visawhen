@@ -5,6 +5,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { IV_CATEGORY_BY_CLASS } from "../components/consulates";
 
 const ROOT = path.join(import.meta.dir, "..");
 const OUT_DIR = path.join(ROOT, "out");
@@ -72,6 +73,7 @@ function latest(dates: (string | undefined)[]): string | undefined {
 function getPageDates(): {
   sections: Record<string, string | undefined>;
   pages: Record<string, string | undefined>;
+  issuancesOnly: string | undefined;
 } {
   const uscis = changedOn("data/uscis/forms.json");
   // Only the form pages of the forms in USCIS's monthly report show its
@@ -87,15 +89,15 @@ function getPageDates(): {
   const { forms }: { forms: { form: string; slug: string }[] } = JSON.parse(
     fs.readFileSync(path.join(ROOT, "data/uscis/forms.json"), "utf8"),
   );
+  const ivSchedule = changedOn("data/consulates/iv_schedule.json");
+  const issuances = changedOn("data/consulates/dump");
   const uscisMonthly = latest([uscis, changedOn("data/uscis/monthly.json")]);
   const sections = {
     "/nvc": changedOn("data/nvc/data.json"),
     "/uscis": uscis,
-    // the interview-scheduling tool and the monthly issuances
-    "/consulates": changedOn(
-      "data/consulates/iv_schedule.json",
-      "data/consulates/dump",
-    ),
+    // the interview-scheduling tool and the monthly issuances; for a class
+    // the tool does not cover, see issuancesOnly below
+    "/consulates": latest([ivSchedule, issuances]),
     "/visa-bulletin": changedOn("data/visa_bulletin/data.json"),
   };
   return {
@@ -106,7 +108,7 @@ function getPageDates(): {
       "/timeline": latest([
         uscis,
         sections["/nvc"],
-        changedOn("data/consulates/iv_schedule.json"),
+        ivSchedule,
         sections["/visa-bulletin"],
       ]),
       // its line on each path: the USCIS ranges and NVC's readings
@@ -123,7 +125,21 @@ function getPageDates(): {
         .filter(({ form }) => monthlyForms.has(form))
         .map(({ slug }) => [`/uscis/${slug}`, uscisMonthly]),
     ),
+    issuancesOnly: issuances,
   };
+}
+
+/** Whether a page is a consulate's page for a visa class that State's
+ * interview-scheduling tool does not cover, such as /consulates/london/b1b2.
+ * Its numbers are the monthly issuances alone, so an update of the tool,
+ * which comes every month or so, leaves it as it was. */
+function showsOnlyIssuances(loc: string): boolean {
+  const [, section, , visaClassSlug] = loc.split("/");
+  return (
+    section === "consulates" &&
+    visaClassSlug !== undefined &&
+    IV_CATEGORY_BY_CLASS[visaClassSlug] === undefined
+  );
 }
 
 /** Whether the exported page asks search engines not to index it, as the
@@ -146,7 +162,7 @@ function exportedPages(): { loc: string; file: string }[] {
     .sort((a, b) => (a.loc < b.loc ? -1 : a.loc > b.loc ? 1 : 0));
 }
 
-const { sections, pages } = getPageDates();
+const { sections, pages, issuancesOnly } = getPageDates();
 const urls = exportedPages()
   // a page search engines should not index has no place in the sitemap
   .filter(({ file }) => !isNoindex(file))
@@ -155,8 +171,9 @@ const urls = exportedPages()
       (prefix) =>
         loc === prefix || (prefix !== "/" && loc.startsWith(`${prefix}/`)),
     );
-    const lastmod =
-      pages[loc] ?? (section === undefined ? undefined : sections[section]);
+    const lastmod = showsOnlyIssuances(loc)
+      ? issuancesOnly
+      : (pages[loc] ?? (section === undefined ? undefined : sections[section]));
     const url = loc === "/" ? SITE_URL : `${SITE_URL}${loc}`;
     return (
       `<url><loc>${url}</loc>` +

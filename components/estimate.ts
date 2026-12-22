@@ -7,51 +7,60 @@ import {
 } from "./uscis";
 
 // How long someone filing a USCIS form today should plan for, and when not to
-// say. Everything the range rests on is in this file: the calibration table,
-// where it came from, and the rules that pick a row of it or suppress it.
+// say. Everything the range rests on is in this file: the two tables behind
+// it, and the rules that pick a row or suppress the range.
 //
-// The range starts from USCIS's own median processing time for the visitor's
-// category (the newest quarter's, which is one quarter old by the time anyone
-// reads it) and multiplies it by how far real waits landed from that median in
-// the past.
+// The range is for one case. It starts from USCIS's own median processing time
+// for the visitor's category (the newest quarter's, which is one quarter old by
+// the time anyone reads it). Two things take a case away from that median: the
+// queue changes while the case waits (CALIBRATION), and cases filed on the
+// same day do not take equally long (SPREADS). planningRange puts the two
+// together.
 //
-// Provenance: a backtest over USCIS's quarterly all-forms reports, FY2014 to
-// FY2026, one row per category of a form per quarter ("series-quarter"). The
-// realized wait of the people who filed in quarter t is the USCIS median of a
-// later quarter t+k whose median case age is about 3k months, i.e. the cases
-// filed in t. Each row below is the 10th/25th/50th/75th/90th percentile of
-// realized wait ÷ the USCIS median published for the quarter before t, split
-// by the pressure level in the quarter before t; n = 185 low, 272 typical
-// and 159 high series-quarters (616 in all). The check below takes the level
-// from quarter t itself instead, which is known for a slightly different set
-// of rows: 618. Checked in-sample over those 618 series-quarters, the 50%
-// band (p25-p75) held 50% of outcomes and the 80% band (p10-p90) 81%, but the
-// 80% band held only 67% in the 49 quarters that trip the slowdown rule
-// below, even with the high row applied; the pages say so. Only 3 of the 618
-// had decisions below a quarter of their recent average, so the table says
-// almost nothing about a category USCIS has all but stopped deciding. Any
-// change to these numbers needs the backtest rerun.
-//
-// The backtest read forms.json as it was, before the pages learned to set
-// aside two kinds of bad data (components/uscis.ts): the Apr–Jun 2024
-// report repeated Jan–Mar 2024's medians for 37 of 44 series
-// (republishedMedianQuarters), and a few pending counts are out of line with
-// their quarter's filings and decisions (flowCheck). The repeated medians
-// sit in the backtest as the base of the series-quarters filed in Jul–Sep
-// 2024 and as the realized wait of some filed about a year before; each is
-// the real median of the quarter before, one quarter stale, so they add
-// noise rather than a bias, in about one series-quarter in 16. Pending
-// counts only pick the pressure level, so an out-of-line count matters only
-// where it changes the level: the I-130's Apr–Jun 2024 count, 9% short of
-// its flow, put that quarter at the typical level where the flow puts it at
-// high (the I-765's Jan–Mar 2025 spike was high either way). That is a
-// handful of the 616 series-quarters, so the constants stand until the
-// backtest is rerun on the cleaned data.
+// data/uscis/calibrate.ts works out both tables from forms.json and
+// monthly.json, says how, and checks them against the past. Any change to
+// these numbers should come from running it.
+
+/** How the queue changes: the 10th, 25th, 50th, 75th and 90th percentile of
+ * the wait of the typical case filed in a quarter ÷ USCIS's median for the
+ * quarter before, by the pressure level of the quarter before. From 787
+ * categories and quarters filed between 2021 and 2026. Against a table made
+ * from the other years, each year's p25-p75 held 44% to 63% of the outcomes
+ * and its p10-p90 73% to 86%. */
 export const CALIBRATION = {
-  low: [0.41, 0.58, 0.78, 0.96, 1.25],
-  typical: [0.54, 0.75, 0.98, 1.26, 1.66],
-  high: [0.61, 0.86, 1.13, 1.66, 3.1],
+  low: [0.46, 0.6, 0.79, 1.0, 1.38],
+  typical: [0.51, 0.78, 1.03, 1.35, 1.84],
+  high: [0.62, 0.89, 1.29, 2.05, 3.96],
 } as const;
+
+/** How cases differ: the spread of the waits of the cases USCIS decided in one
+ * quarter, as the standard deviation of their logarithm, per form and category
+ * (Variant.key). 0.7 means that a case at the 90th percentile waits 2.5 times
+ * the median, 0.4 that it waits 1.7 times. From the mean processing time in
+ * USCIS's monthly report, which covers only these categories, against the
+ * median. */
+const SPREADS: Record<string, Record<string, number>> = {
+  "I-360": { all: 1.2 },
+  "I-485": {
+    family: 0.8,
+    employment: 1.0,
+    asylum: 0.6,
+    refugee: 0.75,
+    cuban: 0.75,
+    other: 0.9,
+  },
+  "I-751": { all: 0.4 },
+  "N-400": { civilian: 0.55 },
+};
+
+/** For the other categories: about the middle of SPREADS. It also fits what
+ * USCIS's processing times page gave for 2023-24, the time within which it
+ * decided 80% of an office's cases: for the larger forms 1.2 to 2.7 times
+ * the national median, where 0.7 makes it 1.8 times. */
+const DEFAULT_SPREAD = 0.7;
+
+export const spreadOf = (form: string, key: string): number =>
+  SPREADS[form]?.[key] ?? DEFAULT_SPREAD;
 
 export type PressureLevel = keyof typeof CALIBRATION;
 
@@ -98,12 +107,130 @@ export function decisionShock(history: (number | null)[]): {
   return { shock: ratio < 0.6, ratio };
 }
 
-/** The 10th, 25th, 50th, 75th and 90th percentile of the wait in months:
- * the median times each multiplier, unrounded. The pages round each value
- * once, where they show it (formatRangeMonths, and addMonths for the dates),
- * so that no range is rounded twice. */
-export function planningRange(median: number, level: PressureLevel): number[] {
-  return CALIBRATION[level].map((multiplier) => multiplier * median);
+/** How many standard deviations from the middle of a normal distribution the
+ * 10th, 25th, 50th, 75th and 90th percentile are */
+const Z = [-1.2816, -0.6745, 0, 0.6745, 1.2816];
+
+/** The 10th, 25th, 50th, 75th and 90th percentile of one case's wait in
+ * months, unrounded: the calibration row, widened by the spread. The two are
+ * independent, so their distances from the middle, on a logarithmic scale, add
+ * up as the sides of a right triangle do. The pages round each value once,
+ * where they show it (formatRangeMonths, and addMonths for the dates), so that
+ * no range is rounded twice. */
+export function planningRange(
+  median: number,
+  level: PressureLevel,
+  spread: number,
+): number[] {
+  const row = CALIBRATION[level];
+  return row.map(
+    (multiplier, index) =>
+      median *
+      row[2] *
+      Math.exp(
+        Math.sign(Z[index]) *
+          Math.hypot(Math.log(multiplier / row[2]), Z[index] * spread),
+      ),
+  );
+}
+
+/** The share of a normal distribution below `z` (Abramowitz and Stegun
+ * 26.2.17, good to 7 decimals) */
+function normalShare(z: number): number {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const tail =
+    (Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI)) *
+    t *
+    (0.31938153 +
+      t *
+        (-0.356563782 +
+          t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return z > 0 ? 1 - tail : tail;
+}
+
+/** y at x on the line through five points. Past an end it goes on along the
+ * line from the middle point to that end, since the last two points can be
+ * close (a long slowdown moves the 75th percentile towards the 90th). */
+function interpolate(xs: number[], ys: number[], x: number): number {
+  const line = (from: number, to: number) =>
+    ys[from] + ((x - xs[from]) * (ys[to] - ys[from])) / (xs[to] - xs[from]);
+  if (x <= xs[0]) return line(2, 0);
+  if (x > xs[4]) return line(2, 4);
+  const next = xs.findIndex((each) => x <= each);
+  return line(next - 1, next);
+}
+
+/** The share of cases decided within some months, by a range's percentiles
+ * (CategoryRange.q) */
+export function shareDecided(q: number[], months: number): number {
+  if (months <= 0) return 0;
+  return normalShare(interpolate(q.map(Math.log), Z, Math.log(months)));
+}
+
+/** The range of a case that has waited some months already and is still
+ * undecided: the same percentiles, of only the cases that take longer than
+ * that. In months from the filing, like `q`, and all past `waited`. */
+export function rangeAfterWaiting(q: number[], waited: number): number[] {
+  const decided = shareDecided(q, waited);
+  if (decided === 0) return q;
+  const logs = q.map(Math.log);
+  return Z.map((z) => {
+    const share = decided + normalShare(z) * (1 - decided);
+    let low = -8;
+    let high = 8;
+    for (let step = 0; step < 40; step++) {
+      const middle = (low + high) / 2;
+      if (normalShare(middle) < share) low = middle;
+      else high = middle;
+    }
+    return Math.max(waited, Math.exp(interpolate(Z, logs, high)));
+  });
+}
+
+/** The newest quarter's decisions, below this share of the average quarter of
+ * the two years that ended a year ago, are a long slowdown (longSlowdown) */
+const LONG_SLOWDOWN_RATIO = 0.6;
+
+/** How long the queue is in a long slowdown: the months USCIS would need to
+ * decide everyone waiting now at the pace of its last four quarters. Null
+ * when there is no long slowdown.
+ *
+ * decisionShock compares a quarter with the four before it, so a slowdown
+ * that lasts a year becomes its own "usual", and USCIS's median trails the
+ * wait of the people filing now, since it is of the cases it did decide. So
+ * the comparison here is with the two years before the last four quarters,
+ * and the queue has to have grown over the last year. categoryRanges then
+ * moves the later end of the most likely range out to this many months, but
+ * no further than the 90th percentile of the typical wait (CALIBRATION).
+ *
+ * In the 95 long slowdowns data/uscis/calibrate.ts finds, the typical wait
+ * came out as in the high row overall, but the ones since Oct-Dec 2024 were
+ * longer: half of them over 1.7 times the median before (1.3 in the high
+ * row), and most about as long as this queue or somewhat shorter. */
+export function longSlowdown(
+  history: (number | null)[],
+  pending: (number | null)[],
+): number | null {
+  const lastYear = history.slice(-4);
+  const before = history
+    .slice(-12, -4)
+    .filter((value): value is number => value !== null);
+  const now = pending[pending.length - 1] ?? null;
+  const yearAgo = pending[pending.length - 5] ?? null;
+  if (
+    lastYear.length < 4 ||
+    lastYear.some((value) => value === null) ||
+    before.length < 4 ||
+    now === null ||
+    yearAgo === null ||
+    now <= yearAgo
+  )
+    return null;
+  const usual = before.reduce((sum, value) => sum + value, 0) / before.length;
+  const decided = (lastYear as number[]).reduce((sum, value) => sum + value, 0);
+  if (decided === 0 || (lastYear[3] as number) >= LONG_SLOWDOWN_RATIO * usual)
+    return null;
+  return now / (decided / 12);
 }
 
 /** Categories (Variant.key, per form) whose wait depends on the visitor's
@@ -210,7 +337,13 @@ export interface CategoryRange {
   /** Its cases can be premium-processed (premiumCategory): the range is for
    * the median of premium and regular cases together */
   premium: boolean;
-  /** The wait in months at the 10th, 25th, 50th, 75th and 90th percentile */
+  /** In a long slowdown that moves the range's later end, the months USCIS
+   * would need to decide everyone waiting now at the last year's pace
+   * (longSlowdown); null otherwise */
+  queueMonths: number | null;
+  /** The wait in months at the 10th, 25th, 50th, 75th and 90th percentile;
+   * with `queueMonths`, the fourth is the queue's length instead, up to a
+   * limit (longSlowdown) */
   q: number[];
 }
 
@@ -225,16 +358,14 @@ export function categoryRanges(form: Form): CategoryRange[] {
     .filter((variant) => variant.processingTime !== null)
     .map((variant) => {
       const median = variant.processingTime as number;
-      const history = quarters.map((quarter) => {
-        const same = form.quarters[quarter].variants.find(
-          ({ key }) => key === variant.key,
-        );
-        return same === undefined ||
-          same.approved === null ||
-          same.denied === null
+      const own = quarters.map((quarter) =>
+        form.quarters[quarter].variants.find(({ key }) => key === variant.key),
+      );
+      const history = own.map((same) =>
+        same === undefined || same.approved === null || same.denied === null
           ? null
-          : same.approved + same.denied;
-      });
+          : same.approved + same.denied,
+      );
       const completions = history[history.length - 1];
       const pileMonths =
         completions === null || completions === 0 || variant.pending === null
@@ -254,6 +385,17 @@ export function categoryRanges(form: Form): CategoryRange[] {
         : premium && pressure === "low"
           ? "typical"
           : pressure;
+      const q = planningRange(median, level, spreadOf(form.form, variant.key));
+      const queue = longSlowdown(
+        history,
+        own.map((same) => same?.pending ?? null),
+      );
+      const queueMonths = queue !== null && queue > q[3] ? queue : null;
+      if (queueMonths !== null)
+        q[3] = Math.max(
+          q[3],
+          Math.min(queueMonths, planningRange(median, level, 0)[4]),
+        );
       return {
         key: variant.key,
         title: variant.title,
@@ -273,10 +415,47 @@ export function categoryRanges(form: Form): CategoryRange[] {
           variant.key,
         ),
         premium,
-        q: planningRange(median, level),
+        queueMonths,
+        q,
       };
     });
 }
+
+/** Whether a range's later end is worth a warning, and its text: USCIS
+ * deciding far fewer of the cases than usual, and in a long slowdown how
+ * long the queue is now. Null when neither applies. The USCIS pages and the
+ * timelines show it behind the same chip. */
+export function slowdownWarning(
+  range: CategoryRange,
+  quarterLabel: string,
+): string | null {
+  const { shock, shockRatio, queueMonths, q } = range;
+  const fewer =
+    shock && shockRatio !== null
+      ? `USCIS decided ${Math.round(
+          (1 - shockRatio) * 100,
+        )}% fewer of these cases in ${quarterLabel} than its average over the four quarters before.`
+      : null;
+  if (queueMonths === null)
+    return fewer === null
+      ? null
+      : `${fewer} Plan for the later end of the range.`;
+  return `${
+    fewer ??
+    "USCIS has been deciding far fewer of these cases for more than a year."
+  } At its pace of the last year, it would need about ${Math.round(
+    queueMonths,
+  )} months to decide everyone waiting now. ${
+    queueMonths > q[4]
+      ? "Your case could take longer than this range."
+      : "Plan for the later end of the range."
+  }`;
+}
+
+/** What a range in a long slowdown rests on besides the median, for "How we
+ * worked this out" */
+export const QUEUE_BASIS =
+  "USCIS has been deciding far fewer of these cases for more than a year, so the later end of the most likely range counts the queue instead: how long USCIS would need to decide everyone waiting now, at its pace of the last year.";
 
 /** The range a page leads with: the category with the most applications
  * received, among those that have a range at all. Null when none does. */

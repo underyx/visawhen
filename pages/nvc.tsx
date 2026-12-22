@@ -393,7 +393,7 @@ export default function NvcBacklog({ data }: Props) {
           {...jsonLdScriptProps<Dataset>({
             "@context": "https://schema.org",
             "@type": "Dataset",
-            name: "NVC wait times",
+            name: "NVC timeframes",
             url: "https://visawhen.com/nvc",
             distribution: {
               "@type": "DataDownload",
@@ -417,13 +417,13 @@ export default function NvcBacklog({ data }: Props) {
         />
       </Head>
       <Stack gap="sm">
-        <Box>
-          <Title order={1}>NVC wait times</Title>
+        <Stack gap="xs">
+          <Title order={1}>NVC timeframes</Title>
           <Text size="lg">
-            The National Visa Center&rsquo;s own weekly numbers. Newest:{" "}
-            {formatDate(latestDate)}.
+            The National Visa Center&rsquo;s own processing times, updated
+            weekly. Newest: {formatDate(latestDate)}.
           </Text>
-        </Box>
+        </Stack>
         {stale && (
           <TemporaryNotice>
             Our newest data is from {formatDate(latestDate)}, {ageDays} days
