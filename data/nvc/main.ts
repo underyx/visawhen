@@ -14,8 +14,8 @@
 //    when none of the above had anything new and a new weekly reading is due.
 //    Google may crawl the page, and the short text it shows under a result
 //    quotes the sentence that was searched for, so one search per timeframe
-//    reads all three. The searches go through serper.dev and need
-//    SERPER_API_KEY; each costs one credit, so the first one alone decides
+//    reads all three (data/lib/search.ts). The searches need SERPER_API_KEY
+//    and each costs one credit, so the first one alone decides
 //    whether Google's copy is newer than data.json, and nothing is searched
 //    while the newest reading is less than a week old.
 //
@@ -54,7 +54,6 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import {
   STATE_HOSTS,
-  USER_AGENT,
   cdx,
   errorMessage,
   fetchPage,
@@ -63,6 +62,12 @@ import {
   waybackUrl,
 } from "../lib/http";
 import { readJson, writeJson } from "../lib/json";
+import {
+  canSearch,
+  googleSearch,
+  reportCredits,
+  stateSnippets,
+} from "../lib/search";
 
 type TimeframeName = "creation" | "review" | "inquiry";
 type Data = Record<TimeframeName, Record<string, number>>;
@@ -79,11 +84,6 @@ const LIVE_MAX_AGE_DAYS = 7;
 // NVC updates the page weekly, so Google's results are searched only once
 // the newest reading is this many days old
 const SEARCH_MIN_AGE_DAYS = 7;
-const SEARCH_URL = "https://google.serper.dev/search";
-const SEARCH_ACCOUNT_URL = "https://google.serper.dev/account";
-const SEARCH_TIMEOUT_MS = 30_000;
-// Fewer credits than this is a warning: about two months of searches
-const LOW_CREDITS = 250;
 // What each search asks Google for, in quotes: words of the timeframe's
 // sentence that never change, so that the text under the result quotes it.
 // The first is the one that decides whether Google's copy is new.
@@ -272,92 +272,20 @@ async function fetchWayback(data: Data): Promise<[boolean, string]> {
   ];
 }
 
-/** Whether a search result is State's NVC timeframes page itself, at its old
- * address or in the newer /en/ scheme, rather than another page quoting it. */
-export function isNvcPage(link: string): boolean {
-  let url: URL;
-  try {
-    url = new URL(link);
-  } catch {
-    return false;
-  }
-  return (
-    url.hostname === "travel.state.gov" &&
-    url.pathname.endsWith("/nvc-timeframes.html")
-  );
-}
-
-type SearchResults = { organic?: { link?: string; snippet?: string }[] };
-
-/** The text Google shows under its results for State's page; "" when it has
- * no result for the page. */
-export function pageSnippets(results: SearchResults): string {
-  return (results.organic ?? [])
-    .filter((result) => isNvcPage(result.link ?? ""))
-    .map((result) => result.snippet ?? "")
-    .join("\n");
-}
-
 /** What Google shows under its result for State's page when asked for a
  * timeframe's sentence: the sentence, if Google quotes it in full. Null when
  * the search failed, "" when it has no result for the page. */
 async function searchSnippet(name: TimeframeName): Promise<string | null> {
-  const query = `site:travel.state.gov "${SEARCH_PHRASES[name]}"`;
-  let response: Response;
-  let body: SearchResults;
-  try {
-    response = await fetch(SEARCH_URL, {
-      method: "POST",
-      headers: {
-        "User-Agent": USER_AGENT,
-        "X-API-KEY": process.env.SERPER_API_KEY ?? "",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ q: query }),
-      signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
-    });
-    if (response.status !== 200) {
-      console.log(`Search for the ${name} sentence: HTTP ${response.status}`);
-      return null;
-    }
-    body = (await response.json()) as typeof body;
-  } catch (error) {
-    console.log(
-      `Search for the ${name} sentence failed: ${errorMessage(error)}`,
-    );
-    return null;
-  }
-  return pageSnippets(body);
-}
-
-/** Say in the log how many search credits the key has left, which costs
- * none, with a warning when the key is refused or the credits run low: paid
- * credits expire, and without them the searches silently find nothing. */
-async function reportCredits(): Promise<void> {
-  try {
-    const response = await fetch(SEARCH_ACCOUNT_URL, {
-      headers: {
-        "User-Agent": USER_AGENT,
-        "X-API-KEY": process.env.SERPER_API_KEY ?? "",
-      },
-      signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
-    });
-    if (response.status !== 200) {
-      console.log(
-        `::warning::serper.dev did not accept SERPER_API_KEY (HTTP ${response.status}); the NVC searches will find nothing`,
-      );
-      return;
-    }
-    const { balance } = (await response.json()) as { balance?: number };
-    console.log(`Search credits left: ${balance}`);
-    if (typeof balance === "number" && balance < LOW_CREDITS) {
-      console.log(
-        `::warning::Only ${balance} serper.dev credits are left for the NVC searches`,
-      );
-    }
-  } catch (error) {
-    console.log(`Could not read the search credits: ${errorMessage(error)}`);
-  }
+  const results = await googleSearch(
+    `site:travel.state.gov "${SEARCH_PHRASES[name]}"`,
+  );
+  // at its old address or in State's newer /en/ scheme
+  return (
+    results &&
+    stateSnippets(results, (path) =>
+      path.endsWith("/nvc-timeframes.html"),
+    ).join("\n")
+  );
 }
 
 /** Merge what Google's search results quote from State's page. Returns
@@ -460,7 +388,7 @@ async function searchOnly(data: Data): Promise<number> {
     );
     return 0;
   }
-  if (!process.env.SERPER_API_KEY) {
+  if (!canSearch()) {
     console.log("::notice::SERPER_API_KEY is not set, so no search");
     return 0;
   }
@@ -492,7 +420,7 @@ async function main(): Promise<number> {
 
   // On the daily run and on runs started by hand, whether or not a search
   // is due, so that a key that stopped working is noticed within a day
-  if (values.search && process.env.SERPER_API_KEY) await reportCredits();
+  if (values.search && canSearch()) await reportCredits();
 
   const [liveUrl, liveParsed, unparseable] = await fetchLive();
 
@@ -538,7 +466,7 @@ async function main(): Promise<number> {
     daysSince(latestAsOf(data)) >= SEARCH_MIN_AGE_DAYS
   ) {
     console.log("Nothing new so far; asking Google's search results");
-    const [searchChanged, searchReason] = process.env.SERPER_API_KEY
+    const [searchChanged, searchReason] = canSearch()
       ? await fetchSearch(data)
       : ([false, "SERPER_API_KEY is not set, so no search"] as const);
     changed = searchChanged;

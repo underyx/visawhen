@@ -29,8 +29,14 @@ jobs:
           bun-version-file: .bun-version
       # --frozen-lockfile: fail rather than change bun.lock
       - run: bun install --frozen-lockfile
+      # State's site answers the scraper with HTTP 403, so it also reads
+      # Google's search results: a serper.dev credit a day while the next
+      # bulletin is due, and 50 to 120 for each new one. Without the
+      # SERPER_API_KEY secret, nothing is searched.
       - name: Run script
-        run: bun data/visa_bulletin/bulletin.ts
+        env:
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+        run: bun data/visa_bulletin/bulletin.ts --search
       # The bulletins that parsed are written even when another did not, and
       # committed; the job still fails then.
       - name: Commit changes

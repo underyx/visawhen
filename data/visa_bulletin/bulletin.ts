@@ -9,6 +9,7 @@
 // FIRST_MONTH, October 2015, the first with both charts.
 //
 //     bun data/visa_bulletin/bulletin.ts                                  # --fetch
+//     bun data/visa_bulletin/bulletin.ts --search
 //     bun data/visa_bulletin/bulletin.ts --from-file page.html --month 2026-10
 //
 // --fetch reads the list of bulletins on State's Visa Bulletin page, adds the
@@ -31,6 +32,16 @@
 // their pages (best effort), so that the last fallback has something to
 // fall back to.
 //
+// --search does the same, and then, for this month's and next month's bulletin
+// if no source above served it, asks Google, which may read State's site: its
+// search results quote the rows of State's page (data/lib/search.ts), and
+// snippets.ts puts the charts together from them. It needs SERPER_API_KEY. A
+// day without a new bulletin costs one search credit, a new bulletin 50 to
+// 120. Google does not always quote every row, so a law firm's copy of the
+// bulletin (COPY_URL) says which dates to search for, and gives the last few
+// rows when State's words bear out the rest of it. The copy alone is never
+// enough. If neither will do, nothing is added and the next run tries again.
+//
 // --from-file parses a page saved from a browser instead, for the month
 // given, and adds it when data.json does not have that month yet.
 //
@@ -43,12 +54,13 @@
 // knows fails the page rather than being skipped, so that a change in State's
 // format is noticed.
 //
-// Exit codes: 0 when bulletins were added, when there was nothing new, or
-// when no source could be reached (a `::warning::` annotation is printed
-// then; the freshness workflow opens an issue once the newest bulletin gets
-// too old, see data/freshness.ts); 1 when a page was served but does not
-// parse, in which case the bulletins that did parse are still written, or
-// when a file cannot be read.
+// Exit codes: 0 when bulletins were added, when there was nothing new, when
+// no source could be reached, or when Google's results did not give a whole
+// bulletin (a `::warning::` annotation is printed then; the freshness
+// workflow opens an issue once the newest bulletin gets too old, see
+// data/freshness.ts); 1 when a page was served but does not parse, in which
+// case the bulletins that did parse are still written, or when a file cannot
+// be read.
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { findAll, normalizedText, parseHtml, type Element } from "../lib/html";
@@ -63,6 +75,17 @@ import {
   waybackUrl,
 } from "../lib/http";
 import { readJson, writeJson } from "../lib/json";
+import { canSearch, reportCredits, searchPage } from "../lib/search";
+import {
+  AREAS,
+  AREA_ORDER,
+  ParseError,
+  parseValue,
+  rowCategory,
+  type Chart,
+  type Kind,
+} from "./charts";
+import { searchCharts, settle, type Charts } from "./snippets";
 
 const DATA_PATH = join(import.meta.dir, "data.json");
 const BULLETINS_PATH = "/content/travel/en/legal/visa-law0/visa-bulletin";
@@ -75,6 +98,12 @@ const FIRST_MONTH = "2015-10";
 // Asking the Wayback Machine to capture a whole backfill would take hours;
 // a monthly run adds one bulletin, sometimes two
 const MAX_SAVES = 2;
+
+// State publishes a month's bulletin from about this day of the month before
+const FIRST_SEARCH_DAY = 5;
+// A law firm's copies of the bulletins, in State's own layout. They are only
+// a help, see --search: the copy of May 2026 has a wrong row.
+const COPY_URL = "https://www.wegreened.com/visabulletin/visa-bulletin-";
 
 const MONTH_NAMES = [
   "january",
@@ -90,63 +119,12 @@ const MONTH_NAMES = [
   "november",
   "december",
 ];
-const MONTH_ABBREVIATIONS = MONTH_NAMES.map((name) =>
-  name.slice(0, 3).toUpperCase(),
-);
 // A bulletin's page, ".../visa-bulletin/2026/visa-bulletin-for-october-2025.html";
 // a few old ones leave out the "for-". The folder is the fiscal year.
 const BULLETIN_LINK_PATTERN = new RegExp(
   `${BULLETINS_PATH.replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&")}/(?<folder>\\d{4})/visa-bulletin-(?:for-)?(?<month>[a-z]+)-(?<year>\\d{4})\\.html`,
   "g",
 );
-// "01JAN08"; the year has two digits
-const DATE_PATTERN = /^(?<day>\d{1,2})(?<month>[A-Z]{3})(?<year>\d{2})$/;
-
-// The chargeability areas, by a word of their column's heading
-const AREAS: Record<string, RegExp> = {
-  all: /all chargeability/,
-  china: /china/,
-  india: /india/,
-  mexico: /mexico/,
-  philippines: /philippines/,
-  "el-salvador-guatemala-honduras": /el salvador/,
-  vietnam: /vietnam/,
-};
-// The categories, by the start of their row's label, lowercased
-const FAMILY_CATEGORIES: Record<string, RegExp> = {
-  F1: /^f1$/,
-  F2A: /^f2a$/,
-  F2B: /^f2b$/,
-  F3: /^f3$/,
-  F4: /^f4$/,
-};
-const EMPLOYMENT_CATEGORIES: Record<string, RegExp> = {
-  "EB-1": /^1st$/,
-  "EB-2": /^2nd$/,
-  "EB-3": /^3rd$/,
-  // EB-3 for jobs that need less than two years of training or experience
-  EW: /^other workers$/,
-  "EB-4": /^4th$/,
-  // EB-4 for religious workers other than ministers
-  SR: /^certain religious workers$/,
-  // the EB-5 rows since the EB-5 Reform and Integrity Act of 2022; in May
-  // 2022 alone, the regional center investors (I5 and R5) had a row of their
-  // own, "5th Unreserved (I5 and R5)"
-  "EB-5-unreserved-regional-center": /^5th unreserved.*\bi5 and r5\b/,
-  "EB-5-unreserved": /^5th unreserved/,
-  "EB-5-rural": /^5th set aside.*rural/,
-  "EB-5-high-unemployment": /^5th set aside.*high unemployment/,
-  "EB-5-infrastructure": /^5th set aside.*infrastructure/,
-  // and before it; until October 2015, the regional center row was
-  // "5th Targeted Employment Areas/ Regional Centers and Pilot Programs"
-  "EB-5-non-regional-center": /^5th non-regional center/,
-  "EB-5-regional-center": /^5th (regional center|targeted employment areas)/,
-};
-
-// One chart: category -> area -> "2020-01-22", "C" or "U"
-type Chart = Record<string, Record<string, string>>;
-type Kind = "family" | "employment";
-
 interface Bulletin {
   url: string;
   finalAction: Chart;
@@ -158,62 +136,9 @@ interface Data {
   bulletins: Record<string, Bulletin>;
 }
 
-/** A page that does not look like a Visa Bulletin we know how to read */
-class ParseError extends Error {}
-
 const repr = (value: unknown) => JSON.stringify(value);
 
 // --- parsing ------------------------------------------------------------------
-
-/** A cell: "C", "U", or a date as "2008-01-01". */
-export function parseValue(text: string, bulletinYear: number): string {
-  const value = text.toUpperCase().replaceAll(" ", "").replace(/\*+$/, "");
-  if (value === "C" || value === "U") return value;
-  const match = DATE_PATTERN.exec(value);
-  const monthIndex = match
-    ? MONTH_ABBREVIATIONS.indexOf(match.groups!.month)
-    : -1;
-  if (match === null || monthIndex === -1) {
-    throw new ParseError(`cannot read the cell ${repr(text)}`);
-  }
-  let year = 2000 + Number(match.groups!.year);
-  // two-digit years: the cutoff dates of 2015 go back to the early 1990s
-  if (year > bulletinYear + 1) year -= 100;
-  const day = Number(match.groups!.day);
-  const date = new Date(Date.UTC(year, monthIndex, day));
-  if (day < 1 || date.getUTCMonth() !== monthIndex) {
-    throw new ParseError(
-      `cannot read the cell ${repr(text)}: day is out of range for month`,
-    );
-  }
-  return date.toISOString().slice(0, 10);
-}
-
-function matchLabel(
-  label: string,
-  patterns: Record<string, RegExp>,
-): string | null {
-  const normalized = label
-    .toLowerCase()
-    .replace(/[^a-z0-9%,.:()\- ]/g, " ")
-    .split(/\s+/)
-    .filter(Boolean)
-    .join(" ")
-    .replace(/^[ *.]+|[ *.]+$/g, "");
-  for (const [key, pattern] of Object.entries(patterns)) {
-    if (pattern.test(normalized)) return key;
-  }
-  return null;
-}
-
-/** A row's ("family" or "employment", its category), or null */
-function rowCategory(label: string): [Kind, string] | null {
-  const family = matchLabel(label, FAMILY_CATEGORIES);
-  if (family !== null) return ["family", family];
-  const employment = matchLabel(label, EMPLOYMENT_CATEGORIES);
-  if (employment !== null) return ["employment", employment];
-  return null;
-}
 
 /** A chart as ("family" or "employment", the chart), or null when the table
  * is not one: when no header row names chargeability areas, or no row is a
@@ -398,6 +323,83 @@ export function addMonths(month: string, months: number): string {
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
 }
 
+/** The law firm's copy of a month's bulletin, or null */
+async function fetchCopy(month: string): Promise<Charts | null> {
+  const html = await fetchPage(`${COPY_URL}${month}`);
+  if (html === null) return null;
+  try {
+    const [finalAction, datesForFiling] = parsePage(html, month);
+    return { finalAction, datesForFiling };
+  } catch (error) {
+    if (!(error instanceof ParseError)) throw error;
+    console.log(`The copy for ${month} does not parse: ${error.message}`);
+    return null;
+  }
+}
+
+/** Add a month's bulletin from Google's search results; whether it could. */
+async function addFromSearch(data: Data, month: string): Promise<boolean> {
+  const before = data.bulletins[addMonths(month, -1)];
+  if (before === undefined) return false;
+  const path = bulletinPath(month);
+  const found = await searchPage(path, "");
+  if (found === null || found.length === 0) {
+    console.log(`Google has no page for the bulletin for ${month}`);
+    return false;
+  }
+  const columns = Object.values(before.finalAction).map(Object.keys);
+  if (columns.some((areas) => !Bun.deepEquals(areas, AREA_ORDER))) {
+    console.log(
+      `::warning::The bulletin before ${month} has other areas than AREA_ORDER in data/visa_bulletin/charts.ts, so it cannot be read from Google's search results`,
+    );
+    return false;
+  }
+  const copy = await fetchCopy(month);
+  try {
+    const quoted = await searchCharts(
+      path,
+      Number(month.slice(0, 4)),
+      copy ?? before,
+    );
+    const settled = settle(quoted, copy, before);
+    if ("problem" in settled) {
+      console.log(
+        `::warning::Google has the bulletin for ${month}, but it cannot be added yet: ${settled.problem}`,
+      );
+      return false;
+    }
+    data.bulletins[month] = {
+      url: `${STATE_HOSTS[0]}${path}`,
+      ...settled.charts,
+    };
+    console.log(`+ ${month}, from Google's search results: ${settled.note}`);
+    return true;
+  } catch (error) {
+    if (!(error instanceof ParseError)) throw error;
+    console.log(
+      `::warning::Google's search results for the bulletin for ${month} do not add up: ${error.message}`,
+    );
+    return false;
+  }
+}
+
+/** --search: the bulletins that are due and that no other source served */
+async function searchNew(data: Data, today: string): Promise<void> {
+  if (!canSearch()) {
+    console.log("::notice::SERPER_API_KEY is not set, so no search");
+    return;
+  }
+  await reportCredits();
+  const thisMonth = today.slice(0, 7);
+  const due = [thisMonth];
+  if (Number(today.slice(8)) >= FIRST_SEARCH_DAY)
+    due.push(addMonths(thisMonth, 1));
+  for (const month of due) {
+    if (month in data.bulletins) continue;
+    if (await addFromSearch(data, month)) await saveData(data);
+  }
+}
+
 async function fetchNew(data: Data, today: string): Promise<number> {
   const listed = (await listedBulletins(today)) ?? new Map<string, string>();
   // The list may be behind, or unreachable: try this month's and next
@@ -474,6 +476,7 @@ async function main(): Promise<number> {
   const { values } = parseArgs({
     options: {
       fetch: { type: "boolean" },
+      search: { type: "boolean" },
       "from-file": { type: "string" },
       month: { type: "string" },
     },
@@ -481,7 +484,10 @@ async function main(): Promise<number> {
   const data = await readJson<Data>(DATA_PATH);
   const fromFile = values["from-file"];
   if (fromFile === undefined) {
-    return fetchNew(data, new Date().toISOString().slice(0, 10));
+    const today = new Date().toISOString().slice(0, 10);
+    const status = await fetchNew(data, today);
+    if (values.search) await searchNew(data, today);
+    return status;
   }
 
   const month = values.month;

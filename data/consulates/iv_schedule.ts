@@ -7,6 +7,7 @@
 // nobody else keeps.
 //
 //     bun data/consulates/iv_schedule.ts --fetch
+//     bun data/consulates/iv_schedule.ts --search
 //     bun data/consulates/iv_schedule.ts --from-file page.html
 //
 // --fetch downloads the page from these, in order:
@@ -34,7 +35,19 @@
 // after a run that added a snapshot, not after every successful fetch, on
 // purpose: the workflow runs this about 30 times on a Monday and daily
 // otherwise, and a capture of an update the archive already holds adds
-// nothing. --from-file parses a page saved from a browser instead, and adds
+// nothing.
+//
+// --search reads Google's search results instead, which quote State's page
+// (data/lib/search.ts). It needs SERPER_API_KEY, and asks only once the
+// newest snapshot is SEARCH_MIN_AGE_DAYS old: one search for the page's "Last
+// Updated" date, and when that is new, one or more for each post, about 150
+// for the whole table. So that no row can come from an older copy of the page,
+// a row counts only when the same result also shows the new date, or shows
+// another post's row that is known to be new. The
+// snapshot is added only when every post of the newest one was found; when
+// some are missing, nothing is added and the next run tries again.
+//
+// --from-file parses a page saved from a browser instead, and adds
 // its update when iv_schedule.json does not have it yet, however old it is
 // and however many posts it lists.
 //
@@ -44,8 +57,8 @@
 // that is already in iv_schedule.json is never overwritten.
 //
 // Exit codes: 0 when a snapshot was added, when there was nothing newer, or
-// when --fetch could not reach any source (a `::warning::` annotation is
-// printed then; the freshness workflow opens an issue once the newest
+// when --fetch could not reach any source or --search did not find every post
+// (a `::warning::` annotation is printed then; the freshness workflow opens an issue once the newest
 // snapshot gets too old, see data/freshness.ts); 1 when the page no longer
 // parses (for --fetch: some source served a page and none served one that
 // parses and lists enough posts), a post name matches no site post slug (add
@@ -64,6 +77,13 @@ import {
   waybackUrl,
 } from "../lib/http";
 import { writeJson } from "../lib/json";
+import {
+  canSearch,
+  reportCredits,
+  searchPage,
+  searchPageUntil,
+  type Search,
+} from "../lib/search";
 
 const DATA_PATH = join(import.meta.dir, "iv_schedule.json");
 const POST_SLUGS_PATH = join(import.meta.dir, "dump", "post_slugs.ndjson");
@@ -79,6 +99,10 @@ const LIVE_MAX_AGE_DAYS = 45;
 // --fetch refuses a page that lists fewer posts than this share of the newest
 // snapshot's (all snapshots so far list 142)
 const MIN_POST_SHARE = 0.9;
+
+// The shortest time between two of State's updates so far is 14 days
+const SEARCH_MIN_AGE_DAYS = 14;
+const MAX_SEARCHES = 300;
 
 const HEADER = ["Post", "Employment Visa", "Preference Visa", "Relative Visa"];
 const MONTHS = [
@@ -135,7 +159,8 @@ interface PostSchedule {
 }
 type Snapshot = Record<string, PostSchedule>;
 // Per State post name, its [employment, preference, relative] months
-type Posts = Map<string, [string | null, string | null, string | null]>;
+type PostRow = [string | null, string | null, string | null];
+type Posts = Map<string, PostRow>;
 
 interface Data {
   source: string;
@@ -364,6 +389,144 @@ async function* fetchPages(
     yield [`Wayback capture ${timestamp} of ${url}`, response.text];
 }
 
+// --- Google's search results (--search) ---------------------------------------
+
+const QUOTED_CELL = String.raw`(?:[A-Z][a-z]{2}-\d{4}|[A-Z][a-z]{2}-\d{2}|N/A|NA|null)`;
+// "London, Feb-2026, Mar-2026, Jun-2026", in the order of HEADER
+const QUOTED_ROW = new RegExp(
+  String.raw`^(?<name>[^,]+), (?<cells>${QUOTED_CELL}, ${QUOTED_CELL}, ${QUOTED_CELL})$`,
+);
+
+/** The rows a search result quotes in full, by post name, those of each
+ * uncut piece of the page together. `names` is the posts of the newest
+ * snapshot. */
+export function parseSnippet(snippet: string, names: string[]): Posts[] {
+  return snippet.split(/\s*(?:\.{3}|…)\s*/).map((quote) => {
+    const posts: Posts = new Map();
+    quote.split(/\.(?:\s+|$)|\s*;\s*/).forEach((sentence, index) => {
+      const match = QUOTED_ROW.exec(sentence.trim());
+      if (match === null) return;
+      const { name, cells } = match.groups!;
+      if (SKIPPED_POSTS.has(name)) return;
+      // Google may cut into the name a quote starts with ("Paz" for "La
+      // Paz") and into the year it ends with ("Dec-20")
+      if (index === 0 && !names.includes(name)) return;
+      if (/-\d{2}$/.test(cells) && quote.endsWith(cells)) return;
+      const [employment, preference, relative] = cells
+        .split(", ")
+        .map(parseMonth);
+      addPost(posts, name, [employment, preference, relative]);
+    });
+    return posts;
+  });
+}
+
+/** Add a post's row, or throw when it is there with other months. */
+function addPost(posts: Posts, name: string, row: PostRow): void {
+  const known = posts.get(name);
+  if (known !== undefined && repr(known) !== repr(row)) {
+    throw new ParseError(
+      `Google's search results have two rows for ${name}: ${repr(known)} and ${repr(row)}`,
+    );
+  }
+  posts.set(name, row);
+}
+
+const addPosts = (posts: Posts, more: Posts) =>
+  more.forEach((row, name) => addPost(posts, name, row));
+
+/** The searches for a post's row, best first; `date` is the page's "Last
+ * Updated" words. */
+function postSearches(date: string, name: string, names: string[]): string[] {
+  const index = names.indexOf(name);
+  // the posts around it in State's table, which is roughly alphabetical
+  const near = [1, -1, 2, -2, 3, -3]
+    .map((step) => names[index + step])
+    .filter((neighbor) => neighbor !== undefined);
+  return [
+    `"${date}" "${name}"`,
+    `"${name}"`,
+    ...near.map((neighbor) => `"${date}" "${neighbor}" "${name}"`),
+    ...near.map((neighbor) => `"${neighbor}" "${name}"`),
+    `"${date}" "${name}" "Employment Visa"`,
+  ];
+}
+
+/** The page as Google's search results quote it, when it is newer than the
+ * newest snapshot, `before`, and every post of that was found; otherwise null,
+ * with the reason in the log. */
+export async function searchTool(
+  newest: string,
+  before: Posts,
+  search?: Search,
+): Promise<Page | null> {
+  const source = "Google's search results for the page";
+  const found = await searchPage(PAGE_PATH, '"Last Updated"', search);
+  const dates = [
+    ...new Set(
+      (found ?? []).flatMap((snippet) =>
+        [...snippet.matchAll(LAST_UPDATED_PATTERN)].map(([words]) => words),
+      ),
+    ),
+  ];
+  if (dates.length !== 1) {
+    console.log(
+      `::warning::No new IV Scheduling Status Tool data: ${source} show ${dates.length === 0 ? "no" : "more than one"} "Last Updated" date`,
+    );
+    return null;
+  }
+  const [date] = dates;
+  const asOf = parseLastUpdated(date);
+  if (asOf <= newest) {
+    console.log(`${source} are of ${asOf}, not newer than ${newest}`);
+    return null;
+  }
+
+  const sorted = [...before.keys()].sort();
+  const posts: Posts = new Map();
+  // Pieces of the page without the date
+  let undated: Posts[] = [];
+  /** Whether a piece of the page is from this update: it has a post's row
+   * that is known and not as it was before */
+  const isNew = (piece: Posts) =>
+    [...piece].some(
+      ([name, row]) =>
+        posts.has(name) &&
+        repr(posts.get(name)) === repr(row) &&
+        repr(before.get(name)) !== repr(row),
+    );
+  const missing = () => sorted.filter((name) => !posts.has(name));
+  await searchPageUntil(
+    PAGE_PATH,
+    () => {
+      const lists = missing().map((name) => postSearches(date, name, sorted));
+      return (lists[0] ?? []).flatMap((_, i) =>
+        lists.flatMap((list) => list.slice(i, i + 1)),
+      );
+    },
+    (snippets) => {
+      for (const snippet of snippets) {
+        const pieces = parseSnippet(snippet, sorted);
+        if (!snippet.includes(date)) undated.push(...pieces);
+        else for (const piece of pieces) addPosts(posts, piece);
+      }
+      // each piece that is added may show that another is new
+      for (let piece; (piece = undated.find(isNew)) !== undefined;) {
+        addPosts(posts, piece);
+        undated = undated.filter((other) => other !== piece);
+      }
+    },
+    { budget: MAX_SEARCHES, search },
+  );
+  if (missing().length > 0) {
+    console.log(
+      `::warning::Google has State's update of ${asOf}, but its search results do not show ${missing().length} of ${sorted.length} posts: ${missing().join(", ")}`,
+    );
+    return null;
+  }
+  return { source, asOf, posts };
+}
+
 // --- main ---------------------------------------------------------------------
 
 /** What --fetch found: the newest page that is fit to add, or null, and what
@@ -424,8 +587,45 @@ async function fetchNewest(data: Data, today: string): Promise<Fetched> {
   return { page: best, unparseable, incomplete };
 }
 
+/** --search: the page from Google's search results, when an update is due. */
+async function searchIfDue(data: Data): Promise<Page | null> {
+  const newest = newestSnapshot(data);
+  if (newest === undefined) {
+    console.log("No search: there is no snapshot to compare the posts with");
+    return null;
+  }
+  const age = Math.floor((Date.now() - Date.parse(newest)) / 86_400_000);
+  if (age < SEARCH_MIN_AGE_DAYS) {
+    console.log(
+      `No search: the newest snapshot, ${newest}, is less than ${SEARCH_MIN_AGE_DAYS} days old`,
+    );
+    return null;
+  }
+  if (!canSearch()) {
+    console.log("::notice::SERPER_API_KEY is not set, so no search");
+    return null;
+  }
+  await reportCredits();
+  const before: Posts = new Map(
+    Object.values(data.snapshots[newest]).map(
+      ({ name, employment, preference, relative }) => [
+        name,
+        [employment, preference, relative],
+      ],
+    ),
+  );
+  try {
+    return await searchTool(newest, before);
+  } catch (error) {
+    if (!(error instanceof ParseError)) throw error;
+    console.log(`::warning::${error.message}`);
+    return null;
+  }
+}
+
 async function run(options: {
   fetch: boolean;
+  search: boolean;
   fromFile?: string;
   data: string;
 }): Promise<number> {
@@ -466,6 +666,11 @@ async function run(options: {
       return 0;
     }
     ({ source, asOf, posts } = fetched.page);
+  } else if (options.search) {
+    const page = await searchIfDue(data);
+    if (page === null) return 0;
+    ({ source, asOf, posts } = page);
+    console.log(`${source}: ${posts.size} posts, last updated ${asOf}`);
   } else {
     source = options.fromFile!;
     let html: string;
@@ -534,17 +739,20 @@ async function main(): Promise<number> {
   const { values } = parseArgs({
     options: {
       fetch: { type: "boolean" },
+      search: { type: "boolean" },
       "from-file": { type: "string" },
       data: { type: "string" },
     },
   });
-  if (Boolean(values.fetch) === (values["from-file"] !== undefined)) {
-    console.error("Give one of --fetch or --from-file page.html");
+  const modes = [values.fetch, values.search, values["from-file"]];
+  if (modes.filter(Boolean).length !== 1) {
+    console.error("Give one of --fetch, --search or --from-file page.html");
     return 2;
   }
   try {
     return await run({
       fetch: Boolean(values.fetch),
+      search: Boolean(values.search),
       fromFile: values["from-file"],
       data: values.data ?? DATA_PATH,
     });

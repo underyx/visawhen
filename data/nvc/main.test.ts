@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  fetchSearch,
-  isNvcPage,
-  pageSnippets,
-  parseDate,
-  parsePage,
-} from "./main";
+import { fetchSearch, parseDate, parsePage } from "./main";
 
 describe("parseDate", () => {
   it("reads State's day-month-year dates", () => {
@@ -46,50 +40,6 @@ describe("parsePage", () => {
     const text =
       "Current case review time: As of 9-Nov-26, we are reviewing\ndocuments submitted to us on 31-Aug-26.";
     assert.deepEqual(parsePage(text), { review: ["2026-11-09", 70] });
-  });
-});
-
-const NVC_PAGE =
-  "https://travel.state.gov/content/travel/en/us-visas/immigrate/nvc-timeframes.html";
-
-describe("isNvcPage", () => {
-  it("knows State's page at both of its addresses", () => {
-    assert.equal(isNvcPage(NVC_PAGE), true);
-    assert.equal(
-      isNvcPage(
-        "https://travel.state.gov/en/us-visas/immigrate/nvc-timeframes.html",
-      ),
-      true,
-    );
-  });
-
-  it("refuses other pages and other sites", () => {
-    assert.equal(
-      isNvcPage(
-        "https://travel.state.gov/content/travel/en/us-visas/immigrate.html",
-      ),
-      false,
-    );
-    assert.equal(
-      isNvcPage("https://example.com/us-visas/immigrate/nvc-timeframes.html"),
-      false,
-    );
-    assert.equal(isNvcPage("not a link"), false);
-  });
-});
-
-describe("pageSnippets", () => {
-  it("keeps only what Google quotes from State's page", () => {
-    assert.equal(
-      pageSnippets({
-        organic: [
-          { link: "https://example.com/nvc", snippet: "As of 1-Jan-20 ..." },
-          { link: NVC_PAGE, snippet: "As of 9-Nov-26, we are ..." },
-        ],
-      }),
-      "As of 9-Nov-26, we are ...",
-    );
-    assert.equal(pageSnippets({}), "");
   });
 });
 

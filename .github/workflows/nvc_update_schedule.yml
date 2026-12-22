@@ -88,6 +88,17 @@ jobs:
       - name: Fetch the interview-queue snapshot
         if: ${{ !cancelled() && env.SEARCH_ONLY != 'true' }}
         run: bun data/consulates/iv_schedule.ts --fetch
+      # State's site answers that with HTTP 403 too, so the daily run and runs
+      # started by hand also read Google's search results: a credit a day once
+      # the newest snapshot is two weeks old, and about 150 for the one new
+      # update a month.
+      - name: Search for the interview-queue snapshot
+        if: >-
+          ${{ !cancelled() && (github.event_name == 'workflow_dispatch'
+          || github.event.schedule == '38 8 * * 0,2-6') }}
+        env:
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+        run: bun data/consulates/iv_schedule.ts --search
       - name: Commit changes
         id: commit
         if: ${{ !cancelled() }}
