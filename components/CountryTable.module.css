@@ -1,0 +1,37 @@
+/* The Visa Bulletin page's table for one country (phones only): two rows per
+ * category, its dates and then who it is for, in a <tbody> of their own so
+ * that the rule goes between categories. */
+.country tbody {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.country tbody tr:first-child > * {
+  padding-bottom: 0;
+}
+
+.country tbody tr:last-child > * {
+  padding-top: 2px;
+  padding-bottom: 10px;
+}
+
+.country td {
+  font-size: var(--mantine-font-size-sm);
+  white-space: nowrap;
+}
+
+.country td[colspan] {
+  white-space: normal;
+}
+
+/* the dates' columns take what they need; the name wraps */
+.country th:first-child {
+  width: 100%;
+  /* so that "Unemployment" does not push the table past a 320px screen */
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.country :is(th, td) {
+  vertical-align: top;
+  padding-inline: 6px;
+}
