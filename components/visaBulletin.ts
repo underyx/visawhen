@@ -386,9 +386,11 @@ export function cutoffDirection(from: Cutoff, to: Cutoff): number {
  * to no months, so it is given in days. When either cutoff is "C" or "U" the
  * line says what it was then, "was current in Sep" or "was Jan 1, 2025 in
  * Sep", coloured by which way the line moved (cutoffDirection). Null when
- * the series has only one bulletin. */
+ * the series has only one bulletin. With `brief`, for the index's tables,
+ * whose footnote names the month before: "+1 month", "was current". */
 export function cutoffChange(
   series: Series,
+  { brief = false }: { brief?: boolean } = {},
 ): { text: string; color: string } | null {
   if (series.length < 2) return null;
   const [previousMonth, previous] = series[series.length - 2];
@@ -409,14 +411,14 @@ export function cutoffChange(
       months === 0
         ? `${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"}`
         : formatMonths(months);
-    return signedChange(direction, `${amount} since ${since}`);
+    return signedChange(direction, brief ? amount : `${amount} since ${since}`);
   }
   const was = isDate(previous)
     ? formatCutoff(previous)
     : formatCutoff(previous).toLowerCase();
   // what it was needs no sign: only the colour says which way it moved
   return {
-    text: `was ${was} in ${since}`,
+    text: brief ? `was ${was}` : `was ${was} in ${since}`,
     color: signedChange(direction, "").color,
   };
 }
