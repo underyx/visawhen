@@ -12,8 +12,8 @@
     "ensure-db": "bun scripts/load-consulates-db.ts"
   },
   "dependencies": {
-    "@mantine/core": "^9.9.0",
-    "@mantine/hooks": "^9.9.0",
+    "@mantine/core": "^9.9.1",
+    "@mantine/hooks": "^9.9.1",
     "@visx/curve": "^4.0.0",
     "@visx/scale": "^4.0.0",
     "@visx/shape": "^4.0.0",
@@ -24,11 +24,11 @@
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
-    "@types/node": "^24.19.4",
-    "@types/react": "^19.3.3",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "parse5": "^8.1.1",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "postcss-preset-mantine": "^1.18.0",
     "typescript": "^6.0.3",
     "unpdf": "^1.9.1"
