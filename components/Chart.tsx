@@ -1,12 +1,14 @@
 import { SegmentedControl } from "@mantine/core";
 import React, { useEffect, useRef, useState } from "react";
 import classes from "./Chart.module.css";
+import { linePath, type LinePoint, type LineShape } from "./chartMath";
 
 // What the charts (NvcChart, ConsulateChart, UscisChart, VisaBulletinChart)
-// share. They are drawn as SVG by React, with scales and line shapes from
-// visx, so the build writes each chart into its page's HTML: a phone shows it
-// before any of the page's scripts have loaded. Once they have, the chart is
-// redrawn at its box's width and answers taps, the pointer and the arrow keys.
+// share. They are drawn as SVG by React, with the arithmetic in
+// chartMath.ts, so the build writes each chart into its page's HTML: a phone
+// shows it before any of the page's scripts have loaded. Once they have, the
+// chart is redrawn at its box's width and answers taps, the pointer and the
+// arrow keys.
 
 /** The width the charts are drawn at in the page's HTML, before the page's
  * scripts measure their box: the box's width on a 390px phone, less the
@@ -403,20 +405,48 @@ export function Diamond({
 }
 
 /** A dot centred on (x, y), ringed in the chart's white */
-export function Dot({ x, y, color }: { x: number; y: number; color: string }) {
+function Dot({ x, y, color }: { x: number; y: number; color: string }) {
   return (
     <circle cx={x} cy={y} r={4} fill={color} stroke="#fff" strokeWidth={2} />
   );
 }
 
-/** The indices of `values` that have no value on either side, which a line
- * cannot show, so they are drawn as dots */
-export function lonePoints(values: (number | null)[]): number[] {
-  return values.flatMap((value, index) =>
-    value !== null &&
-    (values[index - 1] ?? null) === null &&
-    (values[index + 1] ?? null) === null
-      ? [index]
-      : [],
+/** A line through `points`, broken where one is null, with a dot on the
+ * `picked` one. A point with none on either side, which a line cannot show,
+ * gets a dot as well. */
+export function SeriesLine({
+  points,
+  picked,
+  shape = "straight",
+  color,
+  mark = "line",
+}: {
+  points: (LinePoint | null)[];
+  /** The index of the point the tooltip is about, if any */
+  picked: number | null;
+  shape?: LineShape;
+  color: string;
+  mark?: Mark;
+}) {
+  return (
+    <>
+      <path
+        d={linePath(points, shape)}
+        stroke={color}
+        strokeWidth={2}
+        strokeDasharray={mark === "dashed" ? DASHES : undefined}
+        strokeLinejoin={shape === "steps" ? "miter" : "round"}
+        strokeLinecap="round"
+        fill="none"
+      />
+      {points.map((point, index) => {
+        if (point === null) return null;
+        const alone =
+          (points[index - 1] ?? null) === null &&
+          (points[index + 1] ?? null) === null;
+        if (!alone && index !== picked) return null;
+        return <Dot key={index} x={point[0]} y={point[1]} color={color} />;
+      })}
+    </>
   );
 }
