@@ -27,9 +27,15 @@ import {
 } from "./Chart";
 import { dateTicks } from "./dateTicks";
 
+const TITLES = {
+  review: "Days to review documents",
+  creation: "Days to create a case",
+  inquiry: "Days to answer an inquiry",
+};
+
 interface Props {
   series: NvcSeries;
-  id: string;
+  id: keyof typeof TITLES;
 }
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -167,7 +173,7 @@ export default function NvcChart({ id, series }: Props) {
   return (
     <Paper withBorder p="md" mx={0} component="figure">
       <ChartHeader
-        title={`Change in ${id} processing times`}
+        title={TITLES[id]}
         range={
           all[0].date < from && (
             <RangeButtons
@@ -244,9 +250,10 @@ export default function NvcChart({ id, series }: Props) {
         )}
       </Plot>
       <figcaption>
-        Source: <a href={NVC_TIMEFRAMES_URL}>NVC Timeframes page</a>. Where the
-        line is dashed, VisaWhen was not recording NVC&rsquo;s numbers: the
-        dashes only join the readings on either side.
+        Source: <a href={NVC_TIMEFRAMES_URL}>NVC Timeframes page</a>.
+        {points.some(({ gap }) => gap !== null) && (
+          <> Dashed line: VisaWhen was not recording NVC&rsquo;s numbers.</>
+        )}
       </figcaption>
     </Paper>
   );
