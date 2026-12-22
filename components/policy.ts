@@ -130,6 +130,7 @@ export const POLICY_ENTRIES = policyData.entries as PolicyEntry[];
 export const POLICY_PAGES = [
   "/nvc",
   "/uscis/i-485",
+  "/uscis/n-400",
   "/timeline/spouse-abroad",
   "/timeline/spouse-in-us",
   "/timeline/fiance",
