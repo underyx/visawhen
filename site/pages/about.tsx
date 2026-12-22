@@ -1,18 +1,14 @@
-import { Anchor, Stack, Table, Text, Title } from "@mantine/core";
-import { type GetStaticProps } from "next";
-import Head from "next/head";
-import Link from "next/link";
 import React from "react";
 import {
   getIvScheduleAsOf,
   getIvScheduleSource,
   getRecentWindow,
-} from "../api/consulates";
-import { getData as getNvcData } from "../api/nvc";
-import { getData as getUscisData, newestQuarter } from "../api/uscis";
-import { getData as getVisaBulletinData } from "../api/visaBulletin";
-import { formatLongMonth } from "../components/consulates";
-import { formatShortDate } from "../components/dates";
+} from "../../api/consulates";
+import { getData as getNvcData } from "../../api/nvc";
+import { getData as getUscisData, newestQuarter } from "../../api/uscis";
+import { getData as getVisaBulletinData } from "../../api/visaBulletin";
+import { formatLongMonth } from "../../components/consulates";
+import { formatShortDate } from "../../components/dates";
 import {
   DOL_PROCESSING_TIMES_URL,
   GLOBAL_VISA_WAIT_TIMES_URL,
@@ -20,10 +16,16 @@ import {
   NVC_TIMEFRAMES_URL,
   USCIS_DATA_URL,
   VISA_BULLETIN_URL,
-} from "../components/links";
-import { POLICY_ENTRIES } from "../components/policy";
-import { quarterLabel } from "../components/uscis";
-import { formatBulletinMonth, newestMonth } from "../components/visaBulletin";
+} from "../../components/links";
+import { POLICY_ENTRIES } from "../../components/policy";
+import { quarterLabel } from "../../components/uscis";
+import {
+  formatBulletinMonth,
+  newestMonth,
+} from "../../components/visaBulletin";
+import { Head } from "../context";
+import type { Page } from "../render";
+import { Anchor, Stack, Table, Text, Title } from "../ui";
 
 interface Props {
   /** "Apr–Jun 2026" */
@@ -41,7 +43,13 @@ interface Props {
   visaBulletinMonth: string;
 }
 
-export const getStaticProps: GetStaticProps<Props> = async () => {
+export async function pages(): Promise<Page[]> {
+  return [
+    { path: "/about", render: async () => <About {...await getProps()} /> },
+  ];
+}
+
+async function getProps(): Promise<Props> {
   const uscis = await getUscisData();
   const quarter = newestQuarter(uscis);
   const period = uscis.periods.find((row) => row.quarter === quarter);
@@ -50,19 +58,17 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
     .flatMap((series) => Object.keys(series))
     .sort();
   return {
-    props: {
-      uscisQuarter: period === undefined ? "" : quarterLabel(period),
-      nvcDate: nvcDates[nvcDates.length - 1],
-      ivScheduleAsOf: await getIvScheduleAsOf(),
-      ivScheduleSource: await getIvScheduleSource(),
-      issuancesTo: (await getRecentWindow()).to,
-      policyChecked: POLICY_ENTRIES.map(({ lastChecked }) => lastChecked)
-        .sort()
-        .reverse()[0],
-      visaBulletinMonth: newestMonth(await getVisaBulletinData()),
-    },
+    uscisQuarter: period === undefined ? "" : quarterLabel(period),
+    nvcDate: nvcDates[nvcDates.length - 1],
+    ivScheduleAsOf: await getIvScheduleAsOf(),
+    ivScheduleSource: await getIvScheduleSource(),
+    issuancesTo: (await getRecentWindow()).to,
+    policyChecked: POLICY_ENTRIES.map(({ lastChecked }) => lastChecked)
+      .sort()
+      .reverse()[0],
+    visaBulletinMonth: newestMonth(await getVisaBulletinData()),
   };
-};
+}
 
 function Source({ href, children }: React.PropsWithChildren<{ href: string }>) {
   return (
@@ -76,7 +82,7 @@ const TITLE = "Where VisaWhen’s data comes from";
 const DESCRIPTION =
   "The official sources behind VisaWhen’s numbers, how often each one updates, and how recent the data on the site is.";
 
-export default function About({
+function About({
   uscisQuarter,
   nvcDate,
   ivScheduleAsOf,
@@ -160,14 +166,7 @@ export default function About({
 
   return (
     <Stack>
-      <Head>
-        <title>{TITLE}</title>
-        <meta name="description" content={DESCRIPTION} />
-        <link rel="canonical" href="https://visawhen.com/about" />
-        <meta property="og:title" content={TITLE} />
-        <meta property="og:description" content={DESCRIPTION} />
-        <meta property="og:url" content="https://visawhen.com/about" />
-      </Head>
+      <Head title={TITLE} description={DESCRIPTION} path="/about" />
       {/* The table comes first: its Newest column is the page's figures.
           The footer already says the site is independent and not legal
           advice, so the text under the table says only what that means
@@ -178,36 +177,28 @@ export default function About({
           Each source, how often it updates, and the newest data here.
         </Text>
       </Stack>
-      <Table.ScrollContainer minWidth={640} className="vw-sticky-column">
-        <Table striped withTableBorder>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Data</Table.Th>
-              <Table.Th>Source</Table.Th>
-              <Table.Th>Updates</Table.Th>
-              <Table.Th>Newest</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {rows.map(({ data, href, source, schedule, newest }) => (
-              <Table.Tr key={data}>
-                <Table.Td>
-                  {href === null ? (
-                    data
-                  ) : (
-                    <Anchor component={Link} href={href}>
-                      {data}
-                    </Anchor>
-                  )}
-                </Table.Td>
-                <Table.Td>{source}</Table.Td>
-                <Table.Td>{schedule}</Table.Td>
-                <Table.Td>{newest}</Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      </Table.ScrollContainer>
+      <Table minWidth={640} striped>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Source</th>
+            <th>Updates</th>
+            <th>Newest</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ data, href, source, schedule, newest }) => (
+            <tr key={data}>
+              <td>
+                {href === null ? data : <Anchor href={href}>{data}</Anchor>}
+              </td>
+              <td>{source}</td>
+              <td>{schedule}</td>
+              <td>{newest}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
       <Text>
         The numbers say how the agencies handle cases in general, not what will
         happen to yours. What the agencies tell you about your own case comes

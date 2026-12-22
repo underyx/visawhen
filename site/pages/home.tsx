@@ -1,22 +1,24 @@
-import { Anchor, Stack, Text, Title } from "@mantine/core";
-import { type GetStaticProps } from "next";
-import Head from "next/head";
-import Link from "next/link";
 import React from "react";
-import { getIvScheduleAsOf, getIvScheduleHistory } from "../api/consulates";
-import { getData as getNvcData } from "../api/nvc";
-import { getPathSummaryData } from "../api/timeline";
-import { getMonthlyData } from "../api/uscis";
-import { getData as getBulletinData } from "../api/visaBulletin";
-import { formatMonthYear, formatShortDate } from "../components/dates";
-import classes from "../components/Home.module.css";
-import { ListRow, ListRows } from "../components/ListRow";
-import { webSite } from "../components/structuredData";
-import { GLOBAL_VISA_WAIT_TIMES_URL } from "../components/links";
-import { latest } from "../components/nvcReview";
-import { pathSummary } from "../components/timeline/estimateTimeline";
-import { PATHS } from "../components/timeline/paths";
-import { formatBulletinMonth, newestMonth } from "../components/visaBulletin";
+import { getIvScheduleAsOf, getIvScheduleHistory } from "../../api/consulates";
+import { getData as getNvcData } from "../../api/nvc";
+import { getPathSummaryData } from "../../api/timeline";
+import { getMonthlyData } from "../../api/uscis";
+import { getData as getBulletinData } from "../../api/visaBulletin";
+import { formatMonthYear, formatShortDate } from "../../components/dates";
+import classes from "./home.module.css";
+import { ListRow, ListRows } from "../../components/ListRow";
+import { webSite } from "../../components/structuredData";
+import { GLOBAL_VISA_WAIT_TIMES_URL } from "../../components/links";
+import { latest } from "../../components/nvcReview";
+import { pathSummary } from "../../components/timeline/estimateTimeline";
+import { PATHS } from "../../components/timeline/paths";
+import {
+  formatBulletinMonth,
+  newestMonth,
+} from "../../components/visaBulletin";
+import { Head } from "../context";
+import type { Page } from "../render";
+import { Anchor, Stack, Text, Title } from "../ui";
 
 // The front door: the visitor picks the path that matches their case and
 // gets its timeline. Each path's line here is what its first steps take
@@ -91,8 +93,12 @@ async function getSections(): Promise<Section[]> {
   ];
 }
 
-export const getStaticProps: GetStaticProps<Props> = async () => ({
-  props: {
+export async function pages(): Promise<Page[]> {
+  return [{ path: "/", render: async () => <Home {...await getProps()} /> }];
+}
+
+async function getProps(): Promise<Props> {
+  return {
     paths: await Promise.all(
       PATHS.map(async (path) => ({
         slug: path.slug,
@@ -102,26 +108,23 @@ export const getStaticProps: GetStaticProps<Props> = async () => ({
       })),
     ),
     sections: await getSections(),
-  },
-});
+  };
+}
 
 // The site's name leads, for people who search for the site by name
 const TITLE = "VisaWhen: when will your US visa or green card come?";
 const DESCRIPTION =
   "Say where your US immigration case is, and see when each step will most likely come, as dates: USCIS processing times, National Visa Center waits, consulate interview queues and the Visa Bulletin, for family, fiancé(e), employment and citizenship cases.";
 
-export default function Home({ paths, sections }: Props) {
+function Home({ paths, sections }: Props) {
   return (
     <>
-      <Head>
-        <title>{TITLE}</title>
-        <meta name="description" content={DESCRIPTION} />
-        <link rel="canonical" href="https://visawhen.com" />
-        <meta property="og:title" content={TITLE} />
-        <meta property="og:description" content={DESCRIPTION} />
-        <meta property="og:url" content="https://visawhen.com" />
-        <script {...webSite()} />
-      </Head>
+      <Head
+        title={TITLE}
+        description={DESCRIPTION}
+        path="/"
+        jsonLd={[webSite()]}
+      />
       <header className={classes.hero}>
         <Title order={1} className={classes.title}>
           When will your case move?
@@ -152,7 +155,7 @@ export default function Home({ paths, sections }: Props) {
         <ul className={classes.sectionList}>
           {sections.map(({ href, title, text }) => (
             <li key={href}>
-              <Anchor component={Link} href={href} fw={600}>
+              <Anchor href={href} fw={600}>
                 {title}
               </Anchor>
               <Text size="sm" c="dimmed">

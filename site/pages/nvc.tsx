@@ -1,10 +1,6 @@
-import { type GetStaticProps } from "next";
-import Head from "next/head";
-import { getData, type NvcData, type NvcSeries } from "../api/nvc";
+import { getData, type NvcData, type NvcSeries } from "../../api/nvc";
 import React from "react";
-import NvcChart from "../components/NvcChart";
-import { type Dataset } from "schema-dts";
-import { Anchor, Stack, Text, Title } from "@mantine/core";
+import type { Dataset, WithContext } from "schema-dts";
 import {
   addDays,
   daysBetween,
@@ -12,17 +8,16 @@ import {
   formatDateRange,
   formatMonthDay,
   formatShortDate,
-} from "../components/dates";
-import { useToday } from "../components/Freshness";
-import MoreDetails from "../components/MoreDetails";
-import DiscordUpdates from "../components/DiscordUpdates";
-import { NoteChip } from "../components/NoteChip";
-import NvcAudience from "../components/NvcAudience";
-import { PolicyNews } from "../components/PolicyBanner";
-import { WarningIcon } from "../components/icons";
-import { Stat, Stats } from "../components/Stats";
-import TimelineLink from "../components/TimelineLink";
-import TemporaryNotice from "../components/TemporaryNotice";
+} from "../../components/dates";
+import MoreDetails from "../../components/MoreDetails";
+import DiscordUpdates from "../../components/DiscordUpdates";
+import { NoteChip } from "../NoteChip";
+import NvcAudience from "../../components/NvcAudience";
+import { PolicyNews } from "../../components/PolicyBanner";
+import { WarningIcon } from "../../components/icons";
+import { Stat, Stats } from "../../components/Stats";
+import TimelineLink from "../../components/TimelineLink";
+import TemporaryNotice from "../../components/TemporaryNotice";
 import {
   front,
   getStall,
@@ -30,14 +25,14 @@ import {
   latestChange,
   reviewRange,
   type ReviewRange,
-} from "../components/nvcReview";
-import { NVC_TIMEFRAMES_URL } from "../components/links";
-import {
-  CREATOR,
-  jsonLdScriptProps,
-  LICENSE_URL,
-} from "../components/structuredData";
-import stampClasses from "../components/UscisStats.module.css";
+} from "../../components/nvcReview";
+import { NVC_TIMEFRAMES_URL } from "../../components/links";
+import { CREATOR, LICENSE_URL } from "../../components/structuredData";
+import stampClasses from "../../components/UscisStats.module.css";
+import { Head, useToday } from "../context";
+import { NvcChart } from "../islands";
+import type { Page } from "../render";
+import { Anchor, Stack, Text, Title } from "../ui";
 
 // The page leads with NVC's three times as figures, then the stamp: when
 // NVC will most likely review documents submitted today. The notices and
@@ -48,11 +43,10 @@ interface Props {
   data: NvcData;
 }
 
-export const getStaticProps: GetStaticProps<Props> = async () => ({
-  props: {
-    data: await getData(),
-  },
-});
+export async function pages(): Promise<Page[]> {
+  const data = await getData();
+  return [{ path: "/nvc", render: async () => <Nvc data={data} /> }];
+}
 
 /** NVC updates its timeframes weekly, so data older than two weeks means our
  * updates have stopped, and the numbers may be far off by now. */
@@ -165,7 +159,7 @@ interface SeriesAgeNoticeProps {
   series: NvcSeries;
   /** "document review" */
   what: string;
-  today: string | null;
+  today: string;
   /** Whether the whole page's data is stale, which its own notice says */
   pageStale: boolean;
 }
@@ -177,7 +171,7 @@ function SeriesAgeNotice({
   today,
   pageStale,
 }: SeriesAgeNoticeProps) {
-  if (today === null || pageStale || !isStale(series, today)) return null;
+  if (pageStale || !isStale(series, today)) return null;
   const [date] = latest(series);
   return (
     <TemporaryNotice>
@@ -265,8 +259,7 @@ function FrontDate({ reading }: { reading: ReturnType<typeof latest> }) {
 }
 
 interface ReviewEstimateProps {
-  /** Today, or null while prerendering and hydrating */
-  today: string | null;
+  today: string;
   /** NVC's document review times */
   series: NvcSeries;
 }
@@ -275,29 +268,22 @@ interface ReviewEstimateProps {
  * as a range (reviewRange), with what the range rests on beside it. While
  * the queue has stalled there is no pace to go by, so the stamp gives only
  * the day the current wait would end, "or later"; the chip in the box
- * above says what the stall means. Until the page knows today's date, the
- * stamp gives the range as days, so that the prerendered page has one. */
+ * above says what the stall means. */
 function ReviewEstimate({ today, series }: ReviewEstimateProps) {
   const newest = latest(series);
   const [reviewDate, reviewDays] = newest;
   const stall = getStall(series);
-  // The reading's own date stands in for today until the page knows it.
-  const from = today ?? reviewDate;
 
   // the stamp's big line, or null for no stamp
   let value: string | null = null;
   // what the stamp rests on, under "How we worked this out"
   let basis: React.ReactNode = null;
-  // the range, once the page knows today; a gap in its data is said beside
-  // the stamp
+  // a gap in the range's data is said beside the stamp
   let range: ReviewRange | null = null;
   if (stall !== null) {
     // The current wait is the least the documents can take while NVC stays
     // put, and it grows every week NVC does.
-    value =
-      today === null
-        ? `in more than ${reviewDays} days`
-        : `${formatShortDate(addDays(from, reviewDays))} or later`;
+    value = `${formatShortDate(addDays(today, reviewDays))} or later`;
     basis = (
       <>
         NVC&rsquo;s newest review time was {reviewDays} days, on{" "}
@@ -309,24 +295,16 @@ function ReviewEstimate({ today, series }: ReviewEstimateProps) {
     );
   } else {
     // never null while the front moves
-    const estimate = reviewRange(series, from);
-    if (estimate !== null) {
-      if (today === null) {
-        const low = daysBetween(from, estimate.lower);
-        const high = daysBetween(from, estimate.upper);
-        value =
-          low === high ? `in about ${low} days` : `in ${low}–${high} days`;
-      } else {
-        range = estimate;
-        basis = <RangeBasis range={estimate} />;
-        // The range can start before today, by when NVC may or may not have
-        // reached documents submitted a while ago: no bound shown is before
-        // today.
-        value =
-          estimate.lower < today
-            ? `by ${formatShortDate(estimate.upper)}`
-            : formatDateRange({ low: estimate.lower, high: estimate.upper });
-      }
+    range = reviewRange(series, today);
+    if (range !== null) {
+      basis = <RangeBasis range={range} />;
+      // The range can start before today, by when NVC may or may not have
+      // reached documents submitted a while ago: no bound shown is before
+      // today.
+      value =
+        range.lower < today
+          ? `by ${formatShortDate(range.upper)}`
+          : formatDateRange({ low: range.lower, high: range.upper });
     }
   }
 
@@ -365,13 +343,13 @@ function ReviewEstimate({ today, series }: ReviewEstimateProps) {
  * instead */
 const TITLE = "NVC timeframes: National Visa Center processing times";
 
-export default function NvcBacklog({ data }: Props) {
+function Nvc({ data }: Props) {
   const today = useToday();
   const latestDate = getLatestDate(data);
-  const ageDays = today === null ? null : daysBetween(latestDate, today);
-  const stale = ageDays !== null && ageDays > MAX_AGE_DAYS;
+  const ageDays = daysBetween(latestDate, today);
+  const stale = ageDays > MAX_AGE_DAYS;
   // the review series' own notice says when it alone is stale
-  const reviewStale = stale || (today !== null && isStale(data.review, today));
+  const reviewStale = stale || isStale(data.review, today);
   const review = latest(data.review);
   const creation = latest(data.creation);
   const inquiry = latest(data.inquiry);
@@ -393,15 +371,12 @@ export default function NvcBacklog({ data }: Props) {
 
   return (
     <Stack gap="xl">
-      <Head>
-        <title>{TITLE}</title>
-        <meta name="description" content={description} />
-        <link rel="canonical" href="https://visawhen.com/nvc" />
-        <meta property="og:title" content={TITLE} />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content="https://visawhen.com/nvc" />
-        <script
-          {...jsonLdScriptProps<Dataset>({
+      <Head
+        title={TITLE}
+        description={description}
+        path="/nvc"
+        jsonLd={[
+          {
             "@context": "https://schema.org",
             "@type": "Dataset",
             name: "NVC timeframes",
@@ -424,9 +399,9 @@ export default function NvcBacklog({ data }: Props) {
             isBasedOn: NVC_TIMEFRAMES_URL,
             license: LICENSE_URL,
             temporalCoverage: "2020-11/..",
-          })}
-        />
-      </Head>
+          } satisfies WithContext<Dataset>,
+        ]}
+      />
       <Stack gap="sm">
         <Stack gap="xs">
           <Title order={1}>NVC timeframes</Title>

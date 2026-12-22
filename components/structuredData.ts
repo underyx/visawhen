@@ -53,14 +53,14 @@ export const LICENSE_URL =
 
 /** The site itself, for the home page: search engines show its name next to
  * its pages in results. */
-export function webSite() {
-  return jsonLdScriptProps<WebSite>({
+export function webSite(): WithContext<WebSite> {
+  return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "VisaWhen",
     url: SITE_URL,
     inLanguage: "en",
-  });
+  };
 }
 
 /** Where a page sits in the site, from its section down to the page itself:

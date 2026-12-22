@@ -373,7 +373,6 @@ function Post({
       />
       <Button
         variant="outline"
-
         href="/consulates"
         size="xs"
         leftSection={<ChevronLeftIcon />}

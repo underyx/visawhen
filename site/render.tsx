@@ -6,9 +6,15 @@ import { Head, type HeadProps, setSite, takeHead } from "./context";
 import { scriptJson } from "./islands";
 import Layout from "./Layout";
 import { NoteChip } from "./NoteChip";
+import * as aboutPage from "./pages/about";
 import * as consulatePages from "./pages/consulates";
 import * as consulatePage from "./pages/consulates/post";
 import * as consulateClassPages from "./pages/consulates/visaClass";
+import * as homePage from "./pages/home";
+import * as notFoundPage from "./pages/notFound";
+import * as nvcPage from "./pages/nvc";
+import * as visaBulletinPage from "./pages/visaBulletin";
+import * as visaBulletinAreaPages from "./pages/visaBulletin/area";
 
 // Turns the pages into HTML. build.ts bundles this file and what it imports,
 // then imports the bundle.
@@ -25,6 +31,12 @@ const MODULES: { pages: () => Promise<Page[]> }[] = [
   consulatePages,
   consulatePage,
   consulateClassPages,
+  homePage,
+  nvcPage,
+  visaBulletinPage,
+  visaBulletinAreaPages,
+  aboutPage,
+  notFoundPage,
 ];
 
 export async function listPages(): Promise<Page[]> {
@@ -67,7 +79,9 @@ function headHtml(
   { title, description, path, noindex = false, jsonLd = [] }: HeadProps,
   { css, font }: Shell,
 ): string {
-  const url = path === undefined ? undefined : SITE_URL + path;
+  // the home page's address has no slash at its end
+  const url =
+    path === undefined ? undefined : SITE_URL + (path === "/" ? "" : path);
   const meta = (name: string, content: string | undefined) =>
     content === undefined
       ? ""

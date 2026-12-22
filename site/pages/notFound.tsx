@@ -1,7 +1,8 @@
-import { Stack, Text, Title } from "@mantine/core";
-import Head from "next/head";
 import React from "react";
-import { ListRow, ListRows } from "../components/ListRow";
+import { ListRow, ListRows } from "../../components/ListRow";
+import { Head } from "../context";
+import type { Page } from "../render";
+import { Stack, Text, Title } from "../ui";
 
 // What the Worker serves for every address with no page (wrangler.jsonc's
 // not_found_handling): an old link or a typo, most often from a search
@@ -33,13 +34,14 @@ const PLACES = [
 
 const TITLE = "Page not found";
 
-export default function NotFound() {
+export async function pages(): Promise<Page[]> {
+  return [{ path: "/404", render: async () => <NotFound /> }];
+}
+
+function NotFound() {
   return (
     <Stack gap="xl">
-      <Head>
-        <title>{`${TITLE} | VisaWhen`}</title>
-        <meta name="robots" content="noindex" />
-      </Head>
+      <Head title={`${TITLE} | VisaWhen`} noindex />
       <Stack gap="xs">
         <Title order={1}>{TITLE}</Title>
         <Text size="lg">
