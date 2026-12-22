@@ -21,7 +21,7 @@ The data lives in this repository and is refreshed by scheduled workflows that c
 
 The NVC and interview-queue scrapers run in the same workflow (`nvc_update_schedule.yml`), daily and hourly on Mondays; the others run daily.
 
-The home page leads to a timeline page per common route through the process (`/timeline/spouse-abroad` and seven more). Each lists the route's steps with when each will most likely land, chained from where the visitor says their case is: the step's own page's estimate, counted from a date (`components/timeline/`; the data each page needs is assembled in `api/timeline.ts`). What the visitor enters stays in the browser: it is kept in the address after the `#`, which browsers do not send to the server, and reaches no cookie or analytics.
+The home page leads to a timeline page per common route through the process (`/timeline/spouse-abroad` and seven more). Each lists the route's steps with when each will most likely land, chained from where the visitor says their case is: the step's own page's estimate, counted from a date (`components/timeline/`; the data each page needs is assembled in `api/timeline.ts`). A case already with USCIS gets a range of its own, shorter the longer it has waited, and its place in the line: how many cases were filed before it and still wait (`components/line.ts`). What the visitor enters stays in the browser: it is kept in the address after the `#`, which browsers do not send to the server, and reaches no cookie or analytics.
 
 ## Running the site locally
 
@@ -36,7 +36,7 @@ bun run typecheck   # tsc
 bun run test        # the unit tests
 ```
 
-The unit tests (`*.test.ts` next to the modules they test, run by `bun test`, written with `node:test` and `node:assert`) cover the logic the pages rest on: the planning ranges and the rules that suppress them (`components/estimate.ts`), the NVC review range (`components/nvcReview.ts`), which policy notices a page shows (`components/policy.ts`), the USCIS figures and the chart notes (`components/uscis.ts`), the Visa Bulletin arithmetic, the search ranking and the redirects check, and the scrapers' parsers (`data/**/*.test.ts`), including the CSV, XLSX and PDF readers in `data/lib/`. The NVC backtest (`bun data/nvc/backtest.mjs`) runs the same modules against NVC's published timeframes. `bun data/uscis/calibrate.ts` works out the tables behind the USCIS ranges (`CALIBRATION` and `SPREADS` in `components/estimate.ts`) and checks them against past quarters; run it again when `forms.json` has gained a few.
+The unit tests (`*.test.ts` next to the modules they test, run by `bun test`, written with `node:test` and `node:assert`) cover the logic the pages rest on: the planning ranges and the rules that suppress them (`components/estimate.ts`), the NVC review range (`components/nvcReview.ts`), which policy notices a page shows (`components/policy.ts`), the USCIS figures and the chart notes (`components/uscis.ts`), the Visa Bulletin arithmetic, the search ranking and the redirects check, and the scrapers' parsers (`data/**/*.test.ts`), including the CSV, XLSX and PDF readers in `data/lib/`. The NVC backtest (`bun data/nvc/backtest.mjs`) runs the same modules against NVC's published timeframes. `bun data/uscis/calibrate.ts` works out the tables behind the USCIS ranges (`CALIBRATION` and `SPREADS` in `components/estimate.ts`, `SETTLING` in `components/line.ts`) and checks them against past quarters; run it again when `forms.json` has gained a few.
 
 ## Running the scrapers
 

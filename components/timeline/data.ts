@@ -1,5 +1,6 @@
 import type { NvcSeries } from "../../api/nvc";
 import type { CategoryRange } from "../estimate";
+import type { FiledLine } from "../line";
 import type { Movement } from "../visaBulletin";
 
 // The data a path page needs, assembled by api/timeline.ts.
@@ -59,6 +60,8 @@ export interface TimelineData {
   quarterLabel: string;
   /** By "form/category" */
   ranges: Record<string, CategoryRange>;
+  /** The line of each of `ranges` that has one, for a case already filed */
+  lines: Record<string, FiledLine>;
   /** NVC's newest readings, enough of them for the /nvc page's range */
   nvc: { creation: NvcSeries; review: NvcSeries } | null;
   /** The posts in State's tool, with the date of its newest update */

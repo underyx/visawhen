@@ -1,5 +1,6 @@
 // Work out the numbers in components/estimate.ts that turn USCIS's median into
-// a range for one case: CALIBRATION and SPREADS.
+// a range for one case, CALIBRATION and SPREADS, and SETTLING in
+// components/line.ts, for a case already filed.
 //
 //     bun data/uscis/calibrate.ts
 //
@@ -26,7 +27,12 @@
 //    log-normal distribution the mean is exp(spread² / 2) times the median,
 //    which gives the spread.
 //
-// The check at the end needs neither: the monthly report counts the cases
+// A case already filed (3) is replayed as someone would have looked it up in
+// each later quarter: its range then, against what the typical case filed with
+// it went on to wait, spread by SPREADS. Of the cases filed with it, only those
+// still waiting count.
+//
+// The check at the end needs none of this: the monthly report counts the cases
 // pending for more than 6 months, so the share of the last 6 months' filings
 // that was decided is known, and is compared with the share the ranges expect.
 import { join } from "node:path";
@@ -37,9 +43,12 @@ import {
   longSlowdown,
   type PressureLevel,
   planningRange,
+  rangeAfterWaiting,
   shareDecided,
   spreadOf,
 } from "../../components/estimate";
+import { addDays } from "../../components/dates";
+import { filedLine, filedRange, SETTLING } from "../../components/line";
 import { cleanData } from "../../components/uscis";
 import { readJson } from "../lib/json";
 
@@ -284,6 +293,148 @@ for (const [name, { form, key, logs }] of spreads) {
   console.log(
     `  ${name}: ${Math.sqrt(2 * mean).toFixed(2)} from ${logs.length} quarters; now ${spreadOf(form, key)}`,
   );
+}
+
+// --- 3. cases already filed ---------------------------------------------------
+
+const STEPS = 49;
+/** The z of evenly spread shares of a normal distribution, by bisection on
+ * shareDecided of a range whose logarithm is one */
+const NORMAL = [-1.2816, -0.6745, 0, 0.6745, 1.2816].map(Math.exp);
+const zOf = (share: number) => {
+  let low = -8;
+  let high = 8;
+  for (let step = 0; step < 40; step++) {
+    const middle = (low + high) / 2;
+    if (shareDecided(NORMAL, Math.exp(middle)) < share) low = middle;
+    else high = middle;
+  }
+  return high;
+};
+
+interface FiledRow {
+  quarter: string;
+  waited: number;
+  /** The shares still waiting, and the waits, in logarithms, of cases
+   * evenly spread over them */
+  waiting: number;
+  waits: number[];
+  range: (settling: number) => number[];
+}
+
+const filedRows = data.forms.flatMap((form) =>
+  data.periods.flatMap(({ quarter: seen }, now): FiledRow[] => {
+    if (form.quarters[seen] === undefined || quarters[now + 1] === undefined)
+      return [];
+    const known = before(form, quarters[now + 1]);
+    return categoryRanges(known)
+      .filter(
+        ({ suppressed, priorityDate, median }) =>
+          suppressed === null && !priorityDate && median > 0,
+      )
+      .flatMap((range) => {
+        const line = filedLine(
+          known,
+          range.key,
+          data.periods.slice(0, now + 1),
+        );
+        const spread = spreadOf(form.form, range.key);
+        return line === null
+          ? []
+          : data.periods
+              .slice(Math.max(1, now - 15), now + 1)
+              .flatMap(({ quarter, start }, offset, filings): FiledRow[] => {
+                const wait = typicalWait(
+                  form,
+                  range.key,
+                  quarters.indexOf(quarter),
+                );
+                const waited = 3 * (filings.length - 1 - offset) + 1.5;
+                // a typical wait that has not ended is taken as 30% longer
+                // than so far: leaving it out would favour short ranges
+                const typical = wait.known
+                  ? wait.months
+                  : 1.3 * Math.max(wait.months, waited);
+                if (typical <= 0) return [];
+                const decided = shareDecided(
+                  NORMAL,
+                  Math.exp(Math.log(waited / typical) / spread),
+                );
+                if (decided > 0.97) return [];
+                return [
+                  {
+                    quarter,
+                    waited,
+                    waiting: 1 - decided,
+                    waits: Array.from(
+                      { length: STEPS },
+                      (_, step) =>
+                        Math.log(typical) +
+                        spread *
+                          zOf(decided + ((step + 0.5) / STEPS) * (1 - decided)),
+                    ),
+                    range: (settling) =>
+                      rangeAfterWaiting(
+                        filedRange(
+                          range,
+                          form.form,
+                          line,
+                          addDays(start, 45),
+                          settling,
+                        ),
+                        waited,
+                      ),
+                  },
+                ];
+              });
+      });
+  }),
+);
+
+/** How the ranges did: the cases each held, how long the most likely one was,
+ * and the average error (the pinball loss of the five percentiles, on a
+ * logarithmic scale: lower is better) */
+function scoreFiled(of: FiledRow[], settling: number): string {
+  let weight = 0;
+  let likely = 0;
+  let wide = 0;
+  let months = 0;
+  let loss = 0;
+  for (const { waiting, waits, range } of of) {
+    const q = range(settling);
+    const logs = q.map(Math.log);
+    const each = waiting / waits.length;
+    weight += waiting;
+    months += waiting * (q[3] - q[1]);
+    for (const wait of waits) {
+      if (wait >= logs[1] && wait <= logs[3]) likely += each;
+      if (wait >= logs[0] && wait <= logs[4]) wide += each;
+      for (const [index, log] of logs.entries())
+        loss +=
+          each *
+          Math.max(
+            PERCENTILES[index] * (wait - log),
+            (1 - PERCENTILES[index]) * (log - wait),
+          );
+    }
+  }
+  const percent = (sum: number) => `${Math.round((100 * sum) / weight)}%`;
+  return `p25-p75 held ${percent(likely)} over ${(months / weight).toFixed(1)} months, p10-p90 ${percent(wide)}, error ${(loss / weight).toFixed(3)}`;
+}
+
+console.log(
+  `\nSETTLING: the ranges of cases already filed, ${filedRows.length} of them; now ${SETTLING}`,
+);
+for (const settling of [0, 0.25, 0.5, 0.75, 1])
+  console.log(`  ${settling}: ${scoreFiled(filedRows, settling)}`);
+for (const year of [
+  ...new Set(filedRows.map(({ quarter }) => quarter.slice(0, 4))),
+].sort()) {
+  const inYear = filedRows.filter(({ quarter }) => quarter.startsWith(year));
+  for (const settling of [0, SETTLING])
+    console.log(
+      `  filed in ${year}, ${settling}: ${scoreFiled(inYear, settling)}`,
+    );
 }
 
 // --- the check ----------------------------------------------------------------

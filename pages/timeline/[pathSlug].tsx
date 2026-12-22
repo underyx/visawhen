@@ -13,7 +13,7 @@ import Head from "next/head";
 import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
 import { getTimelineData } from "../../api/timeline";
-import { formatDate } from "../../components/dates";
+import { formatDate, formatShortDate } from "../../components/dates";
 import { useToday } from "../../components/Freshness";
 import { ChevronLeftIcon, WarningIcon } from "../../components/icons";
 import MonthInput from "../../components/MonthInput";
@@ -218,6 +218,7 @@ function StepBody({
     news,
     warningLabel,
     warningLink,
+    line,
     basis,
   } = result;
   return (
@@ -232,6 +233,24 @@ function StepBody({
             {headline}
           </Text>
         )
+      )}
+      {/* a step filed alongside another has its own line, but two strips in
+          one step are too much */}
+      {status === "current" && line !== undefined && !side && (
+        <Box mt="sm">
+          <Stats columns={2}>
+            <Stat
+              label="Cases waiting before yours"
+              value={`${line.ahead.toLocaleString("en-US")}+`}
+              line={`on ${formatShortDate(line.asOf)}`}
+            />
+            <Stat
+              label="Cases decided each month"
+              value={line.perMonth.toLocaleString("en-US")}
+              line="last 12 months"
+            />
+          </Stats>
+        </Box>
       )}
       {/* Our own reading of the numbers (a stall, old data) is a warning
           chip that opens the text, as /nvc's "stalled" chip is: the

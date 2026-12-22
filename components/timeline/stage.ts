@@ -24,6 +24,9 @@ export interface StageResult {
   /** The bold line: "Most likely Aug 2027 – Jul 2028", or what stands in
    * for it */
   headline: string;
+  /** For a case already filed: its place in the line, and the date it is
+   * of */
+  line?: { ahead: number; perMonth: number; asOf: string };
   /** What the headline rests on, behind "How we worked this out" */
   basis: string[];
   /** A warning shown before the headline */
