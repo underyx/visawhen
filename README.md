@@ -25,7 +25,7 @@ The home page leads to a timeline page per common route through the process (`/t
 
 ## Running the site locally
 
-You need [Bun](https://bun.com) (the version in `.bun-version`), which installs the packages, runs Next.js and the tests, and lints (`bun lint` needs Bun 1.5.0 or later). Node.js is not needed. `bun run dev` and `bun run build` first rebuild `data/consulates/consulates.sqlite` from its dump (`scripts/load-consulates-db.ts`, with Bun's built-in SQLite).
+You need [Bun](https://bun.com) (the version in `.bun-version`), which installs the packages, runs Next.js and the tests, and lints. Node.js is not needed. `bun run dev` and `bun run build` first rebuild `data/consulates/consulates.sqlite` from its dump (`scripts/load-consulates-db.ts`, with Bun's built-in SQLite).
 
 ```sh
 bun install         # install dependencies

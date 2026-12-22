@@ -1,8 +1,9 @@
-# For pull requests that touch data/uscis, the readers in data/lib or the
-# packages (such as Dependabot's updates of unpdf): rebuild forms.json from
-# the reports that the scheduled workflow (uscis_forms_update_schedule.yml)
-# cached on main, with `forms.ts --offline`, and fail when it differs from
-# the committed forms.json.
+# For pull requests that touch data/uscis, the readers in data/lib, the
+# packages (such as Dependabot's updates of unpdf) or the Bun version:
+# rebuild forms.json from the reports that the scheduled workflow
+# (uscis_forms_update_schedule.yml) cached on main, with
+# `forms.ts --offline`, and fail when it differs from the committed
+# forms.json.
 # A pull request that changes the parsed data on purpose commits the
 # regenerated forms.json with it.
 name: Check the USCIS forms parser
@@ -14,6 +15,7 @@ on:
       - "data/lib/**"
       - "package.json"
       - "bun.lock"
+      - ".bun-version"
       - ".github/workflows/uscis_forms_check.yml"
 
 permissions:
