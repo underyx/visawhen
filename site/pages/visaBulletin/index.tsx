@@ -1,32 +1,15 @@
-import {
-  Anchor,
-  Box,
-  NativeSelect,
-  SegmentedControl,
-  Stack,
-  Table,
-  Text,
-  Title,
-} from "@mantine/core";
-import { type GetStaticProps } from "next";
-import { type Dataset } from "schema-dts";
-import Head from "next/head";
-import Link from "next/link";
-import React, { useState } from "react";
+import React from "react";
+import type { Dataset, WithContext } from "schema-dts";
 import {
   type BulletinChart,
   getData,
   type VisaBulletinData,
-} from "../../api/visaBulletin";
-import { VISA_BULLETIN_URL } from "../../components/links";
-import DiscordUpdates from "../../components/DiscordUpdates";
-import MoreDetails from "../../components/MoreDetails";
-import {
-  CREATOR,
-  jsonLdScriptProps,
-  LICENSE_URL,
-} from "../../components/structuredData";
-import classes from "../../components/CountryTable.module.css";
+} from "../../../api/visaBulletin";
+import { VISA_BULLETIN_URL } from "../../../components/links";
+import DiscordUpdates from "../../../components/DiscordUpdates";
+import MoreDetails from "../../../components/MoreDetails";
+import { CREATOR, LICENSE_URL } from "../../../components/structuredData";
+import classes from "./CountryTable.module.css";
 import {
   addMonthsToMonth,
   type Area,
@@ -42,7 +25,11 @@ import {
   newestMonth,
   pagePath,
   PRIORITY_DATE_DEFINITION,
-} from "../../components/visaBulletin";
+} from "../../../components/visaBulletin";
+import { Choice, ChoiceButtons, ChoiceSelect } from "../../Choice";
+import { Head } from "../../context";
+import type { Page } from "../../render";
+import { Anchor, Box, Stack, Table, Text, Title } from "../../ui";
 
 // The page is a chooser: the newest bulletin's two charts as tables, with
 // the switch between them right above, and what the dates mean behind one
@@ -60,21 +47,28 @@ interface Props {
   moves: Moves;
 }
 
-export const getStaticProps: GetStaticProps<Props> = async () => {
+export async function pages(): Promise<Page[]> {
+  return [
+    {
+      path: "/visa-bulletin",
+      render: async () => <Categories {...await getProps()} />,
+    },
+  ];
+}
+
+async function getProps(): Promise<Props> {
   const data = await getData();
   const month = newestMonth(data);
   const { url, finalAction, datesForFiling } = data.bulletins[month];
   const charts = { finalAction, datesForFiling };
   return {
-    props: {
-      month,
-      firstMonth: Object.keys(data.bulletins).sort()[0],
-      bulletinUrl: url,
-      charts,
-      moves: getMoves(data, charts),
-    },
+    month,
+    firstMonth: Object.keys(data.bulletins).sort()[0],
+    bulletinUrl: url,
+    charts,
+    moves: getMoves(data, charts),
   };
-};
+}
 
 type Tables = Record<ChartKey, BulletinChart>;
 /** How far each cutoff moved since the bulletin before, by category and
@@ -140,49 +134,45 @@ function CutoffTable({
     Object.fromEntries(shown.map(({ key }) => [key, chart[key]])),
   );
   return (
-    <Table.ScrollContainer minWidth={720} className="vw-sticky-column">
-      <Table striped withTableBorder>
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th>Category</Table.Th>
-            {areas.map((area) => (
-              <Table.Th key={area.key}>{area.name}</Table.Th>
-            ))}
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>
-          {shown.map((category) => (
-            <Table.Tr key={category.key}>
-              <Table.Th scope="row" fw={400}>
-                <Text span fw={700} inherit>
-                  {category.name}
-                </Text>
-                <Text size="xs" c="dimmed">
-                  {category.who}
-                </Text>
-              </Table.Th>
-              {areas.map((area) => {
-                const cutoff = chart[category.key][area.key];
-                return (
-                  <Table.Td key={area.key} style={{ whiteSpace: "nowrap" }}>
-                    {cutoff === undefined ? (
-                      "–"
-                    ) : (
-                      <Anchor component={Link} href={pagePath(category, area)}>
-                        {formatCutoff(cutoff)}
-                      </Anchor>
-                    )}
-                    <MoveLine
-                      move={moves[chartKey][category.key]?.[area.key]}
-                    />
-                  </Table.Td>
-                );
-              })}
-            </Table.Tr>
+    <Table minWidth={720} striped>
+      <thead>
+        <tr>
+          <th>Category</th>
+          {areas.map((area) => (
+            <th key={area.key}>{area.name}</th>
           ))}
-        </Table.Tbody>
-      </Table>
-    </Table.ScrollContainer>
+        </tr>
+      </thead>
+      <tbody>
+        {shown.map((category) => (
+          <tr key={category.key}>
+            <th scope="row" style={{ fontWeight: 400 }}>
+              <Text span fw={700} inherit>
+                {category.name}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {category.who}
+              </Text>
+            </th>
+            {areas.map((area) => {
+              const cutoff = chart[category.key][area.key];
+              return (
+                <td key={area.key} style={{ whiteSpace: "nowrap" }}>
+                  {cutoff === undefined ? (
+                    "–"
+                  ) : (
+                    <Anchor href={pagePath(category, area)}>
+                      {formatCutoff(cutoff)}
+                    </Anchor>
+                  )}
+                  <MoveLine move={moves[chartKey][category.key]?.[area.key]} />
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </Table>
   );
 }
 
@@ -202,40 +192,38 @@ function CountryTable({
       charts.datesForFiling[key]?.[area.key] !== undefined,
   );
   return (
-    <Table withTableBorder withRowBorders={false} className={classes.country}>
-      <Table.Thead>
-        <Table.Tr>
-          <Table.Th>Category</Table.Th>
-          <Table.Th>Final Action</Table.Th>
-          <Table.Th>Filing</Table.Th>
-        </Table.Tr>
-      </Table.Thead>
+    <Table className={classes.country}>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Final Action</th>
+          <th>Filing</th>
+        </tr>
+      </thead>
       {shown.map((category) => (
-        <Table.Tbody key={category.key}>
-          <Table.Tr>
-            <Table.Th scope="row">
-              <Anchor component={Link} href={pagePath(category, area)}>
-                {category.name}
-              </Anchor>
-            </Table.Th>
+        <tbody key={category.key}>
+          <tr>
+            <th scope="row">
+              <Anchor href={pagePath(category, area)}>{category.name}</Anchor>
+            </th>
             {(Object.keys(CHARTS) as ChartKey[]).map((key) => {
               const cutoff = charts[key][category.key]?.[area.key];
               return (
-                <Table.Td key={key}>
+                <td key={key}>
                   {cutoff === undefined ? "–" : formatCutoff(cutoff)}
                   <MoveLine move={moves[key][category.key]?.[area.key]} />
-                </Table.Td>
+                </td>
               );
             })}
-          </Table.Tr>
-          <Table.Tr>
-            <Table.Td colSpan={3}>
+          </tr>
+          <tr>
+            <td colSpan={3}>
               <Text size="xs" c="dimmed">
                 {category.who}
               </Text>
-            </Table.Td>
-          </Table.Tr>
-        </Table.Tbody>
+            </td>
+          </tr>
+        </tbody>
       ))}
     </Table>
   );
@@ -248,19 +236,9 @@ const KINDS = [
 
 const TITLE = "Visa Bulletin dates";
 
-export default function VisaBulletinIndex({
-  month,
-  firstMonth,
-  bulletinUrl,
-  charts,
-  moves,
-}: Props) {
-  // on a wide screen: one chart at a time, for every country
-  const [chartKey, setChartKey] = useState<ChartKey>("finalAction");
-  // on a phone: both charts, for one country
+function Categories({ month, firstMonth, bulletinUrl, charts, moves }: Props) {
+  const chartKeys = Object.keys(CHARTS) as ChartKey[];
   const areas = chartAreas(charts.finalAction);
-  const [areaKey, setAreaKey] = useState(areas[0].key);
-  const area = areas.find(({ key }) => key === areaKey) ?? areas[0];
   // with the month, which people search for: "Visa Bulletin October 2026"
   const pageTitle = `${TITLE} for ${formatBulletinMonth(month)}`;
   const description = `The priority date cutoffs in the ${formatBulletinMonth(
@@ -268,15 +246,12 @@ export default function VisaBulletinIndex({
   )} Visa Bulletin for every family and employment category, and how fast each one has moved.`;
   return (
     <Stack gap="xl">
-      <Head>
-        <title>{pageTitle}</title>
-        <meta name="description" content={description} />
-        <link rel="canonical" href="https://visawhen.com/visa-bulletin" />
-        <meta property="og:title" content={pageTitle} />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content="https://visawhen.com/visa-bulletin" />
-        <script
-          {...jsonLdScriptProps<Dataset>({
+      <Head
+        title={pageTitle}
+        description={description}
+        path="/visa-bulletin"
+        jsonLd={[
+          {
             "@context": "https://schema.org",
             "@type": "Dataset",
             name: "Visa Bulletin dates",
@@ -296,9 +271,9 @@ export default function VisaBulletinIndex({
             isBasedOn: VISA_BULLETIN_URL,
             license: LICENSE_URL,
             temporalCoverage: `${firstMonth}/..`,
-          })}
-        />
-      </Head>
+          } satisfies WithContext<Dataset>,
+        ]}
+      />
       <Stack gap="sm">
         <Stack gap="xs">
           <Title order={1}>{TITLE}</Title>
@@ -309,22 +284,24 @@ export default function VisaBulletinIndex({
           </Text>
         </Stack>
         <Stack gap="xs">
-          <SegmentedControl
-            value={chartKey}
-            onChange={(value) => setChartKey(value as ChartKey)}
-            data={(Object.keys(CHARTS) as ChartKey[]).map((key) => ({
+          {/* on a wide screen: one chart at a time, for every country */}
+          <ChoiceButtons
+            name="chart"
+            options={chartKeys.map((key) => ({
               value: key,
               label: CHARTS[key],
             }))}
             style={{ alignSelf: "flex-start" }}
             visibleFrom="sm"
           />
-          <NativeSelect
-            size="md"
+          {/* on a phone: both charts, for one country */}
+          <ChoiceSelect
+            name="area"
             label="Your country of birth"
-            value={area.key}
-            onChange={(event) => setAreaKey(event.currentTarget.value)}
-            data={areas.map(({ key, name }) => ({ value: key, label: name }))}
+            options={areas.map(({ key, name }) => ({
+              value: key,
+              label: name,
+            }))}
             hiddenFrom="sm"
           />
           <MoreDetails label="What the dates mean">
@@ -356,20 +333,33 @@ export default function VisaBulletinIndex({
           <Stack key={id} gap="xs" id={id} style={{ scrollMarginTop: "5rem" }}>
             <Title order={2}>{title}</Title>
             <Box visibleFrom="sm">
-              <CutoffTable
-                categories={categories}
-                charts={charts}
-                moves={moves}
-                chartKey={chartKey}
-              />
+              {chartKeys.map((key, index) => (
+                <Choice key={key} name="chart" value={key} chosen={index === 0}>
+                  <CutoffTable
+                    categories={categories}
+                    charts={charts}
+                    moves={moves}
+                    chartKey={key}
+                  />
+                </Choice>
+              ))}
             </Box>
             <Box hiddenFrom="sm">
-              <CountryTable
-                categories={categories}
-                charts={charts}
-                moves={moves}
-                area={area}
-              />
+              {areas.map((area, index) => (
+                <Choice
+                  key={area.key}
+                  name="area"
+                  value={area.key}
+                  chosen={index === 0}
+                >
+                  <CountryTable
+                    categories={categories}
+                    charts={charts}
+                    moves={moves}
+                    area={area}
+                  />
+                </Choice>
+              ))}
             </Box>
           </Stack>
         );

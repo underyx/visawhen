@@ -1,7 +1,3 @@
-import { Anchor, Button, Stack, Text, Title } from "@mantine/core";
-import { type GetStaticPaths, type GetStaticProps } from "next";
-import Head from "next/head";
-import Link from "next/link";
 import React from "react";
 import { type Cutoff, getData } from "../../../api/visaBulletin";
 import { ChevronLeftIcon } from "../../../components/icons";
@@ -12,15 +8,12 @@ import { VISA_BULLETIN_URL } from "../../../components/links";
 import { PolicyNews } from "../../../components/PolicyBanner";
 import { Stat, Stats } from "../../../components/Stats";
 import VisaBulletinCases from "../../../components/VisaBulletinCases";
-import VisaBulletinChart from "../../../components/VisaBulletinChart";
-import { breadcrumbList } from "../../../components/structuredData";
+import { breadcrumbs } from "../../../components/structuredData";
 import {
   addMonthsToMonth,
   type Area,
-  areaBySlug,
   bornInText,
   type Category,
-  categoryBySlug,
   CATEGORIES,
   chartAreas,
   type ChartKey,
@@ -40,8 +33,11 @@ import {
   type Series,
 } from "../../../components/visaBulletin";
 import { daysBetween } from "../../../components/dates";
-import { useToday } from "../../../components/Freshness";
 import TemporaryNotice from "../../../components/TemporaryNotice";
+import { Head, useToday } from "../../context";
+import { VisaBulletinChart } from "../../islands";
+import type { Page } from "../../render";
+import { Anchor, Button, Stack, Text, Title } from "../../ui";
 
 // The page leads with the newest bulletin's two cutoffs as figures, each
 // with how it moved since the bulletin before, then one sentence on what
@@ -69,64 +65,52 @@ interface Props {
   otherCategories: OtherLink[];
 }
 
-export const getStaticPaths: GetStaticPaths = async () => {
+export async function pages(): Promise<Page[]> {
   const data = await getData();
   const chart = data.bulletins[newestMonth(data)].finalAction;
-  return {
-    paths: CATEGORIES.filter(({ key }) => key in chart).flatMap((category) =>
-      chartAreas({ [category.key]: chart[category.key] }).map((area) => ({
-        params: { categorySlug: category.slug, areaSlug: area.slug },
-      })),
-    ),
-    fallback: false,
-  };
-};
+  return CATEGORIES.filter(({ key }) => key in chart).flatMap((category) =>
+    chartAreas({ [category.key]: chart[category.key] }).map((area) => ({
+      path: pagePath(category, area),
+      render: async () => <AreaPage {...await getProps(category, area)} />,
+    })),
+  );
+}
 
-export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
-  const category = categoryBySlug(String(params?.categorySlug));
-  const area = areaBySlug(String(params?.areaSlug));
-  if (category === undefined || area === undefined) return { notFound: true };
+async function getProps(category: Category, area: Area): Promise<Props> {
   const data = await getData();
   const month = newestMonth(data);
   const bulletin = data.bulletins[month];
   const chart = bulletin.finalAction;
   const areas = chartAreas({ [category.key]: chart[category.key] });
   return {
-    props: {
-      category,
-      area,
-      bornIn: bornInText(area, areas),
-      month,
-      bulletinUrl: bulletin.url,
-      series: {
-        finalAction: getSeries(data, "finalAction", category.key, area.key),
-        datesForFiling: getSeries(
-          data,
-          "datesForFiling",
-          category.key,
-          area.key,
-        ),
-      },
-      otherAreas: areas
-        .filter(({ key }) => key !== area.key)
-        .map((other) => ({
-          name: other.name,
-          href: pagePath(category, other),
-          cutoff: chart[category.key][other.key],
-        })),
-      otherCategories: CATEGORIES.filter(
-        (other) =>
-          other.kind === category.kind &&
-          other.key !== category.key &&
-          chart[other.key]?.[area.key] !== undefined,
-      ).map((other) => ({
-        name: other.name,
-        href: pagePath(other, area),
-        cutoff: chart[other.key][area.key],
-      })),
+    category,
+    area,
+    bornIn: bornInText(area, areas),
+    month,
+    bulletinUrl: bulletin.url,
+    series: {
+      finalAction: getSeries(data, "finalAction", category.key, area.key),
+      datesForFiling: getSeries(data, "datesForFiling", category.key, area.key),
     },
+    otherAreas: areas
+      .filter(({ key }) => key !== area.key)
+      .map((other) => ({
+        name: other.name,
+        href: pagePath(category, other),
+        cutoff: chart[category.key][other.key],
+      })),
+    otherCategories: CATEGORIES.filter(
+      (other) =>
+        other.kind === category.kind &&
+        other.key !== category.key &&
+        chart[other.key]?.[area.key] !== undefined,
+    ).map((other) => ({
+      name: other.name,
+      href: pagePath(other, area),
+      cutoff: chart[other.key][area.key],
+    })),
   };
-};
+}
 
 /** State publishes a month's bulletin around the middle of the month before.
  * A week into a month with no bulletin for it, ours are behind. */
@@ -134,7 +118,6 @@ const GRACE_DAYS = 7;
 
 function StaleNotice({ month }: { month: string }) {
   const today = useToday();
-  if (today === null) return null;
   const due = monthStart(addMonthsToMonth(month, 1));
   if (daysBetween(due, today) <= GRACE_DAYS) return null;
   return (
@@ -329,7 +312,7 @@ function OtherLinks({ title, links }: { title: string; links: OtherLink[] }) {
   );
 }
 
-export default function VisaBulletinPage({
+function AreaPage({
   category,
   area,
   bornIn,
@@ -367,23 +350,19 @@ export default function VisaBulletinPage({
 
   return (
     <Stack gap="xl">
-      <Head>
-        <title>{title}</title>
-        <meta name="description" content={description} />
-        <link rel="canonical" href={`https://visawhen.com${path}`} />
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content={`https://visawhen.com${path}`} />
-        <script
-          {...breadcrumbList([
+      <Head
+        title={title}
+        description={description}
+        path={path}
+        jsonLd={[
+          breadcrumbs([
             { name: "Visa Bulletin", path: "/visa-bulletin" },
             { name: `${category.name}, ${area.name}`, path },
-          ])}
-        />
-      </Head>
+          ]),
+        ]}
+      />
       <Button
         variant="outline"
-        component={Link}
         href="/visa-bulletin"
         size="xs"
         leftSection={<ChevronLeftIcon />}

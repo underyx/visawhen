@@ -462,7 +462,6 @@ function ConsulateStats({
       <Group gap="xs" style={{ alignSelf: "flex-start" }}>
         <Button
           variant="outline"
-
           href="/consulates"
           size="xs"
           leftSection={<ChevronLeftIcon />}

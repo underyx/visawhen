@@ -368,6 +368,25 @@ export function NavLink({
   );
 }
 
+/** A table, with its rows as plain <tr>s. One with a `minWidth` scrolls
+ * sideways where the screen is narrower, with its first column in view. */
+export function Table({
+  minWidth,
+  striped = false,
+  ...props
+}: Props<{ minWidth?: number; striped?: boolean }>) {
+  const table = (
+    <table {...styled(props, classes.table, striped && classes.striped)} />
+  );
+  if (minWidth === undefined) return table;
+  return (
+    // it can take the focus, so that the keyboard can scroll it
+    <div className={classes.scroll} tabIndex={0}>
+      <div style={{ minWidth: length(minWidth) }}>{table}</div>
+    </div>
+  );
+}
+
 /** A search box with its label and an icon in it */
 export function TextInput({
   label,
@@ -395,6 +414,41 @@ export function TextInput({
   );
 }
 
+/** A drop-down list with its label */
+export function NativeSelect({
+  label,
+  data,
+  size: _,
+  visibleFrom,
+  hiddenFrom,
+  ...props
+}: Props<{
+  label: string;
+  data: { value: string; label: string; disabled?: boolean }[];
+  size?: string;
+  onChange?: React.ChangeEventHandler<HTMLSelectElement>;
+}>) {
+  const id = useId();
+  return (
+    <Box visibleFrom={visibleFrom} hiddenFrom={hiddenFrom}>
+      <label className={classes.selectLabel} htmlFor={id}>
+        {label}
+      </label>
+      <select id={id} {...styled(props, classes.select)}>
+        {data.map((option) => (
+          <option
+            key={option.value}
+            value={option.value}
+            disabled={option.disabled}
+          >
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </Box>
+  );
+}
+
 /** A row of joined buttons of which one is on */
 export function SegmentedControl({
   data,
@@ -405,7 +459,7 @@ export function SegmentedControl({
 }: Props<{
   data: { value: string; label: string }[];
   value: string;
-  onChange: (value: string) => void;
+  onChange?: (value: string) => void;
   size?: string;
 }>) {
   const name = useId();
@@ -425,7 +479,7 @@ export function SegmentedControl({
             name={name}
             value={option.value}
             checked={option.value === value}
-            onChange={() => onChange(option.value)}
+            onChange={onChange && (() => onChange(option.value))}
           />
           <span>{option.label}</span>
         </label>

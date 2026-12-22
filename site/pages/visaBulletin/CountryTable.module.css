@@ -1,6 +1,10 @@
 /* The Visa Bulletin page's table for one country (phones only): two rows per
  * category, its dates and then who it is for, in a <tbody> of their own so
  * that the rule goes between categories. */
+.country tr {
+  border: 0;
+}
+
 .country tbody {
   border-top: 1px solid var(--mantine-color-default-border);
 }

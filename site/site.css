@@ -128,7 +128,8 @@ mark {
   display: none !important;
 }
 
-p,
+/* Not for paragraphs: it would rather break a form number at its hyphen, "I-"
+ * and "485", than leave a line short. */
 li {
   text-wrap: pretty;
 }
@@ -150,44 +151,8 @@ li {
   outline-offset: 2px;
 }
 
-table {
-  background-color: var(--mantine-color-body);
-}
-
 th {
   font-weight: 700;
-  color: var(--vw-ink);
-}
-
-/* A wide table's first column (the category) stays in view while the rest
- * scrolls sideways on a phone: the cells are opaque, in the row's own colour,
- * with a rule down their right edge. */
-.vw-sticky-column th:first-child,
-.vw-sticky-column td:first-child {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  background-color: var(--mantine-color-body);
-  box-shadow: 1px 0 0 var(--mantine-color-default-border);
-}
-
-/* the header row's tr carries data-striped too, but is never striped */
-.vw-sticky-column
-  tbody
-  > tr[data-striped="odd"]:nth-of-type(odd)
-  > :first-child {
-  background-color: var(--table-striped-color);
-}
-
-/* On a phone the column's long descriptions would take nearly the whole
- * screen and leave no room for the figures, so it wraps at a fixed width. */
-@media (max-width: 48em) {
-  /* Mantine's sm breakpoint */
-  .vw-sticky-column th:first-child,
-  .vw-sticky-column td:first-child {
-    width: 11rem;
-    min-width: 11rem;
-  }
 }
 
 /* A Stack of chip rows (the news row and the special cases) whose rows all

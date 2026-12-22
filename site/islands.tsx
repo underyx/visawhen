@@ -1,5 +1,7 @@
 import React from "react";
-import Chart from "../components/ConsulateChart";
+import Consulate from "../components/ConsulateChart";
+import Nvc from "../components/NvcChart";
+import VisaBulletin from "../components/VisaBulletinChart";
 import { scriptUrls } from "./context";
 
 // Islands: the parts of a page that a script redraws in the browser. Each is
@@ -33,4 +35,6 @@ function island<P extends object>(
   };
 }
 
-export const ConsulateChart = island("ConsulateChart", Chart);
+export const ConsulateChart = island("ConsulateChart", Consulate);
+export const NvcChart = island("NvcChart", Nvc);
+export const VisaBulletinChart = island("VisaBulletinChart", VisaBulletin);

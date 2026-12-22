@@ -164,3 +164,5 @@ const near = new IntersectionObserver(
 );
 for (const island of document.querySelectorAll("[data-island]"))
   near.observe(island);
+
+export {};
