@@ -161,7 +161,7 @@ export default function ConsulateChart({
         )}
       </Plot>
       <figcaption>
-        Source: the U.S. Department of State&rsquo;s{" "}
+        Source: the State Department&rsquo;s{" "}
         <a href={source.url}>monthly {source.kind} visa issuance statistics</a>.
       </figcaption>
     </Paper>

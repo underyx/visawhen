@@ -29,11 +29,23 @@ const MAX_AGE_DAYS = 45;
 // The family preference and employment columns each give one month for all
 // of their categories, so the labels say so: the EB-2 page's line is the
 // month for every employment case, not an EB-2 queue of its own.
-const CATEGORY_LABELS: Record<IvCategory, string> = {
-  relative: "Spouses, children and parents of US citizens",
-  preference: "Family preference: F1, F2A, F2B, F3 and F4",
-  employment: "Employment: EB-1, EB-2, EB-3 and EB-5",
+const CATEGORY_LABELS: Record<IvCategory, Label> = {
+  relative: {
+    label: "Immediate relatives",
+    detail: "Spouses, children and parents of US citizens",
+  },
+  preference: {
+    label: "Family preference",
+    detail: "F1, F2A, F2B, F3 and F4",
+  },
+  employment: { label: "Employment", detail: "EB-1, EB-2, EB-3 and EB-5" },
 };
+
+/** The two lines of a box's caption */
+interface Label {
+  label: string;
+  detail: string;
+}
 
 /** What State's tool says about one category at a post, split around the
  * month, which the card sets in bold. */
@@ -182,7 +194,7 @@ export function describeRelativeQueue(
 }
 
 interface BoxProps {
-  label: string;
+  label: Label;
   asOf: string;
   cutoff: string | null;
   previous: PreviousMonth | null;
@@ -195,7 +207,7 @@ function QueueBox({ label, asOf, cutoff, previous }: BoxProps) {
   if (cutoff === null)
     return (
       <Stat
-        label={label}
+        {...label}
         value={<NotShown>No month given</NotShown>}
         line="N/A in the State Department’s tool"
       />
@@ -204,7 +216,7 @@ function QueueBox({ label, asOf, cutoff, previous }: BoxProps) {
   const changed = previousLine(cutoff, current, previous);
   return (
     <Stat
-      label={label}
+      {...label}
       value={current ? "Current" : formatIvMonth(cutoff)}
       line={
         changed?.text ??
@@ -405,7 +417,7 @@ export default function IvScheduleCard({
         schedule.previous[category] === schedule.previous.relative,
     );
   const lines: {
-    label: string;
+    label: Label;
     cutoff: string | null;
     previous: PreviousMonth | null;
   }[] =
@@ -414,8 +426,10 @@ export default function IvScheduleCard({
       : wholePost
         ? [
             {
-              label:
-                "All three categories: immediate relatives, family preference and employment",
+              label: {
+                label: "All three categories",
+                detail: "Immediate relatives, family preference and employment",
+              },
               cutoff: schedule.relative,
               previous: previousWhole
                 ? previousMonth(schedule, "relative")
@@ -524,7 +538,7 @@ export default function IvScheduleCard({
             <Stats columns={lines.length} phoneColumns={1}>
               {lines.map(({ label, cutoff, previous }) => (
                 <QueueBox
-                  key={label}
+                  key={label.label}
                   label={label}
                   asOf={asOf}
                   cutoff={cutoff}

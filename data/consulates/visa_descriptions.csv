@@ -37,3 +37,9 @@ f1,Student in an academic or language training program
 k1,Fiancé(e) of U.S. citizen
 t5,Unmarried sibling under age 18 of T1 under 21 years of age
 u1,Victim of criminal activity
+gv1,"Certain employees or former employees of the U.S. government abroad, under the 2024 defense act"
+gv2,Spouse of GV1
+gv3,Child of GV1
+sf,"Certain former employees of the Panama Canal Company or Canal Zone government, and their spouse and children"
+sg,"Former U.S. government employee in the Panama Canal Zone, and their spouse and children"
+nato3,"Official clerical staff with the representative of a NATO member state, and immediate family"

@@ -20,48 +20,33 @@
 .label {
   font-size: var(--vw-font-size-md);
   line-height: 1.45;
+  text-wrap: pretty;
 }
 
-.code {
-  margin-right: 6px;
-  font-size: var(--vw-font-size-sm);
-  vertical-align: middle;
-}
-
+/* A plain figure, not a box: in a box it looked like a button. */
 .figure {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  text-align: right;
 }
 
-/* On a phone the figure takes a column of its own away from the name, which
- * then wraps onto four or five lines. A row with a code has a short first
- * line to put it on: the code at its left, the figure at its right, and the
- * name under both, over the whole width. */
-@media (max-width: 48em) {
-  /* the sm breakpoint */
-  .coded {
-    position: relative;
-  }
+.value {
+  font-size: var(--vw-font-size-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
 
-  .coded .code {
-    display: flex;
-    width: fit-content;
-    margin: 0 0 6px;
-  }
+.figureNote {
+  font-size: var(--vw-font-size-xs);
+  line-height: var(--vw-line-height-xs);
+  color: var(--vw-dimmed);
+}
 
-  .coded :global(.row-badge) {
-    position: absolute;
-    top: var(--vw-spacing-sm);
-    right: var(--vw-spacing-md);
-  }
-
-  .coded .figure {
-    flex-direction: row-reverse;
-    align-items: center;
-    gap: 8px;
-  }
+.code {
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .note {
@@ -69,6 +54,63 @@
   margin-top: 2px;
   font-size: var(--vw-font-size-sm);
   color: var(--vw-dimmed);
+}
+
+.unknown {
+  color: var(--vw-dimmed);
+}
+
+/* A list with codes is a table without the lines: the codes, the names and
+ * the figures each have a column, as wide as the list's longest code and
+ * figure, which the rows share (subgrid). */
+.codes {
+  display: grid;
+  /* at least "I-601A", so that a page's lists line up with each other */
+  grid-template-columns: minmax(4rem, max-content) 1fr max-content;
+}
+
+.codes .row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: var(--vw-spacing-lg);
+  align-items: baseline;
+}
+
+.codes .label {
+  display: contents;
+}
+
+.codes :global(.row-badge) {
+  margin-left: 0;
+}
+
+/* On a phone three columns leave the name four or five short lines. The code
+ * and the figure share the row's first line there, and the name gets the
+ * whole width under them. */
+@media (max-width: 47.99em) {
+  /* under the sm breakpoint */
+  .codes {
+    grid-template-columns: 1fr max-content;
+  }
+
+  .codes .row {
+    row-gap: 2px;
+  }
+
+  .codes .name {
+    grid-area: 2 / 1 / auto / -1;
+  }
+
+  .codes :global(.row-badge) {
+    grid-area: 1 / 2;
+  }
+
+  .codes .figure {
+    flex-direction: row-reverse;
+    align-items: baseline;
+    gap: 8px;
+  }
 }
 
 .item {

@@ -188,7 +188,7 @@ function Forms({ forms, latestLabel, totalPending }: Props) {
       {groups.map(({ category, items }) => (
         <Stack gap="sm" key={category} data-group>
           <Title order={2}>{CATEGORY_HEADINGS[category] ?? category}</Title>
-          <ListRows>
+          <ListRows codes>
             {items.map(
               ({
                 slug,
@@ -203,7 +203,6 @@ function Forms({ forms, latestLabel, totalPending }: Props) {
                 <ListRow
                   key={slug}
                   href={`/uscis/${slug}`}
-                  coded
                   // each field on its own, so that no match spans two of them
                   // ("EAD" in "relative" + "adoption")
                   find={[`${form} ${title}`, aka ?? "", ...keywords]

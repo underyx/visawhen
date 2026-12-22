@@ -51,7 +51,7 @@ import DiscordUpdates, {
 import MoreDetails from "../../../components/MoreDetails";
 import { PolicyNews } from "../../../components/PolicyBanner";
 import { breadcrumbs } from "../../../components/structuredData";
-import { ListRow, ListRows } from "../../../components/ListRow";
+import { ListRow, ListRows, RowFigure } from "../../../components/ListRow";
 import {
   ChoiceChips,
   Choices,
@@ -64,9 +64,7 @@ import type { Page } from "../../render";
 import { SearchBox } from "../../../components/SearchBox";
 import {
   Anchor,
-  Badge,
   Button,
-  Group,
   Highlight,
   Stack,
   Table,
@@ -642,11 +640,11 @@ function FormPage({
             )}
             {related.timeline !== undefined && (
               <>
-                The{" "}
+                See the whole wait as dates in the{" "}
                 <Anchor href={related.timeline.href}>
                   {related.timeline.text}
-                </Anchor>{" "}
-                puts the whole wait as dates.
+                </Anchor>
+                .
               </>
             )}
           </Text>
@@ -656,7 +654,7 @@ function FormPage({
       {(ranges.length > 1 || (ranges.length === 1 && headline === null)) && (
         <Stack gap="sm">
           <Title order={2}>If you file today</Title>
-          <Table minWidth={300} striped right="last" spacing={6} pinned={false}>
+          <Table minWidth={300} striped right="last" pinned={false}>
             <thead>
               <tr>
                 <th>Category</th>
@@ -828,8 +826,8 @@ function FormPage({
                     // with the denials unpublished, the approvals are all
                     // there is to show
                     (completions !== null || approved !== null) && (
-                      <Badge size="lg" variant="outline" color="gray" fw={500}>
-                        {`${
+                      <RowFigure
+                        value={`${
                           completions !== null
                             ? `${approximately(
                                 formatCount(completions),
@@ -837,18 +835,21 @@ function FormPage({
                               )} decided`
                             : `${formatCount(approved)} approved`
                         }${category === null ? "" : ` · ${category}`}`}
-                      </Badge>
+                      />
                     )
                   }
                   label={
-                    <Group gap="xs">
-                      <Highlight>{name}</Highlight>
+                    <>
+                      <Highlight span>{name}</Highlight>
                       {stateCode !== null && (
-                        <Badge size="lg" color="ink" variant="light">
-                          <Highlight>{stateCode}</Highlight>
-                        </Badge>
+                        <>
+                          {" "}
+                          <Highlight span size="sm" c="dimmed">
+                            {stateCode}
+                          </Highlight>
+                        </>
                       )}
-                    </Group>
+                    </>
                   }
                 />
               ),

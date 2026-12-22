@@ -7,8 +7,8 @@ interface RelatedLink {
  * words and links in order), so that a visitor who knows only one form
  * number finds the forms filed with it and the steps that come after it
  * without the list; and the timeline page that puts the form's path as
- * dates (`timeline`, "spouse visa timeline": the page says "The … puts the
- * whole wait as dates"). */
+ * dates (`timeline`, "spouse visa timeline": the page says "See the whole
+ * wait as dates in the …"). */
 export const RELATED_FORMS: Partial<
   Record<string, { next?: (string | RelatedLink)[]; timeline?: RelatedLink }>
 > = {
