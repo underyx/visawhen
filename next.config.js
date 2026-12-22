@@ -58,7 +58,8 @@ const CONFIG = {
   output: "export",
   reactStrictMode: true,
   // `bun run build` runs `bun check` first, which reports the same errors as
-  // Next.js's own type check in a fraction of the time.
+  // Next.js's own type check in a fraction of the time. The build still fails
+  // when the typescript package is not installed.
   typescript: { ignoreBuildErrors: true },
   // Stop `next dev` from dropping generated AGENTS.md/CLAUDE.md into the repo.
   agentRules: false,
