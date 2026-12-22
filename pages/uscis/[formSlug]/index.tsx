@@ -3,7 +3,6 @@ import { ChevronLeftIcon, SearchIcon } from "../../../components/icons";
 import {
   Anchor,
   Badge,
-  Box,
   Button,
   Chip,
   Group,
@@ -466,14 +465,14 @@ export default function UscisForm({
         Change form
       </Button>
       <Stack gap="sm">
-        <Box>
+        <Stack gap="xs">
           <Title order={1}>{form} processing times</Title>
           {/* overflowWrap: a title such as the I-899's
               "Determination/Reasonable" is one word wider than a phone */}
           <Text size="lg" style={{ overflowWrap: "anywhere" }}>
             {title}. Newest: {statsCurrent.label}.
           </Text>
-        </Box>
+        </Stack>
         {views.length > 1 && (
           <Chip.Group
             multiple={false}
@@ -760,7 +759,7 @@ export default function UscisForm({
             }`}
           </Text>
           {filteredOffices.length > 0 && (
-            <ListRows>
+            <ListRows twoColumns>
               {filteredOffices.map(
                 ({
                   slug: officeSlug,

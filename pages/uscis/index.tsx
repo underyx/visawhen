@@ -2,9 +2,6 @@ import { sortBy } from "../../components/sortBy";
 import { SearchIcon } from "../../components/icons";
 import {
   Anchor,
-  Badge,
-  Box,
-  Group,
   Highlight,
   Stack,
   Text,
@@ -27,7 +24,12 @@ import {
   quarterLabel,
   toPoints,
 } from "../../components/uscis";
-import { ListRow, ListRows } from "../../components/ListRow";
+import {
+  CodeLabel,
+  ListRow,
+  ListRows,
+  RowFigure,
+} from "../../components/ListRow";
 import { normalize } from "../../components/search";
 import SearchStatus from "../../components/SearchStatus";
 import {
@@ -40,7 +42,7 @@ interface FormSummary {
   slug: string;
   form: string;
   title: string;
-  /** What people call it, shown under the title: "Work permit (EAD)" */
+  /** What people call it, which the row leads with: "Work permit (EAD)" */
   aka: string | null;
   /** More words and phrases the search box finds it by */
   keywords: string[];
@@ -179,12 +181,12 @@ export default function UscisIndex({
         <meta property="og:description" content={description} />
         <meta property="og:url" content="https://visawhen.com/uscis" />
       </Head>
-      <Box>
+      <Stack gap="xs">
         <Title order={1}>USCIS processing times by form</Title>
         <Text size="lg">
           USCIS&rsquo;s own numbers, form by form. Newest: {latestLabel}.
         </Text>
-      </Box>
+      </Stack>
       {/* one block: a Stack would pay its gap around the empty live region */}
       <div>
         <TextInput
@@ -245,54 +247,39 @@ export default function UscisIndex({
                 <ListRow
                   key={slug}
                   href={`/uscis/${slug}`}
+                  coded
                   rightSection={
                     badge !== null && (
-                      <Stack gap={2} align="flex-end">
-                        <Badge
-                          size="lg"
-                          radius="sm"
-                          variant="outline"
-                          color="gray"
-                          tt="none"
-                          fw={500}
-                        >
-                          {badge}
-                        </Badge>
-                        {badgeCategory !== null && (
-                          <Text size="xs" c="dimmed" ta="right">
-                            {badgeCategory}
-                          </Text>
-                        )}
-                      </Stack>
+                      <RowFigure
+                        value={badge}
+                        note={badgeCategory ?? undefined}
+                      />
                     )
                   }
                   label={
-                    <Group gap="xs">
-                      <Badge size="lg" radius="sm" color="ink" variant="light">
-                        <Highlight highlight={term}>{form}</Highlight>
-                      </Badge>
-                      <Highlight highlight={term}>{title}</Highlight>
-                      {officeCount > 0 && (
-                        <Badge
-                          size="sm"
-                          radius="sm"
-                          color="gray"
-                          variant="light"
-                        >
-                          by office
-                        </Badge>
-                      )}
-                      {aka !== null && (
-                        <Highlight
-                          highlight={term}
-                          size="sm"
-                          c="dimmed"
-                          w="100%"
-                        >
-                          {aka}
-                        </Highlight>
-                      )}
-                    </Group>
+                    <CodeLabel
+                      code={form}
+                      name={aka ?? title}
+                      term={term}
+                      note={
+                        // by office: the pages with a list of offices
+                        aka === null && officeCount === 0 ? undefined : (
+                          <>
+                            {aka !== null && (
+                              <Highlight
+                                highlight={term}
+                                component="span"
+                                inherit
+                              >
+                                {title}
+                              </Highlight>
+                            )}
+                            {aka !== null && officeCount > 0 && " · "}
+                            {officeCount > 0 && "by field office"}
+                          </>
+                        )
+                      }
+                    />
                   }
                 />
               ),

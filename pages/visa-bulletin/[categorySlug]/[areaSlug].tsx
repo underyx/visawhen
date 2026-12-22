@@ -391,13 +391,13 @@ export default function VisaBulletinPage({
         Change category
       </Button>
       <Stack gap="sm">
-        <Box>
+        <Stack gap="xs">
           <Title order={1}>{title}</Title>
           <Text size="lg">
             {category.who}, {bornIn}. Newest bulletin:{" "}
             {formatBulletinMonth(month)}.
           </Text>
-        </Box>
+        </Stack>
         <StaleNotice month={month} />
         <Stats columns={2} phoneColumns={2}>
           <CutoffStat
