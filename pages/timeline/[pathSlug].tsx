@@ -202,7 +202,16 @@ function StepBody({
   /** A step filed alongside another: smaller */
   side?: boolean;
 }) {
-  const { spec, status, headline, warning, news, warningLabel, basis } = result;
+  const {
+    spec,
+    status,
+    headline,
+    warning,
+    news,
+    warningLabel,
+    warningLink,
+    basis,
+  } = result;
   return (
     <>
       {status === "done" ? (
@@ -236,6 +245,12 @@ function StepBody({
         ) : (
           <Alert color="yellow" role="note" mt="xs">
             {warning}
+            {warningLink !== undefined && (
+              <>
+                {" See "}
+                <To href={warningLink.href}>{warningLink.text}</To>.
+              </>
+            )}
           </Alert>
         ))}
       {status !== "done" && (

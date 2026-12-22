@@ -21,6 +21,7 @@ import NvcAudience from "../components/NvcAudience";
 import { PolicyNews } from "../components/PolicyBanner";
 import { WarningIcon } from "../components/icons";
 import { Stat, Stats } from "../components/Stats";
+import TimelineLink from "../components/TimelineLink";
 import TemporaryNotice from "../components/TemporaryNotice";
 import {
   front,
@@ -474,6 +475,7 @@ export default function NvcBacklog({ data }: Props) {
         </Stats>
         {!reviewStale && <ReviewEstimate today={today} series={data.review} />}
         <DiscordUpdates when="when NVC posts new times" />
+        <TimelineLink />
       </Stack>
       <Stack gap="xs">
         <PolicyNews page="/nvc" />

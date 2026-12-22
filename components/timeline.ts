@@ -22,7 +22,12 @@ import {
   signedChange,
 } from "./dates";
 import { formatIvMonth, monthsBehind } from "./consulates";
-import { DOL_PROCESSING_TIMES_URL, GLOBAL_VISA_WAIT_TIMES_URL } from "./links";
+import {
+  DOL_PROCESSING_TIMES_URL,
+  GLOBAL_VISA_WAIT_TIMES_URL,
+  NVC_INQUIRY_URL,
+  USCIS_PROCESSING_TIMES_URL,
+} from "./links";
 import { front, getStall, reviewRange } from "./nvcReview";
 import type { Movement } from "./visaBulletin";
 import {
@@ -61,6 +66,7 @@ export type PathSlug =
   | "spouse-abroad"
   | "spouse-in-us"
   | "fiance"
+  | "removing-conditions"
   | "citizenship"
   | "employment"
   | "other-family"
@@ -176,7 +182,12 @@ const I751_CASE: PathCase = {
   label: "Married under 2 years",
   note: "Your green card is valid for 2 years. File the I-751 in the 90 days before it expires.",
   form: { form: "I-751", category: "all" },
-  links: [{ href: "/uscis/i-751", text: "I-751 processing times" }],
+  links: [
+    {
+      href: "/timeline/removing-conditions",
+      text: "the 2-year green card timeline",
+    },
+  ],
 };
 
 /** The consular route of the preference categories, whose pages list the
@@ -306,11 +317,11 @@ export const PATHS: PathSpec[] = [
   },
   {
     slug: "spouse-in-us",
-    title: "Spouse of a US citizen, living in the US",
+    title: "Spouse, parent or child of a US citizen, living in the US",
     pageTitle:
       "Marriage green card timeline in the US: I-130, I-485, work permit waits",
     description:
-      "How long each step takes right now for the spouse of a US citizen getting a green card without leaving the US: the I-485 with the I-130, the work permit and the travel document, as dates.",
+      "How long each step takes right now for the spouse, parent or child of a US citizen getting a green card without leaving the US: the I-485 with the I-130, the work permit and the travel document, as dates.",
     who: "Adjustment of status (I-485).",
     inputs: ["office"],
     officeForm: { form: "I-485", category: "family" },
@@ -321,7 +332,7 @@ export const PATHS: PathSpec[] = [
         form: "I-485",
         category: "family",
         name: "USCIS decides the I-130 and the I-485",
-        what: "You usually file the I-130 and the I-485 together. USCIS decides them after an interview with both of you.",
+        what: "You usually file the I-130 and the I-485 together. USCIS often decides them after an interview.",
         href: "/uscis/i-485",
         hrefText: "I-485 processing times",
         start: I485_FILED,
@@ -333,7 +344,7 @@ export const PATHS: PathSpec[] = [
         kind: "note",
         id: "card",
         name: "Green card",
-        what: "USCIS mails the card within weeks. If you were married for less than 2 years when it was approved, it is valid for 2 years.",
+        what: "USCIS mails the card within weeks. If you got it by marriage and were married for less than 2 years, it is valid for 2 years.",
         href: null,
       },
     ],
@@ -434,6 +445,58 @@ export const PATHS: PathSpec[] = [
       {
         ...I751_CASE,
         note: "Most K-1 couples get a 2-year green card. File the I-751 in the 90 days before it expires.",
+      },
+    ],
+  },
+  {
+    slug: "removing-conditions",
+    title: "2-year green card: removing the conditions",
+    pageTitle:
+      "I-751 timeline: how long removing conditions on a green card takes now",
+    description:
+      "How long the I-751 takes right now, as dates, for people with a 2-year green card from marriage who are removing its conditions to get a 10-year card.",
+    who: "For people who got a green card by marriage.",
+    inputs: [],
+    stages: [
+      {
+        kind: "uscis",
+        id: "i-751",
+        form: "I-751",
+        category: "all",
+        name: "USCIS decides the I-751",
+        what: "You and your spouse file it in the 90 days before your card expires. Keep the receipt notice: it extends your card while you wait.",
+        href: "/uscis/i-751",
+        hrefText: "I-751 processing times",
+        start: {
+          id: "i-751-filed",
+          label: "I filed the I-751",
+          dateLabel: "When USCIS received it",
+        },
+        end: {
+          id: "i-751-approved",
+          label: "USCIS approved the I-751",
+          dateLabel: "When it was approved",
+        },
+      },
+      {
+        kind: "note",
+        id: "ten-year-card",
+        name: "10-year green card",
+        what: "USCIS mails the new card within weeks.",
+        href: null,
+      },
+    ],
+    cases: [
+      {
+        label: "Applying for citizenship",
+        note: "You can file the N-400 while you wait for the I-751, once you have been a permanent resident for long enough. USCIS cannot approve the N-400 before the I-751.",
+        links: [
+          { href: "/timeline/citizenship", text: "the citizenship timeline" },
+        ],
+      },
+      {
+        label: "Divorced or widowed",
+        note: "You can ask USCIS to let you file without your spouse. Then you do not have to wait for the 90 days before your card expires. Talk to an immigration lawyer first.",
       },
     ],
   },
@@ -606,12 +669,12 @@ export const PATHS: PathSpec[] = [
   },
   {
     slug: "temporary",
-    title: "Visitor, student or temporary work visa",
+    title: "Temporary work visa",
     pageTitle:
       "Work visa timeline (H-1B, L-1, O-1): the I-129 petition and the consulate",
     description:
       "How long the I-129 petition takes right now for H, L, O, P, Q and R work visas, as dates, and where to find the appointment wait at your consulate.",
-    who: "B, F, J, H, L, O and other visas.",
+    who: "H, L, O, P, Q and R visas.",
     inputs: [],
     stages: [
       {
@@ -620,7 +683,7 @@ export const PATHS: PathSpec[] = [
         form: "I-129",
         category: "all",
         name: "USCIS decides the I-129 petition",
-        what: "Work visas (H, L, O, P, Q and R) start with an I-129 petition from the employer; for a capped H-1B, only after you are selected in the lottery. Visitors, students and exchange visitors skip this step.",
+        what: "Your employer files it. For an H-1B with a yearly limit, that is only after you are selected in the lottery.",
         href: "/uscis/i-129",
         hrefText: "I-129 processing times",
         start: {
@@ -637,7 +700,7 @@ export const PATHS: PathSpec[] = [
       {
         kind: "note",
         id: "appointment",
-        name: "Visa appointment at your consulate",
+        name: "Outside the US: visa appointment",
         what: "You book the visa interview at a US consulate.",
         href: GLOBAL_VISA_WAIT_TIMES_URL,
         hrefText: "Global Visa Wait Times",
@@ -953,6 +1016,8 @@ export interface StageResult {
   basis: string[];
   /** A warning shown before the headline */
   warning: string | null;
+  /** Where the warning sends the visitor to ask about their own case */
+  warningLink?: CaseLink;
   /** Whether the warning is our own reading of the newest numbers, for
    * now (a stall, a sharp drop, old data), not about the visitor's case */
   news: boolean;
@@ -1109,9 +1174,13 @@ function uscisStage(
       warningLabel = null;
       warning = `By our estimate, 9 in 10 cases are decided by ${formatShortDate(
         outer.high,
-      )}. You can ask USCIS about a case outside its normal processing time: its processing times tool says from which date.`;
+      )}. USCIS takes questions about cases outside its normal processing time: its tool says from which date, and how to ask.`;
       return {
         ...base,
+        warningLink: {
+          href: USCIS_PROCESSING_TIMES_URL,
+          text: "USCIS’s processing times tool",
+        },
         end: { low: today, high: today },
         outer: { low: today, high: today },
         days,
@@ -1240,6 +1309,7 @@ function nvcCreationStage(
     warningLabel = "NVC has stalled";
   }
   let news = warning !== null;
+  let warningLink: CaseLink | undefined;
   if (start === null)
     return {
       ...base,
@@ -1263,6 +1333,7 @@ function nvcCreationStage(
         start.low,
         today,
       )} days. Check your USCIS case status, and ask NVC if it says the case was sent.`;
+      warningLink = { href: NVC_INQUIRY_URL, text: "NVC’s inquiry form" };
       end = { low: today, high: today };
     } else end = fromToday(end, today);
   }
@@ -1274,6 +1345,7 @@ function nvcCreationStage(
     warning,
     news,
     warningLabel,
+    warningLink,
     headline,
   };
 }

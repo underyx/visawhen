@@ -21,7 +21,7 @@ The data lives in this repository and is refreshed by scheduled workflows that c
 
 The NVC and interview-queue scrapers run in the same workflow (`nvc_update_schedule.yml`), daily and hourly on Mondays; the others run daily.
 
-The home page leads to a timeline page per common route through the process (`/timeline/spouse-abroad` and six more). Each lists the route's steps with when each will most likely land, chained from where the visitor says their case is: the step's own page's estimate, counted from a date (`components/timeline.ts`; the data each page needs is assembled in `api/timeline.ts`). What the visitor enters stays in the browser: it is kept in the address after the `#`, which browsers do not send to the server, and reaches no cookie or analytics.
+The home page leads to a timeline page per common route through the process (`/timeline/spouse-abroad` and seven more). Each lists the route's steps with when each will most likely land, chained from where the visitor says their case is: the step's own page's estimate, counted from a date (`components/timeline.ts`; the data each page needs is assembled in `api/timeline.ts`). What the visitor enters stays in the browser: it is kept in the address after the `#`, which browsers do not send to the server, and reaches no cookie or analytics.
 
 ## Running the site locally
 

@@ -111,8 +111,14 @@ function getPageDates(): {
         ivSchedule,
         sections["/visa-bulletin"],
       ]),
-      // its line on each path: the USCIS ranges and NVC's readings
-      "/": latest([uscis, sections["/nvc"]]),
+      // its line on each path (the USCIS ranges and NVC's readings), and on
+      // what is newest in each section
+      "/": latest([
+        uscisMonthly,
+        sections["/nvc"],
+        changedOn("data/consulates/iv_schedule.json"),
+        sections["/visa-bulletin"],
+      ]),
       // it lists the newest date of every source, and of the notices
       "/about": latest([
         ...Object.values(sections),
