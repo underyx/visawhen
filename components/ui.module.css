@@ -102,7 +102,8 @@
 .gap-md > .h2:not(:first-child) {
   margin-top: 1rem;
 }
-.gap-xl > .button {
+.gap-xl > .button,
+.gap-xl > .group:has(> .button) {
   margin-bottom: -1rem;
 }
 

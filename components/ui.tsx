@@ -244,6 +244,20 @@ export function NoWrap(props: Props) {
   return <span {...styled(props, classes.noWrap)} />;
 }
 
+/** A text whose form numbers and visa classes stay whole: browsers may
+ * otherwise end a line after the hyphen of "I-485". */
+export function WholeCodes({ children }: { children: string }) {
+  return (
+    <>
+      {children
+        .split(/(\b[A-Z]+-\d+[A-Z]?\b)/)
+        .map((part, i) =>
+          i % 2 === 1 ? <NoWrap key={i}>{part}</NoWrap> : part,
+        )}
+    </>
+  );
+}
+
 export function VisuallyHidden(props: Props) {
   return <span {...styled(props, classes.hidden)} />;
 }
