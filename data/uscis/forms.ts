@@ -56,41 +56,37 @@ import {
 import { dirname, join, relative, sep } from "node:path";
 import { decodeText, parseCsv } from "../lib/csv";
 import { attr, findAll, parseHtml } from "../lib/html";
-import { errorMessage, get, sleep, withParams } from "../lib/http";
+import {
+  cdx,
+  doublingBackoff,
+  errorMessage,
+  savePageNow,
+  waybackGet,
+  waybackUrl,
+} from "../lib/http";
 import { pdfPages, plumberWords, type Word } from "../lib/pdf";
 import { xlsxRows } from "../lib/xlsx";
+import { fetchUscis, USCIS } from "./fetch";
 
 const HERE = import.meta.dir;
 const REPORTS_DIR = join(HERE, "reports");
 const OUTPUT_PATH = process.env.USCIS_FORMS_PATH ?? join(HERE, "forms.json");
 
-const USCIS = "https://www.uscis.gov";
 const LISTING_URL = `${USCIS}/tools/reports-and-studies/immigration-and-citizenship-data`;
-const WAYBACK = "https://web.archive.org";
-const CDX_URL = `${WAYBACK}/cdx/search/cdx`;
 const DOCUMENT_DIRS = [
   "www.uscis.gov/sites/default/files/document/data/",
   "www.uscis.gov/sites/default/files/document/reports/",
 ];
 
-const TIMEOUT_MS = 60_000;
 // CDX queries usually answer in 5-15 s but occasionally hang
 const CDX_TIMEOUT_MS = 90_000;
-const SAVE_TIMEOUT_MS = 180_000;
-const WAYBACK_ATTEMPTS = 6;
+// The archive answers with 429s, 5xx and resets for minutes at a time
+const PATIENCE = { attempts: 6, backoffMs: doublingBackoff };
 // USCIS publishes a quarter's reports no sooner than this many days after
 // the quarter ends (FY2026 Q3, which ended June 30, appeared in early
 // September), so until then a failed discovery cannot have missed a new
 // quarter.
 const EARLIEST_PUBLICATION_DAYS = 45;
-
-// A browser's user agent: Akamai lets it through more often than a bot's
-export const USCIS_HEADERS = {
-  "User-Agent":
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 " +
-    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-  "Accept-Language": "en-US,en;q=0.9",
-};
 
 /** One series of quarterly reports. */
 interface ReportFamily {
@@ -636,42 +632,6 @@ interface FormRow {
 
 // --- fetching -----------------------------------------------------------------
 
-/** GET a web.archive.org URL, retrying on the archive's frequent 429/5xx
- * hiccups and resets; throws when every attempt failed. */
-async function fetchWayback(
-  url: string,
-  options: {
-    params?: Record<string, string>;
-    timeoutMs?: number;
-    redirect?: RequestRedirect;
-  } = {},
-): Promise<{ response: Response; body: Uint8Array }> {
-  const fullUrl = withParams(url, options.params);
-  for (let attempt = 0; attempt < WAYBACK_ATTEMPTS; attempt++) {
-    let reason: string;
-    try {
-      const response = await get(fullUrl, {
-        headers: USCIS_HEADERS,
-        timeoutMs: options.timeoutMs ?? TIMEOUT_MS,
-        redirect: options.redirect,
-      });
-      const body = new Uint8Array(await response.arrayBuffer());
-      if (response.status === 200 || response.status === 302)
-        return { response, body };
-      reason = `HTTP ${response.status}`;
-    } catch (error) {
-      reason = errorMessage(error);
-    }
-    console.log(
-      `wayback attempt ${attempt + 1}/${WAYBACK_ATTEMPTS} failed (${reason}): ${fullUrl}`,
-    );
-    if (attempt < WAYBACK_ATTEMPTS - 1) await sleep(5000 * 2 ** attempt);
-  }
-  throw new Error(
-    `Wayback Machine did not serve ${fullUrl} after ${WAYBACK_ATTEMPTS} attempts`,
-  );
-}
-
 /** Newest HTTP 200 capture timestamp of every archived URL starting with
  * urlPrefix. */
 async function waybackCaptures(
@@ -679,27 +639,17 @@ async function waybackCaptures(
 ): Promise<Map<string, string>> {
   // Not collapsed on urlkey: that keeps only each URL's *oldest* capture,
   // which would pin a report USCIS corrected in place to its first version.
-  const { body } = await fetchWayback(CDX_URL, {
-    params: {
-      url: `${urlPrefix}*`,
-      output: "json",
-      fl: "timestamp,original",
-      filter: "statuscode:200",
-    },
-    timeoutMs: CDX_TIMEOUT_MS,
-  });
-  let rows: string[][];
-  try {
-    rows = JSON.parse(new TextDecoder().decode(body)) as string[][];
-  } catch {
-    // an empty answer, or the archive's "Temporarily Offline" page, both
-    // with HTTP 200; no captures at all is "[]"
+  const rows = await cdx(
+    `${urlPrefix}*`,
+    { fl: "timestamp,original", filter: "statuscode:200" },
+    { ...PATIENCE, timeoutMs: CDX_TIMEOUT_MS },
+  );
+  if (rows === null)
     throw new Error(
-      `the Wayback Machine's CDX index answered without JSON for ${urlPrefix}`,
+      `the Wayback Machine's index did not answer for ${urlPrefix}`,
     );
-  }
   const captures = new Map<string, string>();
-  for (const [timestamp, original] of rows.slice(1)) {
+  for (const [timestamp, original] of rows) {
     const url = canonicalUrl(original);
     if (timestamp > (captures.get(url) ?? "")) captures.set(url, timestamp);
   }
@@ -711,31 +661,12 @@ async function fetchCapture(
   timestamp: string,
   url: string,
 ): Promise<Uint8Array> {
-  return (await fetchWayback(`${WAYBACK}/web/${timestamp}id_/${url}`)).body;
-}
-
-/** Ask the Wayback Machine to capture url right now; the new capture's
- * timestamp, or null. */
-async function savePageNow(url: string): Promise<string | null> {
-  console.log(`asking the Wayback Machine to capture ${url}`);
-  let response: Response;
-  try {
-    ({ response } = await fetchWayback(`${WAYBACK}/save/${url}`, {
-      timeoutMs: SAVE_TIMEOUT_MS,
-      redirect: "manual",
-    }));
-  } catch (error) {
-    console.log(`::warning::${errorMessage(error)}`);
-    return null;
-  }
-  const match = /\/web\/(\d{14})/.exec(
-    response.headers.get("Location") || response.url,
-  );
-  if (match === null) {
-    console.log(`::warning::Save Page Now did not return a capture for ${url}`);
-    return null;
-  }
-  return match[1];
+  const response = await waybackGet(waybackUrl(timestamp, url), PATIENCE);
+  if (response === null)
+    throw new Error(
+      `the Wayback Machine did not serve its ${timestamp} capture of ${url}`,
+    );
+  return response.body;
 }
 
 function looksLike(ext: string, content: Uint8Array): boolean {
@@ -746,24 +677,6 @@ function looksLike(ext: string, content: Uint8Array): boolean {
     .decode(content.subarray(0, 4000))
     .toLowerCase();
   return !text.includes("<html") && text.includes("received");
-}
-
-/** GET a www.uscis.gov URL directly; null when Akamai blocks us. */
-async function fetchUscis(url: string): Promise<Uint8Array | null> {
-  let response: Response;
-  let body: Uint8Array;
-  try {
-    response = await get(url, { headers: USCIS_HEADERS });
-    body = new Uint8Array(await response.arrayBuffer());
-  } catch (error) {
-    console.log(`uscis.gov request failed (${errorMessage(error)}): ${url}`);
-    return null;
-  }
-  if (response.status !== 200) {
-    console.log(`uscis.gov answered HTTP ${response.status}: ${url}`);
-    return null;
-  }
-  return body;
 }
 
 async function downloadReport(
@@ -777,7 +690,8 @@ async function downloadReport(
   let content = await fetchUscis(report.url);
   if (content === null || !looksLike(ext, content)) {
     const timestamp =
-      captures.get(report.url) ?? (await savePageNow(report.url));
+      captures.get(report.url) ??
+      (await savePageNow(report.url, PATIENCE.attempts));
     if (timestamp === null)
       throw new Error(
         `${report.url} is blocked and the Wayback Machine has no capture of it`,
@@ -851,7 +765,7 @@ async function discoverReports(): Promise<
     if (html === null || listingReports(html).size === 0) {
       // The listing page is blocked too; have the archive fetch it for us so
       // newly published reports are discovered the same day.
-      const timestamp = await savePageNow(url);
+      const timestamp = await savePageNow(url, PATIENCE.attempts);
       html = timestamp
         ? new TextDecoder().decode(await fetchCapture(timestamp, url))
         : null;

@@ -6,8 +6,8 @@ on:
     - cron: 19 14 * * *
   workflow_dispatch:
 
-# Only the job that commits the data can push; the build and deploy jobs,
-# which run third-party code, get a read-only token.
+# Only the job that commits the data can push; the publish job,
+# which runs third-party code, gets a read-only token.
 permissions:
   contents: read
 
@@ -16,7 +16,7 @@ jobs:
     name: Update consulates data
     runs-on: ubuntu-24.04
     outputs:
-      new-commit-sha: ${{ steps.head_commit.outputs.commit_sha }}
+      new-commit-sha: ${{ steps.commit.outputs.commit-sha }}
       updated: ${{ steps.commit.outputs.pushed }}
     permissions:
       contents: write
@@ -56,38 +56,16 @@ jobs:
 
       - name: Commit changes
         id: commit
-        env:
-          MESSAGE: Update consulates data
-          ACTOR: ${{ github.actor }}
-        run: |
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Nothing changed"
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git -c user.name="$ACTOR" -c user.email="$ACTOR@users.noreply.github.com" \
-            commit --quiet --message "$MESSAGE"
-          git push origin "HEAD:$GITHUB_REF_NAME"
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
-      - id: head_commit
-        run: echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        uses: ./.github/actions/commit-data
+        with:
+          message: Update consulates data
 
-  build:
+  publish:
     if: needs.update-consulates-data.outputs.updated == 'true'
-    uses: ./.github/workflows/build.yml
     needs: [update-consulates-data]
+    uses: ./.github/workflows/publish.yml
     with:
       ref: ${{ needs.update-consulates-data.outputs.new-commit-sha }}
-
-  deploy:
-    uses: ./.github/workflows/deploy.yml
-    needs: [build]
-    # When nothing was pushed, build is skipped; a skipped dependency already
-    # skips this job (no `always()`), but be explicit about it.
-    if: needs.build.result == 'success'
-    with:
-      artifact-name: ${{ needs.build.outputs.artifact-name }}
     secrets:
       cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

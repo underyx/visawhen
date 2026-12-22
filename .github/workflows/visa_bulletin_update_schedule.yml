@@ -8,8 +8,8 @@ on:
     - cron: 52 21 * * *
   workflow_dispatch:
 
-# Only the job that commits the data can push; the build and deploy jobs,
-# which run third-party code, get a read-only token.
+# Only the job that commits the data can push; the publish job,
+# which runs third-party code, gets a read-only token.
 permissions:
   contents: read
 
@@ -20,7 +20,7 @@ jobs:
     permissions:
       contents: write
     outputs:
-      new-commit-sha: ${{ steps.head_commit.outputs.commit_sha }}
+      new-commit-sha: ${{ steps.commit.outputs.commit-sha }}
       updated: ${{ steps.commit.outputs.pushed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,39 +42,17 @@ jobs:
       - name: Commit changes
         id: commit
         if: ${{ !cancelled() }}
-        env:
-          MESSAGE: Update Visa Bulletin data
-          ACTOR: ${{ github.actor }}
-        run: |
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Nothing changed"
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git -c user.name="$ACTOR" -c user.email="$ACTOR@users.noreply.github.com" \
-            commit --quiet --message "$MESSAGE"
-          git push origin "HEAD:$GITHUB_REF_NAME"
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
-      - id: head_commit
-        if: ${{ !cancelled() }}
-        run: echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        uses: ./.github/actions/commit-data
+        with:
+          message: Update Visa Bulletin data
 
-  build:
-    # !cancelled(): build what was committed even when a page did not parse
+  publish:
+    # !cancelled(): publish what was committed even when a page did not parse
     if: ${{ !cancelled() && needs.update-visa-bulletin-data.outputs.updated == 'true' }}
-    uses: ./.github/workflows/build.yml
     needs: [update-visa-bulletin-data]
+    uses: ./.github/workflows/publish.yml
     with:
       ref: ${{ needs.update-visa-bulletin-data.outputs.new-commit-sha }}
-
-  deploy:
-    uses: ./.github/workflows/deploy.yml
-    needs: [build]
-    # When nothing was pushed, build is skipped, and so is this job.
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
-    with:
-      artifact-name: ${{ needs.build.outputs.artifact-name }}
     secrets:
       cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

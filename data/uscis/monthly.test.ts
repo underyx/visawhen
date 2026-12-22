@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { listedReports, nextMonth, parseReport, urljoin } from "./monthly";
+import { listedReports, nextMonth, parseReport } from "./monthly";
+import { urljoin } from "../lib/html";
 
 const FORMS = [
   "I-130,Petition for Alien Relative",

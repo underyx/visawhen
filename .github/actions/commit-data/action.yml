@@ -1,0 +1,45 @@
+name: Commit data
+description: Commit whatever the scrapers changed and push it to the branch the workflow runs on.
+
+inputs:
+  message:
+    description: The commit message
+    required: true
+
+outputs:
+  pushed:
+    description: "'true' when there was something to commit"
+    value: ${{ steps.commit.outputs.pushed }}
+  commit-sha:
+    description: The commit the branch is at now
+    value: ${{ steps.commit.outputs.commit-sha }}
+
+runs:
+  using: composite
+  steps:
+    - id: commit
+      shell: bash
+      env:
+        MESSAGE: ${{ inputs.message }}
+        ACTOR: ${{ github.actor }}
+      run: |
+        git config user.name "$ACTOR"
+        git config user.email "$ACTOR@users.noreply.github.com"
+        git add -A
+        if git diff --cached --quiet; then
+          echo "Nothing changed"
+          pushed=false
+        else
+          git commit --quiet --message "$MESSAGE"
+          # Refused when something else was pushed since the checkout, such as
+          # a merged pull request: put the data on top of it and try again.
+          for attempt in 1 2 3; do
+            git push origin "HEAD:$GITHUB_REF_NAME" && break
+            [ "$attempt" -lt 3 ] || exit 1
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase FETCH_HEAD
+          done
+          pushed=true
+        fi
+        echo "pushed=$pushed" >> "$GITHUB_OUTPUT"
+        echo "commit-sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

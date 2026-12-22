@@ -43,19 +43,25 @@
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { decodeText, parseCsv } from "../lib/csv";
-import { attr, findAll, normalizedText, parseHtml, text } from "../lib/html";
+import {
+  attr,
+  findAll,
+  normalizedText,
+  parseHtml,
+  text,
+  urljoin,
+} from "../lib/html";
 import {
   errorMessage,
-  get,
   savePageNow,
   sleep,
   waybackGet,
   waybackUrl,
 } from "../lib/http";
 import { writeJson } from "../lib/json";
+import { fetchUscis, USCIS } from "./fetch";
 
 const DATA_PATH = join(import.meta.dir, "monthly.json");
-const USCIS = "https://www.uscis.gov";
 // Searching for "Appropriations" lists every report, the newest first, on one page
 const LISTING_URL = `${USCIS}/tools/reports-and-studies/immigration-and-citizenship-data?query=Appropriations&items_per_page=100`;
 // Between two reports, so that filling in years of them does not hammer USCIS
@@ -63,14 +69,6 @@ const FETCH_DELAY_MS = 1000;
 // Asking the Wayback Machine to capture a whole backfill would take long; a
 // monthly run adds one report, sometimes two
 const MAX_SAVES = 2;
-// The same browser user agent as forms.ts: Akamai lets it through more often
-export const USCIS_HEADERS = {
-  "User-Agent":
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 " +
-    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-  "Accept-Language": "en-US,en;q=0.9",
-};
-
 const MONTH_NAMES = [
   "january",
   "february",
@@ -349,35 +347,6 @@ function addReport(
 function looksLikeReport(content: Uint8Array): boolean {
   const start = new TextDecoder().decode(content.slice(0, 4000)).toLowerCase();
   return !start.includes("<html") && start.includes("form number");
-}
-
-/** The body on HTTP 200 from www.uscis.gov, null otherwise */
-export async function fetchUscis(url: string): Promise<Uint8Array | null> {
-  let response: Response;
-  let body: Uint8Array;
-  try {
-    response = await get(url, { headers: USCIS_HEADERS });
-    body = new Uint8Array(await response.arrayBuffer());
-  } catch (error) {
-    console.log(`${url}: request failed: ${errorMessage(error)}`);
-    return null;
-  }
-  if (response.status !== 200) {
-    console.log(`${url}: HTTP ${response.status}`);
-    return null;
-  }
-  return body;
-}
-
-/** href resolved against base, as Python's urljoin() does it for the links
- * on USCIS's pages: an absolute URL or path is taken as it is, with no
- * re-encoding. */
-export function urljoin(base: string, href: string): string {
-  if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return href;
-  const origin = new URL(base).origin;
-  if (href.startsWith("//")) return `${new URL(base).protocol}${href}`;
-  if (href.startsWith("/")) return `${origin}${href}`;
-  return new URL(href, base).href;
 }
 
 /** The reports a listing page links to, as month -> URL */
