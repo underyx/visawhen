@@ -196,9 +196,9 @@ export default function UscisStats({
                   headline.median,
                 )} for ${
                   medianLabel ?? current.label
-                } and widens it by how far real waits landed from the median in past quarters. In past quarters, the typical wait fell in the most likely range about half the time, and in the could-be range 8 times in 10.`}
+                }. Half of cases take longer than the median, and some take much longer. The wait can also change after you file. So we widen the median, by how much both changed waits in the past. We expect about half of cases to be decided in the most likely range, and 8 in 10 in the could-be range.`}
                 {headline.shock &&
-                  " We make the range wider when USCIS decides far fewer cases than usual. But in past slowdowns like this, the typical wait fell inside the could-be range only about 2 times in 3."}
+                  " We make the range wider when USCIS decides far fewer cases than usual, as it does now. But after a slowdown like this, a wait is harder to predict."}
               </Text>
             </MoreDetails>
             {headline.shock && headline.shockRatio !== null && (

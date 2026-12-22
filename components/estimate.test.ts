@@ -17,7 +17,10 @@ import {
   planningRange,
   premiumCategory,
   pressureLevel,
+  rangeAfterWaiting,
   routedQuarters,
+  shareDecided,
+  spreadOf,
   withoutMisleadingClearing,
 } from "./estimate";
 import { point } from "./testing";
@@ -116,21 +119,58 @@ describe("decisionShock", () => {
 });
 
 describe("planningRange and premiumCategory", () => {
-  it("multiplies the median by the calibration row", () => {
-    assert.deepEqual(
-      planningRange(10, "typical"),
-      CALIBRATION.typical.map((m) => m * 10),
+  it("multiplies the median by the calibration row when cases do not differ", () => {
+    planningRange(10, "typical", 0).forEach((months, index) =>
+      assert.ok(Math.abs(months - CALIBRATION.typical[index] * 10) < 1e-9),
     );
-    assert.equal(planningRange(10, "typical")[2], 9.8);
+  });
+  it("widens the range around its middle by the spread of the cases", () => {
+    const range = planningRange(10, "typical", 0.7);
+    assert.ok(Math.abs(range[2] - 10.3) < 1e-9);
+    // the spread alone would put the 90th percentile at 2.45 times the middle
+    const [narrow, wide] = [range[0] / range[2], range[4] / range[2]];
+    assert.ok(narrow < 1 / 2.45 && narrow > 0.3);
+    assert.ok(wide > 2.45 && wide < 3.3);
     assert.deepEqual(
-      planningRange(2, "high"),
-      CALIBRATION.high.map((m) => m * 2),
+      range,
+      [...range].sort((a, b) => a - b),
     );
+  });
+  it("knows how much the cases of a category differ", () => {
+    assert.equal(spreadOf("I-751", "all"), 0.4);
+    assert.equal(spreadOf("I-90", "all"), 0.7);
   });
   it("knows the forms USCIS premium-processes", () => {
     assert.equal(premiumCategory("I-129", "h1b"), true);
     assert.equal(premiumCategory("I-765", "adjustment-of-status"), false);
     assert.equal(premiumCategory("N-400", "civilian"), false);
+  });
+});
+
+describe("shareDecided and rangeAfterWaiting", () => {
+  const q = [4, 6, 10, 16, 25];
+  const near = (actual: number, expected: number, by: number) =>
+    assert.ok(Math.abs(actual - expected) < by, `${actual} is not ${expected}`);
+
+  it("reads the share decided off the percentiles", () => {
+    [0.1, 0.25, 0.5, 0.75, 0.9].forEach((share, index) =>
+      near(shareDecided(q, q[index]), share, 1e-4),
+    );
+    assert.equal(shareDecided(q, 0), 0);
+    assert.ok(shareDecided(q, 60) > 0.98);
+  });
+  it("gives a new case the whole range", () => {
+    assert.deepEqual(rangeAfterWaiting(q, 0), q);
+  });
+  it("leaves out the cases decided sooner than the wait so far", () => {
+    // half are decided by month 10, so a quarter of the rest is by the
+    // 62.5th percentile, and half of it by the 75th
+    const rest = rangeAfterWaiting(q, 10);
+    near(shareDecided(q, rest[1]), 0.625, 1e-4);
+    near(rest[2], 16, 0.01);
+    near(shareDecided(q, rest[4]), 0.95, 1e-4);
+    for (const waited of [0.5, 6, 20, 100])
+      assert.ok(rangeAfterWaiting(q, waited).every((m) => m >= waited));
   });
 });
 
@@ -189,10 +229,7 @@ describe("categoryRanges", () => {
     );
     // 7,000 pending at 700 decisions a quarter: 30 months, 1.7 times the
     // usual 1.75 medians
-    assert.deepEqual(
-      ranges[0].q,
-      CALIBRATION.high.map((m) => m * 10),
-    );
+    assert.deepEqual(ranges[0].q, planningRange(10, "high", 0.7));
     assert.equal(ranges[0].median, 10);
     assert.equal(ranges[0].received, 1000);
   });
