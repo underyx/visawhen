@@ -1,4 +1,3 @@
-import React from "react";
 import { getIvScheduleAsOf, getIvScheduleHistory } from "../../api/consulates";
 import { getData as getNvcData } from "../../api/nvc";
 import { getPathSummaryData } from "../../api/timeline";
@@ -18,7 +17,7 @@ import {
 } from "../../components/visaBulletin";
 import { Head } from "../context";
 import type { Page } from "../render";
-import { Anchor, Stack, Text, Title } from "../ui";
+import { Anchor, Stack, Text, Title } from "../../components/ui";
 
 // The front door: the visitor picks the path that matches their case and
 // gets its timeline. Each path's line here is what its first steps take

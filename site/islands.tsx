@@ -1,4 +1,5 @@
-import React, { useContext } from "react";
+import type { ComponentType, FunctionComponent } from "preact";
+import { useContext } from "preact/hooks";
 import Consulate from "../components/ConsulateChart";
 import Nvc from "../components/NvcChart";
 import {
@@ -23,8 +24,8 @@ export function escapeScript(json: string): string {
 
 function island<P extends object>(
   name: string,
-  Component: React.ComponentType<P>,
-): React.FunctionComponent<P> {
+  Component: ComponentType<P>,
+): FunctionComponent<P> {
   return function Island(props: P) {
     // what is out of view is left to the browser, which keeps the page small
     const outOfView = useContext(OutOfView);

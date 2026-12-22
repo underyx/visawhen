@@ -1,5 +1,5 @@
-import { Paper } from "@mantine/core";
-import { useState } from "react";
+import { Paper } from "./ui";
+import { useState } from "preact/hooks";
 import {
   ChartHeader,
   Plot,
@@ -133,7 +133,7 @@ export default function VisaBulletinChart({ series, label }: Props) {
   );
   const xTicks = dateTicks(start, end, x);
   return (
-    <Paper withBorder p="md" mx={0} component="figure">
+    <Paper component="figure">
       <ChartHeader
         series={KEYS.map((key) => LINES[key])}
         range={

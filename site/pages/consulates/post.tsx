@@ -1,6 +1,6 @@
 import { sortBy } from "../../../components/sortBy";
 import { ChevronLeftIcon } from "../../../components/icons";
-import React from "react";
+import type { RenderableProps } from "preact";
 import {
   getAllPosts,
   getAllVisaClasses,
@@ -61,10 +61,10 @@ import {
 } from "../../../components/policy";
 import { formatDate, formatShortDate } from "../../../components/dates";
 import { POST_COUNTRIES } from "../../../api/searchTerms";
-import { Alert, Box, Button, Stack, Text, Title } from "../../ui";
+import { Alert, Box, Button, Stack, Text, Title } from "../../../components/ui";
 import { Head, useToday } from "../../context";
 import type { Page } from "../../render";
-import { SearchBox } from "../../SearchBox";
+import { SearchBox } from "../../../components/SearchBox";
 
 interface Props {
   postSlug: string;
@@ -160,7 +160,7 @@ function CountedSummary({
   one,
   many,
   children,
-}: React.PropsWithChildren<{ count: number; one: string; many: string }>) {
+}: RenderableProps<{ count: number; one: string; many: string }>) {
   return (
     <Text component="summary">
       <span data-one={one} data-many={many}>
@@ -220,9 +220,7 @@ function Post({
               )}
             />
           }
-          label={
-            <CodeLabel code={visaClass} name={description ?? ""} term="" />
-          }
+          label={<CodeLabel code={visaClass} name={description ?? ""} />}
         />
       ))}
     </ListRows>
@@ -265,8 +263,7 @@ function Post({
     scheduleOverride !== null &&
     overridesUpdate(scheduleOverride, ivScheduleAsOf, today);
   // Whether the card shows months, which the subtitle dates: decided as the
-  // card decides (overridden), so the two never disagree. While prerendering
-  // overridden is scheduleOverride !== null, so the first render matches.
+  // card decides (overridden), so the two never disagree.
   const showsMonths =
     !overridden &&
     ivSchedule !== null &&
@@ -372,9 +369,7 @@ function Post({
         ]}
       />
       <Button
-        variant="outline"
         href="/consulates"
-        size="xs"
         leftSection={<ChevronLeftIcon />}
         style={{ alignSelf: "flex-start" }}
       >
@@ -400,7 +395,7 @@ function Post({
       </Stack>
       {inactivity !== null && (
         // role="note": a standing statement, which screen readers should not
-        // announce on load as they do Mantine's default role="alert"
+        // announce on load as they would a role="alert"
         <Alert role="note" color="gray">
           {inactivity}
         </Alert>
@@ -502,7 +497,7 @@ function Post({
                       <CodeLabel
                         code={visaClass}
                         name={description ?? ""}
-                        term=""
+
                         quiet
                       />
                     }

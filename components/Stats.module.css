@@ -7,12 +7,12 @@
   gap: 1px;
   background: var(--vw-rule);
   border: 1px solid var(--vw-rule);
-  border-radius: var(--mantine-radius-sm);
+  border-radius: var(--vw-radius-sm);
   overflow: hidden;
 }
 
 @media (min-width: 48em) {
-  /* Mantine's sm breakpoint */
+  /* the sm breakpoint */
   .boxes {
     grid-template-columns: repeat(var(--stat-columns, 4), 1fr);
   }
@@ -28,14 +28,14 @@
   grid-template-rows: subgrid;
   row-gap: 0;
   align-content: start;
-  background: var(--mantine-color-body);
+  background: var(--vw-white);
   padding: 10px 14px 12px;
 }
 
 .boxLabel {
-  font-size: var(--mantine-font-size-xs);
+  font-size: var(--vw-font-size-xs);
   font-weight: 600;
-  color: var(--mantine-color-dimmed);
+  color: var(--vw-dimmed);
 }
 
 .boxValue {
@@ -60,8 +60,8 @@
 .line {
   --chip-overhang: calc(
     (
-        var(--vw-chip-height) - var(--mantine-font-size-xs) *
-          var(--mantine-line-height-xs)
+        var(--vw-chip-height) - var(--vw-font-size-xs) *
+          var(--vw-line-height-xs)
       ) /
       2
   );

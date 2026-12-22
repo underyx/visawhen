@@ -1,5 +1,4 @@
-# bun lint, the TypeScript check and the unit tests. next build type-checks
-# too, but since Next.js 16 it no longer lints. This is a workflow of its own
+# bun lint, the TypeScript check and the unit tests. This is a workflow of its own
 # rather than steps in build.yml, so that a lint error or a failing test does
 # not hold back the data workflows' deploys.
 name: Lint

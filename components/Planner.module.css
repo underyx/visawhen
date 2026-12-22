@@ -4,12 +4,12 @@
 .inputs {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--mantine-spacing-sm) var(--mantine-spacing-lg);
+  gap: var(--vw-spacing-sm) var(--vw-spacing-lg);
   max-width: 44rem;
 }
 
 @media (min-width: 48em) {
-  /* Mantine's sm breakpoint */
+  /* the sm breakpoint */
   .inputs {
     grid-template-columns: 1fr 1fr;
   }
@@ -31,7 +31,7 @@
 .step {
   counter-increment: step;
   position: relative;
-  padding: 0 0 var(--mantine-spacing-lg) 44px;
+  padding: 0 0 var(--vw-spacing-lg) 44px;
 }
 
 .step::before {
@@ -84,7 +84,7 @@
 
 .done .name,
 .done .what {
-  color: var(--mantine-color-dimmed);
+  color: var(--vw-dimmed);
 }
 
 /* The step the case is at: the violet of the stamp */
@@ -116,13 +116,12 @@
 .side {
   list-style: none;
   padding: 0;
-  margin: var(--mantine-spacing-sm) 0 0;
+  margin: var(--vw-spacing-sm) 0 0;
   border-left: 2px solid var(--vw-rule);
 }
 
 .side li {
-  padding: var(--mantine-spacing-xs) 0 var(--mantine-spacing-xs)
-    var(--mantine-spacing-md);
+  padding: var(--vw-spacing-xs) 0 var(--vw-spacing-xs) var(--vw-spacing-md);
 }
 
 .sideHeadline {

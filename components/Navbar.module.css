@@ -23,7 +23,7 @@
   /* the links' offsetLeft is from here (useHiddenLinks) */
   position: relative;
   display: flex;
-  gap: var(--mantine-spacing-md);
+  gap: var(--vw-spacing-md);
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -55,9 +55,9 @@
 .link {
   flex-shrink: 0;
   white-space: nowrap;
-  color: var(--mantine-color-ink-1);
+  color: var(--vw-color-ink-1);
   font-weight: 600;
-  font-size: var(--mantine-font-size-sm);
+  font-size: var(--vw-font-size-sm);
   text-decoration: none;
   /* a tap target the height of most of the header */
   padding-block: 14px 12px;
@@ -70,7 +70,7 @@
 
 .link[aria-current="page"] {
   color: #fff;
-  border-bottom-color: var(--mantine-color-stamp-3);
+  border-bottom-color: var(--vw-color-stamp-3);
 }
 
 .discord {
@@ -80,19 +80,19 @@
   gap: 8px;
   color: #fff;
   font-weight: 600;
-  font-size: var(--mantine-font-size-sm);
+  font-size: var(--vw-font-size-sm);
   text-decoration: none;
   padding: 6px 12px;
   min-height: 40px;
-  border: 1px solid var(--mantine-color-ink-4);
-  border-radius: var(--mantine-radius-sm);
+  border: 1px solid var(--vw-color-ink-4);
+  border-radius: var(--vw-radius-sm);
 }
 
 .discord:hover {
-  border-color: var(--mantine-color-ink-2);
+  border-color: var(--vw-color-ink-2);
 }
 
-/* Below Mantine's sm breakpoint the five links need the Discord button's
+/* Below the sm breakpoint the five links need the Discord button's
  * room; every page's footer links to the server too. This and the next rule
  * come after the .discord rule above, which they override. */
 @media (max-width: 48em) {
@@ -104,7 +104,7 @@
 /* On a phone the four links just fit beside the logo (322px at 360px wide)
  * once the Timelines link is gone; narrower phones scroll the strip. */
 @media (max-width: 36em) {
-  /* Mantine's xs breakpoint */
+  /* the xs breakpoint */
   .links {
     gap: 10px;
   }

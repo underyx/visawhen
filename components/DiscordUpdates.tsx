@@ -1,5 +1,4 @@
-import { Anchor, Text } from "@mantine/core";
-import React from "react";
+import { Anchor, Text } from "./ui";
 import { DiscordIcon } from "./icons";
 import { DISCORD_URL } from "./links";
 

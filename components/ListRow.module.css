@@ -2,15 +2,15 @@
  * a Button, a NavLink lets its label wrap, so nothing gets clipped on narrow
  * screens. */
 .list {
-  border: 1px solid var(--mantine-color-default-border);
-  border-radius: var(--mantine-radius-sm);
-  background-color: var(--mantine-color-body);
+  border: 1px solid var(--vw-rule);
+  border-radius: var(--vw-radius-sm);
+  background-color: var(--vw-white);
   overflow: hidden;
 }
 
 .row {
-  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
-  border-top: 1px solid var(--mantine-color-default-border);
+  padding: var(--vw-spacing-sm) var(--vw-spacing-md);
+  border-top: 1px solid var(--vw-rule);
 }
 
 .row:first-child {
@@ -18,13 +18,13 @@
 }
 
 .label {
-  font-size: var(--mantine-font-size-md);
+  font-size: var(--vw-font-size-md);
   line-height: 1.45;
 }
 
 .code {
   margin-right: 6px;
-  font-size: var(--mantine-font-size-sm);
+  font-size: var(--vw-font-size-sm);
   vertical-align: middle;
 }
 
@@ -40,7 +40,7 @@
  * line to put it on: the code at its left, the figure at its right, and the
  * name under both, over the whole width. */
 @media (max-width: 48em) {
-  /* Mantine's sm breakpoint */
+  /* the sm breakpoint */
   .coded {
     position: relative;
   }
@@ -51,10 +51,10 @@
     margin: 0 0 6px;
   }
 
-  .coded :global(.mantine-NavLink-section) {
+  .coded :global(.row-badge) {
     position: absolute;
-    top: var(--mantine-spacing-sm);
-    right: var(--mantine-spacing-md);
+    top: var(--vw-spacing-sm);
+    right: var(--vw-spacing-md);
   }
 
   .coded .figure {
@@ -67,35 +67,35 @@
 .note {
   display: block;
   margin-top: 2px;
-  font-size: var(--mantine-font-size-sm);
-  color: var(--mantine-color-dimmed);
+  font-size: var(--vw-font-size-sm);
+  color: var(--vw-dimmed);
 }
 
 .item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--mantine-spacing-xs);
+  gap: var(--vw-spacing-xs);
 }
 
 /* Two rows side by side: the box's own colour shows through the gaps as the
  * rules between the rows, so the rows drop theirs. */
 @media (min-width: 62em) {
-  /* Mantine's md breakpoint */
+  /* the md breakpoint */
   .twoColumns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1px;
-    background-color: var(--mantine-color-default-border);
+    background-color: var(--vw-rule);
   }
 
   .twoColumns .row {
     border-top: 0;
-    background-color: var(--mantine-color-body);
+    background-color: var(--vw-white);
   }
 
   .twoColumns .row:hover {
-    background-color: var(--mantine-color-ink-0);
+    background-color: var(--vw-color-ink-0);
   }
 
   /* an odd one out takes the whole line, or the gap would show as a block */

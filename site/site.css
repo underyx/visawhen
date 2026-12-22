@@ -16,36 +16,41 @@
    * chip on the line. */
   --vw-chip-height: 1.625rem;
 
-  /* The names the components' own style files share with the Mantine theme in
-   * pages/_app.tsx, until every page is built here */
-  --mantine-color-anchor: var(--vw-stamp);
-  --mantine-color-body: #fff;
-  --mantine-color-default-border: var(--vw-rule);
-  --mantine-color-dimmed: var(--vw-dimmed);
-  --mantine-color-text: var(--vw-ink);
-  --mantine-color-ink-0: #eef1f6;
-  --mantine-color-ink-1: #d9dfea;
-  --mantine-color-ink-2: #b3bfd4;
-  --mantine-color-ink-4: #677da6;
-  --mantine-color-stamp-1: #e6ddf3;
-  --mantine-color-stamp-3: #b197da;
-  --mantine-font-size-xs: 0.8125rem;
-  --mantine-font-size-sm: 0.9375rem;
-  --mantine-font-size-md: 1.0625rem;
+  --vw-white: #fff;
+  --vw-color-ink-0: #eef1f6;
+  --vw-color-ink-1: #d9dfea;
+  --vw-color-ink-2: #b3bfd4;
+  --vw-color-ink-4: #677da6;
+  --vw-color-stamp-1: #e6ddf3;
+  --vw-color-stamp-3: #b197da;
+  --vw-font-size-xs: 0.8125rem;
+  --vw-font-size-sm: 0.9375rem;
+  --vw-font-size-md: 1.0625rem;
   /* the large sizes shrink on phones, where most visitors are */
-  --mantine-font-size-lg: clamp(1.1875rem, 1.05rem + 0.6vw, 1.3125rem);
-  --mantine-line-height-xs: 1.45;
-  --mantine-radius-sm: 3px;
-  --mantine-spacing-xs: 0.625rem;
-  --mantine-spacing-sm: 0.75rem;
-  --mantine-spacing-md: 1rem;
-  --mantine-spacing-lg: 1.25rem;
-  --mantine-spacing-xl: 2rem;
+  --vw-font-size-lg: clamp(1.1875rem, 1.05rem + 0.6vw, 1.3125rem);
+  --vw-line-height-xs: 1.45;
+  --vw-radius-sm: 3px;
+  --vw-spacing-xs: 0.625rem;
+  --vw-spacing-sm: 0.75rem;
+  --vw-spacing-md: 1rem;
+  --vw-spacing-lg: 1.25rem;
+  --vw-spacing-xl: 2rem;
 }
 
-/* One family for everything (components/font.ts says how the files are cut):
- * the first file has the characters the pages use, the second the rest of
- * the Latin letters, for a page that has one of them. */
+/* One family for everything: Archivo's width axis gives the headings and the
+ * estimate stamp their condensed, printed-form look, while the body text stays
+ * at its normal width. The first file has the characters the pages use, the
+ * second the rest of the Latin letters, which a browser downloads only for a
+ * page that has one, such as a new consulate with an "ñ" in its name.
+ *
+ * Both are cut from Google Fonts' "latin" file of Archivo with fonttools,
+ * since every visitor downloads the first one: weights 400 to 850 and widths
+ * 68% to 100% are all the site's styles use, so a style outside those needs
+ * the files cut again.
+ *
+ *   fonttools varLib.instancer latin.woff2 wght=400:850 wdth=68:100 -o cut.ttf
+ *   pyftsubset cut.ttf --flavor=woff2 --unicodes=<the unicode-range below>
+ *     --layout-features=kern,mark,mkmk,ccmp,locl,tnum,liga,rvrn */
 @font-face {
   font-family: Archivo;
   src: url("../components/fonts/archivo.woff2") format("woff2");
@@ -93,7 +98,7 @@ select {
 body {
   margin: 0;
   font-family: Archivo, "Archivo Fallback", system-ui, sans-serif;
-  font-size: var(--mantine-font-size-md);
+  font-size: var(--vw-font-size-md);
   line-height: 1.55;
   -webkit-text-size-adjust: 100%;
   background-color: var(--vw-paper);
@@ -142,7 +147,7 @@ li {
 }
 
 ::selection {
-  background-color: var(--mantine-color-stamp-1);
+  background-color: var(--vw-color-stamp-1);
   color: var(--vw-ink);
 }
 
@@ -166,14 +171,14 @@ th {
  * to read them, are all one size: small and dimmed. A chart's are its
  * <figcaption>; elsewhere they are <Text size="xs" c="dimmed">. */
 figure > figcaption {
-  margin-top: var(--mantine-spacing-xs);
-  font-size: var(--mantine-font-size-xs);
-  line-height: var(--mantine-line-height-xs);
-  color: var(--mantine-color-dimmed);
+  margin-top: var(--vw-spacing-xs);
+  font-size: var(--vw-font-size-xs);
+  line-height: var(--vw-line-height-xs);
+  color: var(--vw-dimmed);
 }
 
 figure > figcaption > details {
-  margin-top: var(--mantine-spacing-xs);
+  margin-top: var(--vw-spacing-xs);
 }
 
 figure > figcaption summary {
@@ -188,7 +193,7 @@ figure > figcaption details > p {
  * :where() keeps this from overriding a component's own link styles, such
  * as the home page's index of paths. */
 :where(main a:not([class])) {
-  color: var(--mantine-color-anchor);
+  color: var(--vw-stamp);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);

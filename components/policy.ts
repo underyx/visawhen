@@ -13,10 +13,7 @@ import { AREAS, CATEGORIES, pagePath } from "./visaBulletin";
 // above the card, and every other entry as a chip in a "Recent news:" row
 // (see PolicyBanner.tsx).
 //
-// The pages look their entries up while rendering instead of taking them as
-// props, so the file ships in the pages' scripts (a chunk the consulate pages
-// share, and the NVC page's own) rather than in the data of each of the
-// ~13,000 consulate pages. The build checks it (see api/policy.ts).
+// The build checks the file (see api/policy.ts).
 
 /** "official": the State Department has published a notice. "reported": only
  * the press or law firms report it, and the page says there is no notice. */
@@ -267,9 +264,9 @@ export function policiesFor(
 /** The entry that suspends immigrant visas for the nationals of `country`,
  * the country most of a page's immigrant visa applicants are nationals of,
  * if one does:
- * one that has started and not ended by the day it was last checked, which
- * the prerendered page can say (see hasStarted and hasEnded), and that
- * someone has re-checked lately by `today`, on the client (isUnchecked). */
+ * one that has started and not ended by the day it was last checked (see
+ * hasStarted and hasEnded), and that someone has re-checked lately by `today`
+ * (isUnchecked). */
 export function issuanceSuspensionFor(
   country: string | null,
   today: string | null = null,
@@ -290,9 +287,8 @@ export function issuanceSuspensionFor(
 }
 
 /** Whether an entry has taken effect, on or after its `start` day: by the
- * time it was last checked, which the prerendered page can say, or by
- * `today`, which only the client knows and which is null while prerendering
- * and hydrating. An entry announced ahead of time is not shown or applied
+ * time it was last checked, or by `today`, unless that is null. An entry
+ * announced ahead of time is not shown or applied
  * before it starts. */
 export function hasStarted(entry: PolicyEntry, today: string | null): boolean {
   return (
@@ -301,8 +297,7 @@ export function hasStarted(entry: PolicyEntry, today: string | null): boolean {
 }
 
 /** Whether an entry has ended, on or after its `end` day: by the time it was
- * last checked, which the prerendered page can say, or by `today`, which only
- * the client knows and which is null while prerendering and hydrating. */
+ * last checked, or by `today`, unless that is null */
 export function hasEnded(entry: PolicyEntry, today: string | null): boolean {
   if (entry.end === null) return false;
   return (
@@ -317,10 +312,8 @@ export function hasEnded(entry: PolicyEntry, today: string | null): boolean {
  * ahead (see api/policy.ts). */
 export const UNCHECKED_DAYS = 29;
 
-/** Whether an entry has gone unchecked too long (UNCHECKED_DAYS) by `today`,
- * which only the client knows: the prerendered page, served for weeks,
- * cannot tell, so it keeps every entry and the client drops the stale ones.
- * An entry that has ended cannot go out of date (its end is a fact), so it
+/** Whether an entry has gone unchecked too long (UNCHECKED_DAYS) by `today`;
+ * with null, none has. An entry that has ended cannot go out of date (its end is a fact), so it
  * stays until 60 days after its end, as the pages keep ended entries. */
 export function isUnchecked(entry: PolicyEntry, today: string | null): boolean {
   return (
@@ -331,8 +324,7 @@ export function isUnchecked(entry: PolicyEntry, today: string | null): boolean {
 }
 
 /** Whether State's tool update of `asOf` still has to be ignored under an
- * entry: while the entry applies (on the client, until `today` reaches its
- * end), and after it ends for as long as the newest update predates the end,
+ * entry: while the entry applies (until `today` reaches its end), and after it ends for as long as the newest update predates the end,
  * since that update was taken while, say, a post was scheduling nothing. */
 export function overridesUpdate(
   entry: PolicyEntry,
@@ -346,11 +338,9 @@ export function overridesUpdate(
  * queue at a post, such as a pause of all visa services there, or null. When
  * several apply (Juba is both paused and moved to a hub), the one that lasts
  * longest wins, so the card does not start showing a queue when the shorter
- * one ends. An entry counts from its start, by `today` on the client and by
- * the day it was last checked while prerendering (`today` null), and not
- * once nobody has re-checked it for UNCHECKED_DAYS, by `today`. The
- * prerendered page cannot know today's date, so an entry due to end later
- * counts there; IvScheduleCard re-checks that on the client. */
+ * one ends. An entry counts from its start, and not once nobody has
+ * re-checked it for UNCHECKED_DAYS. One that has since ended still counts;
+ * overridesUpdate, which IvScheduleCard asks, tells. */
 export function scheduleOverrideFor(
   postSlug: string,
   asOf: string,

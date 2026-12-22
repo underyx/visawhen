@@ -1,5 +1,5 @@
-import { Stack, Text } from "@mantine/core";
-import React from "react";
+import { Stack, Text } from "./ui";
+import type { RenderableProps } from "preact";
 
 // Notices and warnings open with a one- or two-sentence summary in plain
 // English, since most visitors read English as a second language; the dates,
@@ -11,7 +11,7 @@ export default function MoreDetails({
   label = "Details",
   name,
   children,
-}: React.PropsWithChildren<{
+}: RenderableProps<{
   label?: string;
   /** The toggle's name for screen readers, where several on one page share
    * the visible label: "Details: Visa services paused at this embassy". It

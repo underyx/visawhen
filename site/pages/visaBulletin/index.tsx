@@ -1,4 +1,3 @@
-import React from "react";
 import type { Dataset, WithContext } from "schema-dts";
 import {
   type BulletinChart,
@@ -26,10 +25,14 @@ import {
   pagePath,
   PRIORITY_DATE_DEFINITION,
 } from "../../../components/visaBulletin";
-import { ChoiceButtons, Choices, ChoiceSelect } from "../../Choice";
+import {
+  ChoiceButtons,
+  Choices,
+  ChoiceSelect,
+} from "../../../components/Choice";
 import { Head } from "../../context";
 import type { Page } from "../../render";
-import { Anchor, Box, Stack, Table, Text, Title } from "../../ui";
+import { Anchor, Box, Stack, Table, Text, Title } from "../../../components/ui";
 
 // The page is a chooser: the newest bulletin's two charts as tables, with
 // the switch between them right above, and what the dates mean behind one

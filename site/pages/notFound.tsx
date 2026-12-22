@@ -1,8 +1,7 @@
-import React from "react";
 import { ListRow, ListRows } from "../../components/ListRow";
 import { Head } from "../context";
 import type { Page } from "../render";
-import { Stack, Text, Title } from "../ui";
+import { Stack, Text, Title } from "../../components/ui";
 
 // What the Worker serves for every address with no page (wrangler.jsonc's
 // not_found_handling): an old link or a typo, most often from a search

@@ -1,9 +1,18 @@
-import React, { useId } from "react";
+import type {
+  AllHTMLAttributes,
+  CSSProperties,
+  ComponentChildren,
+  ComponentProps,
+  GenericEventHandler,
+  JSX,
+  Ref,
+  RenderableProps,
+} from "preact";
+import { useId } from "./ids";
 import classes from "./ui.module.css";
 
 // The site's own building blocks: text, layout, boxes and form controls, each
-// a plain element with a class from ui.module.css. They keep the names and
-// the props of the Mantine components they replaced. A page renders them
+// a plain element with a class from ui.module.css. A page renders them
 // once, at build time, and only the ones inside an island (islands.tsx) again
 // in the browser, so they hold no state.
 
@@ -55,7 +64,7 @@ interface StyleProps {
   visibleFrom?: Breakpoint;
   hiddenFrom?: Breakpoint;
   className?: string;
-  style?: React.CSSProperties;
+  style?: CSSProperties;
 }
 
 function cx(...names: (string | false | null | undefined)[]): string {
@@ -96,7 +105,8 @@ function styled<P extends StyleProps>(
   };
   const set = Object.entries(all).filter(([, value]) => value !== undefined);
   return {
-    ...rest,
+    // the rest are attributes, which Props has checked
+    ...(rest as object),
     className:
       cx(
         ...names,
@@ -106,27 +116,27 @@ function styled<P extends StyleProps>(
         className,
       ) || undefined,
     style:
-      set.length === 0
-        ? undefined
-        : (Object.fromEntries(set) as React.CSSProperties),
+      set.length === 0 ? undefined : (Object.fromEntries(set) as CSSProperties),
   };
 }
 
-type Tag = React.ElementType;
+type Tag = JSX.ElementType;
 /** A building block's own props, its style props, and any attribute of the
  * element it renders */
-type Props<P = object> = React.PropsWithChildren<
+type Props<P = object> = RenderableProps<
   P &
     StyleProps & { component?: Tag } & Omit<
-      React.AllHTMLAttributes<HTMLElement>,
+      AllHTMLAttributes<HTMLElement>,
       | "size"
       | "label"
+      | "title"
+      | "icon"
       | "onChange"
       | "data"
       | "wrap"
       | "span"
       | keyof StyleProps
-    > & { ref?: React.Ref<never> }
+    > & { ref?: Ref<never> }
 >;
 
 export function Box({ component: Component = "div", ...props }: Props) {
@@ -221,12 +231,8 @@ export function Group({
   );
 }
 
-export function Paper({
-  component: Component = "div",
-  ...props
-}: Props<{ withBorder?: boolean; mx?: number }>) {
-  const { withBorder: _, mx: __, p: ___, ...rest } = props;
-  return <Component {...styled(rest, classes.paper)} />;
+export function Paper({ component: Component = "div", ...props }: Props) {
+  return <Component {...styled(props, classes.paper)} />;
 }
 
 export function Divider() {
@@ -244,13 +250,11 @@ export function Alert({
   icon,
   title,
   children,
-  styles: _,
   ...props
 }: Props<{
   color?: string;
-  icon?: React.ReactNode;
-  title?: React.ReactNode;
-  styles?: unknown;
+  icon?: ComponentChildren;
+  title?: ComponentChildren;
 }>) {
   const id = useId();
   return (
@@ -275,17 +279,17 @@ export function Alert({
   );
 }
 
-export type AlertProps = React.ComponentProps<typeof Alert>;
+export type AlertProps = ComponentProps<typeof Alert>;
 
 /** A link that looks like a button, with an icon before its text */
 export function Button({
   component: Component = "a",
   leftSection,
-  variant: _,
-  size: __,
   children,
   ...props
-}: Props<{ leftSection?: React.ReactNode; variant?: string; size?: string }>) {
+}: Props<{
+  leftSection?: ComponentChildren;
+}>) {
   return (
     <Component {...styled(props, classes.button)}>
       {leftSection}
@@ -302,19 +306,11 @@ export function Badge({
   variant = "filled",
   color = "ink",
   children,
-  radius: _,
-  tt: __,
-  h: ___,
-  styles: ____,
   ...props
 }: Props<{
   size?: string;
   variant?: string;
   color?: string;
-  radius?: string;
-  tt?: string;
-  h?: string;
-  styles?: unknown;
 }>) {
   return (
     <Component
@@ -333,10 +329,8 @@ export function Badge({
 /** Text in which the search box's script (client/search.ts) marks what the
  * visitor typed */
 export function Highlight({
-  highlight: _,
   ...props
 }: Props<{
-  highlight?: string;
   span?: boolean;
   inherit?: boolean;
   size?: Size;
@@ -352,15 +346,15 @@ export function NavLink({
   classNames,
   ...props
 }: Props<{
-  label?: React.ReactNode;
-  rightSection?: React.ReactNode;
+  label?: ComponentChildren;
+  rightSection?: ComponentChildren;
   classNames?: { label?: string };
 }>) {
   return (
     <Component {...styled(props, classes.navLink)}>
       <div className={cx(classes.navLinkLabel, classNames?.label)}>{label}</div>
       {rightSection !== undefined && (
-        <div className={cx(classes.navLinkRight, "mantine-NavLink-section")}>
+        <div className={cx(classes.navLinkRight, "row-badge")}>
           {rightSection}
         </div>
       )}
@@ -397,7 +391,7 @@ export function Table({
           style: {
             "--cell": spacing === undefined ? undefined : `${spacing}px`,
             ...style,
-          } as React.CSSProperties,
+          } as CSSProperties,
         },
         classes.table,
         striped && classes.striped,
@@ -450,14 +444,10 @@ export function ChipRadios({
 export function TextInput({
   label,
   leftSection,
-  size: _,
-  onChange: __,
   ...props
 }: Props<{
   label: string;
-  leftSection?: React.ReactNode;
-  size?: string;
-  onChange?: unknown;
+  leftSection?: ComponentChildren;
 }>) {
   const id = useId();
   return (
@@ -473,27 +463,52 @@ export function TextInput({
   );
 }
 
-/** A drop-down list with its label */
+/** The label of a group of controls */
+export function InputLabel(props: Props) {
+  return <div {...styled(props, classes.selectLabel, classes["text-sm"])} />;
+}
+
+/** A drop-down list with its label, or an aria-label, over it, and a
+ * `description` under it */
 export function NativeSelect({
   label,
+  description,
   data,
-  size: _,
+  className,
+  size = "sm",
   visibleFrom,
   hiddenFrom,
   ...props
 }: Props<{
-  label: string;
+  label?: string;
+  description?: ComponentChildren;
   data: { value: string; label: string; disabled?: boolean }[];
-  size?: string;
-  onChange?: React.ChangeEventHandler<HTMLSelectElement>;
+  size?: "sm" | "md";
+  onChange?: GenericEventHandler<HTMLSelectElement>;
 }>) {
   const id = useId();
   return (
-    <Box visibleFrom={visibleFrom} hiddenFrom={hiddenFrom}>
-      <label className={classes.selectLabel} htmlFor={id}>
-        {label}
-      </label>
-      <select id={id} {...styled(props, classes.select)}>
+    <Box
+      visibleFrom={visibleFrom}
+      hiddenFrom={hiddenFrom}
+      className={className}
+    >
+      {label !== undefined && (
+        <label
+          className={cx(
+            classes.selectLabel,
+            size === "sm" && classes["text-sm"],
+          )}
+          htmlFor={id}
+        >
+          {label}
+        </label>
+      )}
+      <select
+        id={id}
+        aria-describedby={description ? `${id}d` : undefined}
+        {...styled(props, classes.select, size === "sm" && classes.selectSmall)}
+      >
         {data.map((option) => (
           <option
             key={option.value}
@@ -504,6 +519,11 @@ export function NativeSelect({
           </option>
         ))}
       </select>
+      {description && (
+        <div id={`${id}d`} className={classes.description}>
+          {description}
+        </div>
+      )}
     </Box>
   );
 }

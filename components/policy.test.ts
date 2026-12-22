@@ -72,7 +72,7 @@ const nvcOnly = entry({
 const entries = [juba, worldwide, nigerians, dvOnly, nvcOnly];
 
 describe("hasStarted and hasEnded", () => {
-  it("go by the day the entry was last checked while prerendering", () => {
+  it("go by the day the entry was last checked without today's date", () => {
     const announced = entry({
       id: "later",
       start: "2026-10-01",

@@ -3,16 +3,16 @@
 .estimate {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--mantine-spacing-lg);
+  gap: var(--vw-spacing-lg);
   align-items: center;
-  padding-block: var(--mantine-spacing-sm);
+  padding-block: var(--vw-spacing-sm);
 }
 
 @media (min-width: 48em) {
-  /* Mantine's sm breakpoint */
+  /* the sm breakpoint */
   .estimate {
     grid-template-columns: auto 1fr;
-    gap: calc(var(--mantine-spacing-xl) * 1.25);
+    gap: calc(var(--vw-spacing-xl) * 1.25);
   }
 }
 
@@ -52,7 +52,7 @@
 
 .stampLabel {
   font-weight: 700;
-  font-size: var(--mantine-font-size-sm);
+  font-size: var(--vw-font-size-sm);
   line-height: 1.2;
 }
 
@@ -70,7 +70,7 @@
 
 .stampFoot {
   font-weight: 600;
-  font-size: var(--mantine-font-size-sm);
+  font-size: var(--vw-font-size-sm);
   line-height: 1.2;
 }
 

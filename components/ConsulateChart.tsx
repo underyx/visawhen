@@ -2,8 +2,8 @@ import { type IssuancesRow, type VisaType } from "../api/consulates";
 import { formatCount, formatMonth } from "./consulates";
 import { ISSUANCE_STATISTICS_URLS } from "./links";
 
-import { Paper } from "@mantine/core";
-import { useState } from "react";
+import { Paper } from "./ui";
+import { useState } from "preact/hooks";
 import {
   ChartHeader,
   columnPath,
@@ -23,7 +23,7 @@ const SOURCES: Record<VisaType, { kind: string; url: string }> = {
   NIV: { kind: "nonimmigrant", url: ISSUANCE_STATISTICS_URLS.NIV },
 };
 
-/** Mantine's blue.7: 4.2:1 against the white of the chart, where bars need
+/** The blue is 4.2:1 against the white of the chart, where bars need
  * 3:1 */
 const BAR_COLOR = "#1c7ed6";
 const SERIES_NAME = "Visas issued per month";
@@ -97,7 +97,7 @@ export default function ConsulateChart({
       : [],
   );
   return (
-    <Paper withBorder p="md" mx={0} component="figure">
+    <Paper component="figure">
       <ChartHeader
         title={SERIES_NAME}
         range={

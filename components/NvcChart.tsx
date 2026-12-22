@@ -8,8 +8,8 @@ import {
 import { NVC_TIMEFRAMES_URL } from "./links";
 import { type Gap, gaps, readings } from "./nvcReview";
 
-import { Paper } from "@mantine/core";
-import { useState } from "react";
+import { Paper } from "./ui";
+import { useState } from "preact/hooks";
 import {
   ChartHeader,
   DASHES,
@@ -42,7 +42,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-/** Mantine's blue.7: 4.2:1 against the white of the chart, where lines need
+/** The blue is 4.2:1 against the white of the chart, where lines need
  * 3:1 */
 const LINE_COLOR = "#1c7ed6";
 
@@ -159,7 +159,7 @@ export default function NvcChart({ id, series }: Props) {
   const xs = points.map(({ date }) => x(new Date(date)));
   const xTicks = dateTicks(start, end, x);
   return (
-    <Paper withBorder p="md" mx={0} component="figure">
+    <Paper component="figure">
       <ChartHeader
         title={TITLES[id]}
         range={
@@ -202,8 +202,8 @@ export default function NvcChart({ id, series }: Props) {
                     x2={x(new Date(gap.to[0]))}
                     y2={y(gap.to[1])}
                     stroke={LINE_COLOR}
-                    strokeWidth={2}
-                    strokeDasharray={DASHES}
+                    stroke-width={2}
+                    stroke-dasharray={DASHES}
                   />
                 ),
             )}

@@ -1,8 +1,8 @@
-import React from "react";
-import { DiscordFooterLine } from "../components/DiscordUpdates";
-import { DiscordIcon } from "../components/icons";
-import { DISCORD_URL } from "../components/links";
-import nav from "../components/Navbar.module.css";
+import type { RenderableProps } from "preact";
+import { DiscordFooterLine } from "./DiscordUpdates";
+import { DiscordIcon } from "./icons";
+import { DISCORD_URL } from "./links";
+import nav from "./Navbar.module.css";
 import classes from "./Layout.module.css";
 import { Anchor, Text } from "./ui";
 
@@ -118,7 +118,7 @@ function Footer() {
 export default function Layout({
   path,
   children,
-}: React.PropsWithChildren<{ path: string }>) {
+}: RenderableProps<{ path: string }>) {
   return (
     <>
       <Header path={path} />

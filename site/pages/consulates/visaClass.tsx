@@ -1,4 +1,3 @@
-import React from "react";
 import {
   getIvSchedule,
   getIvScheduleAsOf,
@@ -43,7 +42,15 @@ import {
 } from "../../../components/policy";
 import { POST_COUNTRIES } from "../../../api/searchTerms";
 import { ChevronLeftIcon } from "../../../components/icons";
-import { Alert, Anchor, Button, Group, Stack, Text, Title } from "../../ui";
+import {
+  Alert,
+  Anchor,
+  Button,
+  Group,
+  Stack,
+  Text,
+  Title,
+} from "../../../components/ui";
 import { Head, useToday } from "../../context";
 import { ConsulateChart } from "../../islands";
 import type { Page } from "../../render";
@@ -460,18 +467,11 @@ function ConsulateStats({
         ]}
       />
       <Group gap="xs" style={{ alignSelf: "flex-start" }}>
-        <Button
-          variant="outline"
-          href="/consulates"
-          size="xs"
-          leftSection={<ChevronLeftIcon />}
-        >
+        <Button href="/consulates" leftSection={<ChevronLeftIcon />}>
           Change consulate
         </Button>
         <Button
-          variant="outline"
           href={`/consulates/${postSlug}`}
-          size="xs"
           leftSection={<ChevronLeftIcon />}
         >
           Change visa class
@@ -496,7 +496,7 @@ function ConsulateStats({
       )}
       {inactivity !== null && (
         // role="note": a standing statement, which screen readers should not
-        // announce on load as they do Mantine's default role="alert"
+        // announce on load as they would a role="alert"
         <Alert role="note" color="gray">
           {inactivity}
         </Alert>

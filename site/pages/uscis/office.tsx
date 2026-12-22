@@ -1,5 +1,4 @@
 import { ChevronLeftIcon } from "../../../components/icons";
-import React from "react";
 import {
   getActiveForms,
   getActiveOffices,
@@ -53,11 +52,24 @@ import MoreDetails from "../../../components/MoreDetails";
 import { PolicyNews } from "../../../components/PolicyBanner";
 import { breadcrumbs } from "../../../components/structuredData";
 import TemporaryNotice from "../../../components/TemporaryNotice";
-import { ChoiceChips, Choices, ChosenText, chosenRow } from "../../Choice";
+import {
+  ChoiceChips,
+  Choices,
+  ChosenText,
+  chosenRow,
+} from "../../../components/Choice";
 import { Head } from "../../context";
 import { OutcomesChart, WaitChart } from "../../islands";
 import type { Page } from "../../render";
-import { Anchor, Button, Group, Stack, Table, Text, Title } from "../../ui";
+import {
+  Anchor,
+  Button,
+  Group,
+  Stack,
+  Table,
+  Text,
+  Title,
+} from "../../../components/ui";
 
 /** How the field offices' piles compare with the national range, where they
  * are much longer than it suggests (fieldOfficeCaveat). */
@@ -715,20 +727,10 @@ function OfficePage({
         ]}
       />
       <Group gap="xs" style={{ alignSelf: "flex-start" }}>
-        <Button
-          variant="outline"
-          href="/uscis"
-          size="xs"
-          leftSection={<ChevronLeftIcon />}
-        >
+        <Button href="/uscis" leftSection={<ChevronLeftIcon />}>
           Change form
         </Button>
-        <Button
-          variant="outline"
-          href={formPath}
-          size="xs"
-          leftSection={<ChevronLeftIcon />}
-        >
+        <Button href={formPath} leftSection={<ChevronLeftIcon />}>
           Change office
         </Button>
       </Group>

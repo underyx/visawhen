@@ -1,4 +1,4 @@
-import React from "react";
+import type { ComponentChildren, RenderableProps } from "preact";
 import {
   getIvScheduleAsOf,
   getIvScheduleSource,
@@ -25,7 +25,7 @@ import {
 } from "../../components/visaBulletin";
 import { Head } from "../context";
 import type { Page } from "../render";
-import { Anchor, Stack, Table, Text, Title } from "../ui";
+import { Anchor, Stack, Table, Text, Title } from "../../components/ui";
 
 interface Props {
   /** "Apr–Jun 2026" */
@@ -70,7 +70,7 @@ async function getProps(): Promise<Props> {
   };
 }
 
-function Source({ href, children }: React.PropsWithChildren<{ href: string }>) {
+function Source({ href, children }: RenderableProps<{ href: string }>) {
   return (
     <Anchor href={href} target="_blank" rel="noopener">
       {children}
@@ -99,7 +99,7 @@ function About({
     data: string;
     /** The section the row's numbers are in, or null for the notices */
     href: string | null;
-    source: React.ReactNode;
+    source: ComponentChildren;
     schedule: string;
     newest: string;
   }[] = [

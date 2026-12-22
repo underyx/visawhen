@@ -379,7 +379,7 @@ export function cutoffDirection(from: Cutoff, to: Cutoff): number {
   return Math.sign(rank(to) - rank(from));
 }
 
-/** The change line under a cutoff figure (Stat): its text and its Mantine
+/** The change line under a cutoff figure (Stat): its text and its
  * colour (signs and colours: signedChange in components/dates.ts). A date
  * moves forward or back: the line says "+1 month since Sep" or "−3 months
  * since Sep", or "same as in Sep". A move of under half a month would round

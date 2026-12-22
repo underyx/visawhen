@@ -98,6 +98,7 @@ const DATA: TimelineData = {
         ["2026-04-02", "2025-11"],
         ["2026-10-07", "2026-02"],
       ],
+      disruption: null,
     },
     {
       slug: "london",
@@ -107,6 +108,7 @@ const DATA: TimelineData = {
         ["2026-04-02", "2026-04"],
         ["2026-10-07", "2026-10"],
       ],
+      disruption: null,
     },
     {
       slug: "stuck",
@@ -116,6 +118,7 @@ const DATA: TimelineData = {
         ["2025-11-12", "2025-01"],
         ["2026-10-07", "2024-12"],
       ],
+      disruption: null,
     },
   ],
   ivAsOf: "2026-10-07",
@@ -755,6 +758,7 @@ describe("queuePace", () => {
         name: "New",
         country: null,
         history: [["2026-10-07", "2026-02"]],
+        disruption: null,
       }),
       null,
     );
@@ -767,6 +771,7 @@ describe("queuePace", () => {
           ["2025-11-12", "2025-08"],
           ["2026-10-07", null],
         ],
+        disruption: null,
       }),
       null,
     );

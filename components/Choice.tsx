@@ -1,5 +1,5 @@
-import React from "react";
-import { OutOfView, scriptUrls } from "./context";
+import type { CSSProperties, ComponentChildren } from "preact";
+import { OutOfView, scriptUrls } from "../site/context";
 import { ChipRadios, NativeSelect, SegmentedControl } from "./ui";
 
 // The parts of a page that have one version per option of a control, such as
@@ -24,7 +24,7 @@ export function ChoiceButtons({
   options,
   chosen = options[0].value,
   ...props
-}: ControlProps & { style?: React.CSSProperties; visibleFrom?: "sm" }) {
+}: ControlProps & { style?: CSSProperties; visibleFrom?: "sm" }) {
   return (
     <>
       <SegmentedControl
@@ -71,6 +71,7 @@ export function ChoiceSelect({
         label={label}
         data={options}
         data-choose={name}
+        size="md"
         {...props}
       />
       <Script />
@@ -93,7 +94,7 @@ export function Choices<T extends { key: string }>({
   chosen?: string;
   /** Whether they are part of a line of text */
   inline?: boolean;
-  children: (option: T) => React.ReactNode;
+  children: (option: T) => ComponentChildren;
 }) {
   if (options.length === 1) return <>{children(options[0])}</>;
   const Element = inline ? "span" : "div";

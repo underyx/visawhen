@@ -1,6 +1,5 @@
-import React from "react";
-import type { MonthlyNumbers } from "../components/monthlyNumbers";
-import { formatCount } from "../components/uscis";
+import type { MonthlyNumbers } from "./monthlyNumbers";
+import { formatCount } from "./uscis";
 import { Anchor, Stack, Table, Text } from "./ui";
 
 /** The last few months of a form's numbers, the newest first, under the

@@ -1,5 +1,4 @@
-import { Alert, type AlertProps, VisuallyHidden } from "@mantine/core";
-import React from "react";
+import { Alert, type AlertProps, VisuallyHidden } from "./ui";
 import { HourglassIcon } from "./icons";
 
 /** What the hourglass stands for, for screen readers and as its tooltip */

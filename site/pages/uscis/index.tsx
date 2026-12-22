@@ -1,5 +1,4 @@
 import { sortBy } from "../../../components/sortBy";
-import React from "react";
 import { getActiveForms, getData, newestQuarter } from "../../../api/uscis";
 import {
   categoryRanges,
@@ -26,8 +25,8 @@ import {
 import { FORM_SEARCH_TERMS } from "../../../api/searchTerms";
 import { Head } from "../../context";
 import type { Page } from "../../render";
-import { SearchBox } from "../../SearchBox";
-import { Anchor, Highlight, Stack, Text, Title } from "../../ui";
+import { SearchBox } from "../../../components/SearchBox";
+import { Anchor, Highlight, Stack, Text, Title } from "../../../components/ui";
 
 interface FormSummary {
   slug: string;
@@ -222,13 +221,13 @@ function Forms({ forms, latestLabel, totalPending }: Props) {
                     <CodeLabel
                       code={form}
                       name={aka ?? title}
-                      term=""
+
                       note={
                         // by office: the pages with a list of offices
                         aka === null && officeCount === 0 ? undefined : (
                           <>
                             {aka !== null && (
-                              <Highlight highlight="" component="span" inherit>
+                              <Highlight component="span" inherit>
                                 {title}
                               </Highlight>
                             )}

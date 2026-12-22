@@ -1,6 +1,5 @@
-import { Anchor, Stack, Text } from "@mantine/core";
-import Link from "next/link";
-import React from "react";
+import { Anchor, Stack, Text } from "./ui";
+import type { ComponentChildren } from "preact";
 import {
   type CategoryRange,
   PRIORITY_DATE_CUTOFFS,
@@ -18,7 +17,7 @@ import { ChipRow, NoteChip } from "./NoteChip";
 
 interface Case {
   label: string;
-  note: React.ReactNode;
+  note: ComponentChildren;
 }
 
 /** A category of the page, for the chip on who is in each */
@@ -96,7 +95,6 @@ export function uscisCases({
                 "The wait depends on your priority date."}{" "}
               See{" "}
               <Anchor
-                component={Link}
                 href={PRIORITY_DATE_CUTOFFS[range.key] ?? "/visa-bulletin"}
               >
                 today&rsquo;s cutoff dates

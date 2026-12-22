@@ -41,6 +41,7 @@ import {
   newestMonth,
 } from "../components/visaBulletin";
 import { daysBetween } from "../components/dates";
+import { scheduleOverrideFor } from "../components/policy";
 import type {
   BulletinOptions,
   OfficeOption,
@@ -145,15 +146,23 @@ function officeOptions(
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-async function postQueues(): Promise<PostQueue[]> {
+async function postQueues(today: string): Promise<PostQueue[]> {
   const posts = await getIvScheduleHistory("relative");
   return posts
-    .map(({ slug, name, history }) => ({
-      slug,
-      name,
-      country: POST_COUNTRIES[slug] ?? null,
-      history,
-    }))
+    .map(({ slug, name, history }) => {
+      const [asOf] = history[history.length - 1];
+      const override = scheduleOverrideFor(slug, asOf, today);
+      return {
+        slug,
+        name,
+        country: POST_COUNTRIES[slug] ?? null,
+        history,
+        disruption: override && {
+          label: override.label,
+          summary: override.summary,
+        },
+      };
+    })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -264,8 +273,11 @@ export async function getPathSummaryData(
   };
 }
 
-/** Everything a path's page needs, and nothing another path's would */
-export async function getTimelineData(path: PathSpec): Promise<TimelineData> {
+/** Everything a path's page needs on a day, and nothing another path's would */
+export async function getTimelineData(
+  path: PathSpec,
+  today: string,
+): Promise<TimelineData> {
   const uscis = await getUscis();
   const newest = newestQuarter(uscis);
   const period = uscis.periods.find(({ quarter }) => quarter === newest);
@@ -281,7 +293,7 @@ export async function getTimelineData(path: PathSpec): Promise<TimelineData> {
     quarterLabel: period === undefined ? "" : quarterLabel(period),
     ...pathRanges(uscis, path),
     nvc,
-    posts: path.inputs.includes("consulate") ? await postQueues() : null,
+    posts: path.inputs.includes("consulate") ? await postQueues(today) : null,
     ivAsOf: path.inputs.includes("consulate")
       ? await getIvScheduleAsOf()
       : null,

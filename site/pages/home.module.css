@@ -1,7 +1,7 @@
 /* No padding above: the H1 sits where every other page's does under the
  * header, so that the first path's figures come as high as they can */
 .hero {
-  padding-block: 0 var(--mantine-spacing-md);
+  padding-block: 0 var(--vw-spacing-md);
   max-width: 44rem;
 }
 
@@ -13,15 +13,15 @@
 }
 
 .lead {
-  margin-top: var(--mantine-spacing-md);
-  font-size: var(--mantine-font-size-lg);
+  margin-top: var(--vw-spacing-md);
+  font-size: var(--vw-font-size-lg);
   line-height: 1.45;
   max-width: 38rem;
 }
 
 /* The section pages, for people who want the numbers without a path */
 .sections {
-  margin-top: calc(var(--mantine-spacing-xl) * 1.25);
+  margin-top: calc(var(--vw-spacing-xl) * 1.25);
   max-width: 44rem;
 }
 
@@ -31,17 +31,17 @@
   margin: 0;
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--mantine-spacing-sm) var(--mantine-spacing-xl);
+  gap: var(--vw-spacing-sm) var(--vw-spacing-xl);
 }
 
 @media (min-width: 48em) {
-  /* Mantine's sm breakpoint */
+  /* the sm breakpoint */
   .sectionList {
     grid-template-columns: 1fr 1fr;
   }
 }
 
 .footnote {
-  margin-top: calc(var(--mantine-spacing-xl) * 1.25);
+  margin-top: calc(var(--vw-spacing-xl) * 1.25);
   max-width: 62ch;
 }

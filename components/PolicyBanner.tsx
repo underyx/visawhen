@@ -1,16 +1,8 @@
 import { sortBy } from "./sortBy";
-import {
-  Alert,
-  Anchor,
-  Badge,
-  Divider,
-  Group,
-  Stack,
-  Text,
-} from "@mantine/core";
-import React from "react";
+import { Alert, Anchor, Badge, Divider, Group, Stack, Text } from "./ui";
+import { Fragment } from "preact";
 import { daysBetween, formatShortDate } from "./dates";
-import { useToday } from "./Freshness";
+import { useToday } from "../site/context";
 import MoreDetails from "./MoreDetails";
 import { ChipRow, NoteChip } from "./NoteChip";
 import {
@@ -34,13 +26,9 @@ import {
 /** How long an entry stays up after it ends */
 const SHOW_ENDED_DAYS = 60;
 
-/** Whether an entry ended so long ago that it is no longer shown: by today
- * on the client, and by the day it was last checked while prerendering. */
-function hasExpired(entry: PolicyEntry, today: string | null): boolean {
-  return (
-    entry.end !== null &&
-    daysBetween(entry.end, today ?? entry.lastChecked) > SHOW_ENDED_DAYS
-  );
+/** Whether an entry ended so long ago that it is no longer shown */
+function hasExpired(entry: PolicyEntry, today: string): boolean {
+  return entry.end !== null && daysBetween(entry.end, today) > SHOW_ENDED_DAYS;
 }
 
 /** An entry's body, its sources and the day it was last checked */
@@ -56,12 +44,12 @@ function EntryBody({ entry }: { entry: PolicyEntry }) {
       <Text size="sm">
         {entry.sources.length === 1 ? "Source" : "Sources"}:{" "}
         {entry.sources.map((source, index) => (
-          <React.Fragment key={source.url}>
+          <Fragment key={source.url}>
             {index > 0 && "; "}
             <Anchor href={source.url} target="_blank" rel="noopener noreferrer">
               {source.label}
             </Anchor>
-          </React.Fragment>
+          </Fragment>
         ))}
         .
       </Text>
@@ -81,18 +69,9 @@ function EntryDetails({
   open = false,
 }: {
   entry: PolicyEntry;
-  today: string | null;
+  today: string;
   open?: boolean;
 }) {
-  // The badges wrap instead of cutting their text short on narrow screens,
-  // their lines starting on the left like the text under them.
-  const badgeProps = {
-    tt: "none",
-    maw: "100%",
-    h: "auto",
-    radius: "sm",
-    styles: { label: { whiteSpace: "normal", textAlign: "left" } },
-  } as const;
   // Everything here is in the body colour, not dimmed. Links keep the site's
   // violet, which is 7.1:1 on the highlighter yellow of an official notice.
   return (
@@ -100,12 +79,12 @@ function EntryDetails({
       {(entry.status === "reported" || entry.end !== null) && (
         <Group gap="xs">
           {entry.status === "reported" && (
-            <Badge {...badgeProps} variant="filled" color="ink">
+            <Badge maw="100%" variant="filled" color="ink">
               News reports only; no State Department notice
             </Badge>
           )}
           {entry.end !== null && (
-            <Badge {...badgeProps} variant="default">
+            <Badge maw="100%" variant="default">
               {hasEnded(entry, today) ? "Ended" : "Ends"}{" "}
               {formatShortDate(entry.end)}
             </Badge>
@@ -147,9 +126,6 @@ type Props = ConsulatePageProps | OtherPageProps;
 
 /** The entries a page shows now, and today's date, which decides it. */
 function useShownEntries({ consulate, immigrant, page }: Props) {
-  // The prerendered page is served for weeks, so which entries have started,
-  // have expired or have gone unchecked too long is decided on the client
-  // only.
   const today = useToday();
   const shown = policiesFor({ consulate, page, immigrant }).filter(
     (entry) =>
@@ -171,14 +147,13 @@ export function PolicyNotices(props: ConsulatePageProps) {
     <>
       {notices.map((entry) => (
         // role="region", labelled by the title: a standing notice, which
-        // screen readers should not announce on load as they do Mantine's
-        // default role="alert"
+        // screen readers should not announce on load as they would
+        // a role="alert"
         <Alert
           key={entry.id}
           role="region"
           color={entry.status === "official" ? "orange" : "gray"}
           title={entry.title}
-          styles={{ title: { color: "var(--mantine-color-text)" } }}
         >
           <EntryDetails entry={entry} today={today} />
         </Alert>

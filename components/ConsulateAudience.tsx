@@ -1,6 +1,4 @@
-import { Anchor, Text } from "@mantine/core";
-import Link from "next/link";
-import React from "react";
+import { Anchor, Text } from "./ui";
 import { ChipRow, NoteChip } from "./NoteChip";
 
 // Who a post's interview months are for: a chip for each kind of case the
@@ -44,10 +42,8 @@ export default function ConsulateAudience({
         <Text size="sm">
           Family preference (F1&ndash;F4) and employment (EB) cases also need a
           current priority date in the{" "}
-          <Anchor component={Link} href="/visa-bulletin">
-            Visa Bulletin
-          </Anchor>{" "}
-          before NVC schedules the interview.
+          <Anchor href="/visa-bulletin">Visa Bulletin</Anchor> before NVC
+          schedules the interview.
         </Text>
       </NoteChip>
       <NoteChip label="K visas">
@@ -58,8 +54,6 @@ export default function ConsulateAudience({
             <>
               {" "}
               See{" "}
-              {/* Plain anchor: the class page's _next/data JSON is not
-                  deployed (see the note in components/ListRow.tsx) */}
               <Anchor href={`/consulates/${postSlug}/k1`}>
                 {postName}&rsquo;s K1 page
               </Anchor>{" "}

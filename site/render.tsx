@@ -1,11 +1,10 @@
 import "./site.css";
 import { render as renderToString } from "preact-render-to-string";
 import { createElement, type VNode } from "preact";
-import React from "react";
 import { Head, type HeadProps, setSite, takeHead } from "./context";
 import { escapeScript } from "./islands";
-import Layout from "./Layout";
-import { NoteChip } from "./NoteChip";
+import Layout from "../components/Layout";
+import { NoteChip } from "../components/NoteChip";
 import * as aboutPage from "./pages/about";
 import * as consulatePages from "./pages/consulates";
 import * as consulatePage from "./pages/consulates/post";
@@ -13,6 +12,7 @@ import * as consulateClassPages from "./pages/consulates/visaClass";
 import * as homePage from "./pages/home";
 import * as notFoundPage from "./pages/notFound";
 import * as nvcPage from "./pages/nvc";
+import * as timelinePages from "./pages/timeline";
 import * as uscisPage from "./pages/uscis";
 import * as uscisFormPages from "./pages/uscis/form";
 import * as uscisOfficePages from "./pages/uscis/office";
@@ -26,7 +26,7 @@ import * as visaBulletinAreaPages from "./pages/visaBulletin/area";
 export interface Page {
   /** Its address without the site's, "/consulates/london" */
   path: string;
-  render: () => Promise<React.ReactElement>;
+  render: () => Promise<VNode>;
 }
 
 /** Every module of pages, each with a pages() that lists them */
@@ -35,6 +35,7 @@ const MODULES: { pages: () => Promise<Page[]> }[] = [
   consulatePage,
   consulateClassPages,
   homePage,
+  timelinePages,
   uscisPage,
   uscisFormPages,
   uscisOfficePages,
@@ -53,7 +54,7 @@ export { setSite };
 
 /** For site.test.ts, whose components must come from the same bundle */
 export const testing = {
-  h: createElement as unknown as typeof React.createElement,
+  h: createElement,
   Head,
   NoteChip,
 };

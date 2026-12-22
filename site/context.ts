@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext } from "preact";
 import type { Thing, WithContext } from "schema-dts";
 
 // What the pages need to know from the build, and the build from the pages.
@@ -39,12 +39,13 @@ export const OutOfView = createContext(false);
  * published at least once a day (.github/workflows/daily_publish.yml), so
  * what a page says by it, such as that a notice has ended, is at most a day
  * or so late.
- *
- * A function rather than a constant, and named as a hook, for the components
- * that call it in the browser too. */
-export function useToday(): string {
+ */
+export function getToday(): string {
   return getSite().today;
 }
+
+/** The same, named as the hook the components call */
+export const useToday = getToday;
 
 /** What goes in a page's <head> */
 export interface HeadProps {

@@ -1,6 +1,5 @@
-import React from "react";
-import { SearchIcon } from "../components/icons";
-import { scriptUrls } from "./context";
+import { SearchIcon } from "./icons";
+import { scriptUrls } from "../site/context";
 import { TextInput } from "./ui";
 
 // A list page's search box. client/search.ts filters the page's lists

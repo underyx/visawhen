@@ -12,8 +12,8 @@
   // straight from the asset store and are not billed as Worker invocations.
   "assets": {
     "directory": "./out",
-    // /nvc -> out/nvc.html and /nvc/ redirects to /nvc, matching the Next.js
-    // export layout (no trailingSlash). The Worker redirects with a 307, and
+    // /nvc -> out/nvc.html and /nvc/ redirects to /nvc, matching the
+    // links on the site. The Worker redirects with a 307, and
     // redirects /nvc.html and /index.html too; nothing links to those forms.
     "html_handling": "auto-trailing-slash",
     // Serve out/404.html with a 404 status for unknown paths.

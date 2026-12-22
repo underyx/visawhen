@@ -1,9 +1,9 @@
-import type { SVGProps } from "react";
+import type { SVGAttributes } from "preact";
 
 // The handful of icons the site uses, as inline SVG. They inherit the text
 // colour and size (1em) of wherever they are placed, so they need no CSS of
 // their own — which is what the previous icon library depended on.
-type IconProps = SVGProps<SVGSVGElement>;
+type IconProps = SVGAttributes<SVGSVGElement>;
 
 function StrokeIcon({ children, ...props }: IconProps) {
   return (
@@ -14,9 +14,9 @@ function StrokeIcon({ children, ...props }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      stroke-width={2.5}
+      stroke-linecap="round"
+      stroke-linejoin="round"
       aria-hidden="true"
       focusable="false"
       {...props}
