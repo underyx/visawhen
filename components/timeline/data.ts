@@ -1,0 +1,70 @@
+import type { NvcSeries } from "../../api/nvc";
+import type { CategoryRange } from "../estimate";
+import type { Movement } from "../visaBulletin";
+
+// The data a path page needs, assembled by api/timeline.ts.
+
+export interface PostQueue {
+  slug: string;
+  name: string;
+  /** "Philippines", or null */
+  country: string | null;
+  /** The month of documentarily complete cases NVC was scheduling most
+   * interviews for at the post, for spouses, children and parents of US
+   * citizens, in each of State's updates we have, oldest first: the update's
+   * date and the month, "2026-02", or null where State gave N/A */
+  history: [asOf: string, month: string | null][];
+}
+
+export interface OfficeOption {
+  slug: string;
+  /** "San Francisco, CA" */
+  name: string;
+  /** How the office's backlog compares with the field offices' together (or
+   * the country's), by the office page's rule (compareClearing); null when
+   * the office page gives no verdict */
+  verdict: "longer" | "shorter" | "close" | null;
+}
+
+/** The change line under a cutoff (cutoffChange): its text and colour */
+export interface CutoffChange {
+  text: string;
+  color: string;
+}
+
+export interface BulletinCell {
+  /** The newest bulletin's Final Action Date and Date for Filing */
+  final: string;
+  filing: string;
+  /** How each moved since the bulletin before; null when there is no
+   * bulletin before, or the chart gives the line no cutoff of its own */
+  finalChange: CutoffChange | null;
+  filingChange: CutoffChange | null;
+  /** How far the Final Action Date moved in the last 12 and 60 months */
+  year: Movement | null;
+  fiveYears: Movement | null;
+}
+
+export interface BulletinOptions {
+  /** The newest bulletin's month, "2026-10" */
+  month: string;
+  categories: { key: string; slug: string; name: string; who: string }[];
+  areas: { key: string; slug: string; name: string }[];
+  /** By category key, then area key */
+  cells: Record<string, Record<string, BulletinCell>>;
+}
+
+export interface TimelineData {
+  /** The quarter of USCIS's medians, "Apr–Jun 2026" */
+  quarterLabel: string;
+  /** By "form/category" */
+  ranges: Record<string, CategoryRange>;
+  /** NVC's newest readings, enough of them for the /nvc page's range */
+  nvc: { creation: NvcSeries; review: NvcSeries } | null;
+  /** The posts in State's tool, with the date of its newest update */
+  posts: PostQueue[] | null;
+  ivAsOf: string | null;
+  /** The field offices of the path's office form, if any */
+  offices: OfficeOption[] | null;
+  bulletin: BulletinOptions | null;
+}

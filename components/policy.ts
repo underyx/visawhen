@@ -126,7 +126,7 @@ export const POLICY_ENTRIES = policyData.entries as PolicyEntry[];
 
 /** The pages other than the consulate pages that show a news row, the only
  * values `scope.pages` may take (the build checks it, see api/policy.ts).
- * The timeline paths are spelled out: timeline.ts imports this module. */
+ * The timeline paths are spelled out: the modules in timeline/ import this one. */
 export const POLICY_PAGES = [
   "/nvc",
   "/uscis/i-485",
