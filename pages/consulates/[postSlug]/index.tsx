@@ -35,6 +35,7 @@ import {
   IV_POSTS_ELSEWHERE,
   type IvSchedule,
   monthsBehind,
+  NVC_NONIMMIGRANT_CLASSES,
   summarizeInactivity,
   summarizeIvPostElsewhere,
 } from "../../../components/consulates";
@@ -45,7 +46,13 @@ import IvScheduleCard, {
   listsPostAsCurrent,
   showsSuspension,
 } from "../../../components/IvScheduleCard";
-import { ListItem, ListRow, ListRows } from "../../../components/ListRow";
+import {
+  CodeLabel,
+  ListItem,
+  ListRow,
+  ListRows,
+  RowFigure,
+} from "../../../components/ListRow";
 import { PolicyNews, PolicyNotices } from "../../../components/PolicyBanner";
 import { breadcrumbList } from "../../../components/structuredData";
 import {
@@ -61,11 +68,8 @@ import SearchStatus from "../../../components/SearchStatus";
 import { POST_COUNTRIES } from "../../../api/searchTerms";
 import {
   Alert,
-  Badge,
   Box,
   Button,
-  Group,
-  Highlight,
   Stack,
   Text,
   TextInput,
@@ -207,6 +211,37 @@ export default function ConsulateSelect({
   );
   const neverIssuedVisas = filteredVisas.filter(
     ({ visaClassSlug }) => !availableVisaClassesSet.has(visaClassSlug),
+  );
+
+  // The immigrant classes, and the K visas, whose holders come to settle too,
+  // before the temporary ones: a post issues far more of the latter, so by
+  // count alone crew and tourist visas led the list.
+  const isSettled = ({ visaClassSlug, visaType }: VisaClassRow) =>
+    visaType === "IV" || NVC_NONIMMIGRANT_CLASSES.includes(visaClassSlug);
+  const settled = issuedVisas.filter(isSettled);
+  const temporary = issuedVisas.filter((row) => !isSettled(row));
+  const searching = term.trim() !== "";
+  const classRows = (rows: VisaClassRow[]) => (
+    <ListRows>
+      {rows.map(({ visaClass, visaClassSlug, description }) => (
+        <ListRow
+          key={visaClassSlug}
+          href={`/consulates/${postSlug}/${visaClassSlug}`}
+          hardNavigation
+          coded
+          rightSection={
+            <RowFigure
+              value={formatMonthlyRate(
+                (recentMap.get(visaClassSlug) ?? 0) / 12,
+              )}
+            />
+          }
+          label={
+            <CodeLabel code={visaClass} name={description ?? ""} term={term} />
+          }
+        />
+      ))}
+    </ListRows>
   );
 
   const canonicalUrl = `https://visawhen.com/consulates/${postSlug}`;
@@ -366,7 +401,7 @@ export default function ConsulateSelect({
       >
         Change consulate
       </Button>
-      <Box>
+      <Stack gap="xs">
         <Title order={1}>{postName}</Title>
         {/* The country alone: its other names (POST_COUNTRIES) are for the
             list's search box. The data's date goes here, not in the card
@@ -383,7 +418,7 @@ export default function ConsulateSelect({
             <>Visas issued, in the State Department&rsquo;s own figures.</>
           )}
         </Text>
-      </Box>
+      </Stack>
       {inactivity !== null && (
         // role="note": a standing statement, which screen readers should not
         // announce on load as they do Mantine's default role="alert"
@@ -448,47 +483,40 @@ export default function ConsulateSelect({
         />
       </div>
       <Text size="xs" c="dimmed">
-        Badges: visas issued per month, {formatMonth(recentWindow.from)} &ndash;{" "}
-        {formatMonth(recentWindow.to)}.
+        On the right: visas issued per month, {formatMonth(recentWindow.from)}{" "}
+        &ndash; {formatMonth(recentWindow.to)}.
       </Text>
-      {issuedVisas.length > 0 && (
-        <ListRows>
-          {issuedVisas.map(({ visaClass, visaClassSlug, description }) => (
-            <ListRow
-              key={visaClassSlug}
-              href={`/consulates/${postSlug}/${visaClassSlug}`}
-              hardNavigation
-              rightSection={
-                <Badge
-                  size="lg"
-                  radius="sm"
-                  variant="outline"
-                  color="gray"
-                  tt="none"
-                  fw={500}
-                >
-                  {formatMonthlyRate((recentMap.get(visaClassSlug) ?? 0) / 12)}
-                </Badge>
-              }
-              label={
-                <Group gap="xs">
-                  <Badge size="lg" radius="sm" color="ink" variant="light">
-                    <Highlight highlight={term}>{visaClass}</Highlight>
-                  </Badge>
-                  <Highlight highlight={term}>{description ?? ""}</Highlight>
-                </Group>
-              }
-            />
-          ))}
-        </ListRows>
+      {settled.length > 0 && (
+        <Stack gap="sm">
+          <Title order={3}>Immigrant and fianc&eacute;(e) visas</Title>
+          {classRows(settled)}
+        </Stack>
       )}
+      {temporary.length > 0 &&
+        (settled.length > 0 ? (
+          // Collapsed until searched, but in the page: most visitors come
+          // for an immigrant visa, and a post can have fifty of these.
+          <details open={searching || undefined}>
+            <Text component="summary" style={{ cursor: "pointer" }}>
+              {temporary.length} temporary visa{" "}
+              {temporary.length === 1 ? "class" : "classes"}: visitor, student,
+              work and others
+            </Text>
+            <Box mt="sm">{classRows(temporary)}</Box>
+          </details>
+        ) : (
+          <Stack gap="sm">
+            <Title order={3}>Temporary visas</Title>
+            {classRows(temporary)}
+          </Stack>
+        ))}
       {neverIssuedVisas.length > 0 && (
         // Collapsed unless the search finds some of them. They have no page,
         // so they are text, not links.
-        <details open={term.trim() !== "" || undefined}>
+        <details open={searching || undefined}>
           <Text component="summary" style={{ cursor: "pointer" }}>
-            {term.trim() === ""
-              ? `${neverIssuedVisas.length} visa classes`
+            {!searching
+              ? `${neverIssuedVisas.length} more visa classes`
               : `${neverIssuedVisas.length} matching visa ${
                   neverIssuedVisas.length === 1 ? "class" : "classes"
                 }`}{" "}
@@ -502,19 +530,12 @@ export default function ConsulateSelect({
                   <ListItem
                     key={visaClassSlug}
                     label={
-                      <Group gap="xs">
-                        <Badge
-                          size="lg"
-                          radius="sm"
-                          color="gray"
-                          variant="outline"
-                        >
-                          <Highlight highlight={term}>{visaClass}</Highlight>
-                        </Badge>
-                        <Highlight highlight={term}>
-                          {description ?? ""}
-                        </Highlight>
-                      </Group>
+                      <CodeLabel
+                        code={visaClass}
+                        name={description ?? ""}
+                        term={term}
+                        quiet
+                      />
                     }
                   />
                 ),

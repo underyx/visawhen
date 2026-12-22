@@ -30,7 +30,7 @@ const monthDayFormatter = new Intl.DateTimeFormat("en-US", {
 });
 
 /** The average length of a month in days. */
-const MONTH_DAYS = 30.44;
+export const MONTH_DAYS = 30.44;
 
 /** Whole days from one ISO date to another: ("2026-07-13", "2026-09-24") is
  * 73, and it is negative when `to` is the earlier one. */

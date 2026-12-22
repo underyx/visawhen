@@ -1,6 +1,5 @@
 import {
   Anchor,
-  Box,
   SegmentedControl,
   Stack,
   Table,
@@ -179,14 +178,14 @@ export default function VisaBulletinIndex({
         />
       </Head>
       <Stack gap="sm">
-        <Box>
+        <Stack gap="xs">
           <Title order={1}>{TITLE}</Title>
           <Text size="lg">
             The State Department&rsquo;s own monthly cutoff dates, by category
             and country of birth (not citizenship). Newest:{" "}
             {formatBulletinMonth(month)}.
           </Text>
-        </Box>
+        </Stack>
         <Stack gap="xs">
           <SegmentedControl
             value={chartKey}

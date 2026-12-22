@@ -172,12 +172,12 @@ export default function About({
           The footer already says the site is independent and not legal
           advice, so the text under the table says only what that means
           for a visitor's own case. */}
-      <Box>
+      <Stack gap="xs">
         <Title order={1}>{TITLE}</Title>
         <Text size="lg">
           Each source, how often it updates, and the newest data here.
         </Text>
-      </Box>
+      </Stack>
       <Table.ScrollContainer minWidth={640} className="vw-sticky-column">
         <Table striped withTableBorder>
           <Table.Thead>

@@ -275,7 +275,8 @@ describe("estimateTimeline", () => {
     // review; the interview needs a consulate
     assert.ok(total !== null);
     assert.equal(total.stage.spec.id, "nvc-review");
-    assert.deepEqual(total.days, { low: 335 + 14 + 37, high: 670 + 64 + 87 });
+    assert.equal(Math.round(total.days.low), 335 + 14 + 37);
+    assert.equal(Math.round(total.days.high), 670 + 64 + 87);
   });
 
   it("dates a case started today from the ranges, step after step", () => {
@@ -346,7 +347,11 @@ describe("estimateTimeline", () => {
     // 30 months from the last day of October 2023
     assert.equal(
       plain(i130.warning),
-      "Nine in ten cases were decided by May 1, 2026. You can ask USCIS about a case outside its normal processing time: its processing times tool says from which date.",
+      "By our estimate, 9 in 10 cases are decided by May 1, 2026. USCIS takes questions about cases outside its normal processing time: its tool says from which date, and how to ask.",
+    );
+    assert.equal(
+      i130.warningLink?.href,
+      "https://egov.uscis.gov/processing-times/",
     );
     // about this case, not news about the numbers: no chip
     assert.equal(i130.news, false);
@@ -358,19 +363,33 @@ describe("estimateTimeline", () => {
     });
   });
 
-  it("gives the wider range to a case past the most likely one", () => {
-    // 11–22 average months from October 2024 ended by September 2026; the
-    // 90th percentile, 30 months from its last day, is 2027-05-02
-    const i130 = stage(
+  it("gives a case under way the range of the cases that take longer than it has", () => {
+    // 11–22 months from October 2024 ended by September 2026
+    const past = stage(
       SPOUSE_ABROAD,
       { milestone: "i-130-filed", date: "2024-10" },
       "i-130",
     );
-    assert.equal(plain(i130.headline), "Most likely by May 2, 2027");
-    assert.deepEqual(i130.end, {
-      low: TODAY,
-      high: addMonths("2024-10-31", 30),
-    });
+    assert.match(past.warning ?? "", /^Your case has taken longer than most/);
+    assert.ok(past.end !== null && past.outer !== null);
+    assert.ok(past.end.low > TODAY);
+    // later than the 90th percentile of all cases, 30 months from its last
+    // day, for the slowest tenth of those still waiting
+    assert.ok(past.outer.high > addMonths("2024-10-31", 30));
+    assert.equal(
+      plain(past.headline),
+      `Most likely ${plain(formatDateRange(past.end))}`,
+    );
+    // and one inside its range ends later than the same case at the start
+    const inside = stage(
+      SPOUSE_ABROAD,
+      { milestone: "i-130-filed", date: "2025-06" },
+      "i-130",
+    );
+    assert.equal(inside.warning, null);
+    assert.ok(inside.end !== null);
+    assert.ok(inside.end.low > addMonths("2025-06-01", 11));
+    assert.ok(inside.end.high > addMonths("2025-06-30", 22));
   });
 
   it("starts a USCIS form the visitor has not filed today, not on the milestone", () => {

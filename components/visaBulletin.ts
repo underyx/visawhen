@@ -3,7 +3,12 @@ import type {
   Cutoff,
   VisaBulletinData,
 } from "../api/visaBulletin";
-import { daysBetween, formatMonthYear, signedChange } from "./dates";
+import {
+  daysBetween,
+  formatMonthYear,
+  MONTH_DAYS,
+  signedChange,
+} from "./dates";
 
 // The Visa Bulletin pages' categories and chargeability areas, their names in
 // plain English, and the arithmetic on cutoff dates. The keys are the ones
@@ -286,8 +291,6 @@ export function addMonthsToMonth(month: string, months: number): string {
     "0",
   )}`;
 }
-
-const MONTH_DAYS = 30.44;
 
 /** Whole months from one date to another, rounded; negative when `to` is
  * earlier */
