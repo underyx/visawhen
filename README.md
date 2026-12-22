@@ -47,8 +47,8 @@ bun data/nvc/main.ts
 bun data/uscis/forms.ts                          # add --offline to reparse the cached reports only
 bun data/uscis/monthly.ts                        # or --from-file report.csv --url https://www.uscis.gov/...
 bun data/consulates/visa_issuances.ts                   # writes dump/; --offline reads the downloaded PDFs only
-bun data/consulates/iv_schedule.ts --fetch   # or --from-file page.html, for a page saved from a browser
-bun data/visa_bulletin/bulletin.ts   # or --from-file page.html --month 2026-10
+bun data/consulates/iv_schedule.ts --fetch   # or --search, or --from-file page.html, for a page saved from a browser
+bun data/visa_bulletin/bulletin.ts   # or --search, or --from-file page.html --month 2026-10
 ```
 
 ### Where the State Department data comes from
@@ -57,7 +57,10 @@ travel.state.gov sits behind Cloudflare, which answers scripts with a 403 challe
 
 1. the page on travel.state.gov;
 2. the same path on adoption.state.gov, which serves the same pages and PDFs without Cloudflare in front of it. It is not advertised and could go away, which is why it is not the first choice;
-3. the Wayback Machine: the NVC and interview-queue scrapers look for captures of the page on either host, the issuance script for captures of the travel.state.gov listing page only.
+3. the Wayback Machine: the NVC and interview-queue scrapers look for captures of the page on either host, the issuance script for captures of the travel.state.gov listing page only;
+4. Google's search results, through serper.dev (`data/lib/search.ts`), for the NVC timeframes, the interview queues and the Visa Bulletins. Google may read State's site, and the text under a search result quotes the page around the words that were searched for, so enough searches give a whole table. This needs the `SERPER_API_KEY` secret and costs credits, about 150 for an interview-queue update and up to 120 for a bulletin. A table is added only when every row was found and no two results disagree; the last few rows of a bulletin may come from a law firm's copy of it, once State's words bear out the rest of that copy. The issuance PDFs hold too many rows for this.
+
+Since November 2026, State blocks the first two and the archive's crawler as well, so the fourth is the one that works.
 
 They identify themselves with the user agent `visawhen-bot (+https://github.com/underyx/visawhen)`. Every reading is keyed by the date on the page itself ("As of 21-Sep-26", "Last Updated: September 23, 2026"), and a date already in the data is never overwritten, so a stale copy cannot replace newer data. After a run that added data, the NVC and interview-queue scrapers ask the Wayback Machine to capture the pages (Save Page Now), so the last fallback has something to fall back to; only then, not after every fetch, since the NVC workflow runs about 30 times on a Monday and an unchanged page needs no new capture. uscis.gov blocks scripts too; `forms.ts` and `monthly.ts` fall back to the Wayback Machine. See the docstring at the top of each script for the details.
 

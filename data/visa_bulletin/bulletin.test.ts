@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { addMonths, bulletinPath, parsePage, parseValue } from "./bulletin";
+import { addMonths, bulletinPath, parsePage } from "./bulletin";
+import { parseValue } from "./charts";
 
 describe("parseValue", () => {
   it("reads C, U and dates with two-digit years", () => {

@@ -135,7 +135,7 @@ function ivSchedule(): Freshness {
       "State updates its IV Scheduling Status Tool about monthly, so the data counts as stale once the " +
       "newest snapshot is more than 45 days old; the consulate pages warn about it from then on too.",
     where:
-      "The scraper is `data/consulates/iv_schedule.ts --fetch`, run by the " +
+      "The scraper is `data/consulates/iv_schedule.ts` (`--fetch`, then `--search`), run by the " +
       `[Update NVC and interview-queue data](${REPOSITORY_URL}/actions/workflows/nvc_update_schedule.yml) workflow. If the ` +
       "[tool](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/iv-wait-times.html) " +
       "has a newer update, the log says why it was not added; the page can also be saved from a browser and " +
@@ -219,7 +219,7 @@ function visaBulletin(): Freshness {
       `as stale once ${due} is more than 7 days past without the bulletin for that month; the ` +
       "Visa Bulletin pages warn about it from then on too.",
     where:
-      "The scraper is `data/visa_bulletin/bulletin.ts`, run by the " +
+      "The scraper is `data/visa_bulletin/bulletin.ts --search`, run by the " +
       `[Update Visa Bulletin data](${REPOSITORY_URL}/actions/workflows/visa_bulletin_update_schedule.yml) workflow. ` +
       "If State's [Visa Bulletin page](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) " +
       "lists a newer bulletin, the log says why it was not added; the page can also be saved from a browser and " +
