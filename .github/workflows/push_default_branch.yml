@@ -21,17 +21,10 @@ jobs:
     with:
       ref: ${{ github.sha }}
 
-  build:
-    uses: ./.github/workflows/build.yml
+  publish:
+    uses: ./.github/workflows/publish.yml
     with:
       ref: ${{ github.sha }}
-
-  deploy:
-    uses: ./.github/workflows/deploy.yml
-    needs: [build]
-    if: needs.build.result == 'success'
-    with:
-      artifact-name: ${{ needs.build.outputs.artifact-name }}
     secrets:
       cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

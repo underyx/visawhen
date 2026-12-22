@@ -1,0 +1,39 @@
+# Build one commit and put it live: the end of the push workflow and of every
+# workflow that commits data.
+name: Publish
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to publish
+        required: true
+        type: string
+    secrets:
+      cloudflare-api-token:
+        required: true
+      cloudflare-account-id:
+        required: true
+
+permissions:
+  contents: read
+
+# A data workflow also publishes what it committed when one of its scripts
+# failed. A failure earlier in the run skips jobs that do not say otherwise,
+# hence !cancelled().
+jobs:
+  build:
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ inputs.ref }}
+
+  deploy:
+    uses: ./.github/workflows/deploy.yml
+    needs: [build]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    with:
+      artifact-name: ${{ needs.build.outputs.artifact-name }}
+    secrets:
+      cloudflare-api-token: ${{ secrets.cloudflare-api-token }}
+      cloudflare-account-id: ${{ secrets.cloudflare-account-id }}

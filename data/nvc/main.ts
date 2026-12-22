@@ -11,13 +11,14 @@
 //    reading, when no live page parses or the one that does is more than a
 //    week old.
 // 4. With --search, Google's search results for the page on travel.state.gov,
-//    when none of the above had anything new and a new weekly reading is due.
+//    when none of the above had anything new and a new weekly reading is due,
+//    or one of the three is missing from the newest update.
 //    Google may crawl the page, and the short text it shows under a result
 //    quotes the sentence that was searched for, so one search per timeframe
 //    reads all three (data/lib/search.ts). The searches need SERPER_API_KEY
 //    and each costs one credit, so the first one alone decides
 //    whether Google's copy is newer than data.json, and nothing is searched
-//    while the newest reading is less than a week old.
+//    while all three have a reading less than a week old.
 //
 //     bun data/nvc/main.ts                        # the sources above, 1 to 3
 //     bun data/nvc/main.ts --search               # 1 to 4
@@ -186,6 +187,18 @@ const latestAsOf = (data: Data) =>
     .sort()
     .at(-1)!;
 
+const newestOf = (data: Data, name: TimeframeName) =>
+  Object.keys(data[name]).sort().at(-1)!;
+
+/** The timeframes a search could add to: those with no reading from the last
+ * week, and any that the newest update's reading is missing for. */
+export const timeframesDue = (data: Data) =>
+  TIMEFRAMES.filter(
+    (name) =>
+      newestOf(data, name) < latestAsOf(data) ||
+      daysSince(newestOf(data, name)) >= SEARCH_MIN_AGE_DAYS,
+  );
+
 const daysSince = (date: string) =>
   Math.floor((Date.parse(isoDate(new Date())) - Date.parse(date)) / DAY_MS);
 
@@ -288,15 +301,16 @@ async function searchSnippet(name: TimeframeName): Promise<string | null> {
   );
 }
 
-/** Merge what Google's search results quote from State's page. Returns
- * [changed, why nothing changed]. */
+/** Merge what Google's search results quote from State's page for the
+ * timeframes in names. Returns [changed, why nothing changed]. */
 export async function fetchSearch(
   data: Data,
   search: (name: TimeframeName) => Promise<string | null> = searchSnippet,
+  names: TimeframeName[] = TIMEFRAMES,
 ): Promise<[boolean, string]> {
-  const newest = latestAsOf(data);
+  const newest = newestOf(data, names[0]);
   const found: Parsed = {};
-  for (const name of TIMEFRAMES) {
+  for (const name of names) {
     const snippet = await search(name);
     if (snippet === null) return [false, "the search did not answer"];
     const reading = parsePage(snippet)[name];
@@ -311,10 +325,7 @@ export async function fetchSearch(
       found[name] = reading;
     }
     // One search is enough to see that Google has nothing new
-    if (
-      name === TIMEFRAMES[0] &&
-      (reading === undefined || reading[0] <= newest)
-    ) {
+    if (name === names[0] && (reading === undefined || reading[0] <= newest)) {
       return [
         false,
         reading === undefined
@@ -323,7 +334,7 @@ export async function fetchSearch(
       ];
     }
   }
-  const missing = TIMEFRAMES.filter((name) => !(name in found));
+  const missing = names.filter((name) => !(name in found));
   if (missing.length > 0) {
     console.log(
       `::warning::Google's search results quoted no ${missing.join(", ")} sentence; ` +
@@ -459,15 +470,12 @@ async function main(): Promise<number> {
     reason = reason ? `${reason}; ${waybackReason}` : waybackReason;
   }
   // The last resort, and one that costs search credits: only when asked to,
-  // and only when a new weekly reading is due.
-  if (
-    values.search &&
-    !changed &&
-    daysSince(latestAsOf(data)) >= SEARCH_MIN_AGE_DAYS
-  ) {
+  // and only for the timeframes a reading is due for.
+  const due = timeframesDue(data);
+  if (values.search && !changed && due.length > 0) {
     console.log("Nothing new so far; asking Google's search results");
     const [searchChanged, searchReason] = canSearch()
-      ? await fetchSearch(data)
+      ? await fetchSearch(data, searchSnippet, due)
       : ([false, "SERPER_API_KEY is not set, so no search"] as const);
     changed = searchChanged;
     reason = `${reason}; ${searchReason}`;

@@ -55,6 +55,10 @@ export function get(
   });
 }
 
+/** Waits for waybackGet() to outlast an outage of a few minutes: 5 s, then
+ * twice as long before each attempt. */
+export const doublingBackoff = (attempt: number) => 5000 * 2 ** (attempt - 1);
+
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
@@ -178,31 +182,36 @@ export async function cdx(
 /** Ask the Wayback Machine to capture url now, so that the fallback has
  * something to fall back to; the capture's timestamp, or null. Best effort:
  * a failure is a warning. */
-export async function savePageNow(url: string): Promise<string | null> {
-  let response: Response;
-  try {
-    response = await get(`https://web.archive.org/save/${url}`, {
-      timeoutMs: SAVE_TIMEOUT_MS,
-      redirect: "manual",
-    });
-    await response.arrayBuffer();
-  } catch (error) {
+export async function savePageNow(
+  url: string,
+  attempts = 1,
+): Promise<string | null> {
+  let reason = "";
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    if (attempt > 1) await sleep(doublingBackoff(attempt - 1));
+    try {
+      const response = await get(`https://web.archive.org/save/${url}`, {
+        timeoutMs: SAVE_TIMEOUT_MS,
+        redirect: "manual",
+      });
+      await response.arrayBuffer();
+      const location =
+        response.headers.get("Location") ||
+        response.headers.get("Content-Location") ||
+        response.url;
+      const match = /\/web\/(\d{14})/.exec(location);
+      if ([200, 302].includes(response.status) && match !== null) {
+        console.log(`Save Page Now captured ${url} as ${match[1]}`);
+        return match[1];
+      }
+      reason = `HTTP ${response.status}`;
+    } catch (error) {
+      reason = errorMessage(error);
+    }
     console.log(
-      `::warning::Save Page Now failed for ${url}: ${errorMessage(error)}`,
+      `Save Page Now attempt ${attempt}/${attempts} failed (${reason}): ${url}`,
     );
-    return null;
   }
-  const location =
-    response.headers.get("Location") ||
-    response.headers.get("Content-Location") ||
-    "";
-  const match = /\/web\/(\d{14})/.exec(location);
-  if (![200, 302].includes(response.status) || match === null) {
-    console.log(
-      `::warning::Save Page Now did not capture ${url} (HTTP ${response.status})`,
-    );
-    return null;
-  }
-  console.log(`Save Page Now captured ${url} as ${match[1]}`);
-  return match[1];
+  console.log(`::warning::Save Page Now did not capture ${url} (${reason})`);
+  return null;
 }

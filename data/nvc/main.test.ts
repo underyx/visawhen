@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { fetchSearch, parseDate, parsePage } from "./main";
+import { fetchSearch, parseDate, parsePage, timeframesDue } from "./main";
 
 describe("parseDate", () => {
   it("reads State's day-month-year dates", () => {
@@ -72,6 +72,36 @@ describe("fetchSearch", () => {
       review: { "2026-10-26": 69, "2026-11-09": 70 },
       inquiry: { "2026-10-26": 10, "2026-11-09": 7 },
     });
+  });
+
+  it("fills in a timeframe that the newest update is missing", async () => {
+    const data = {
+      ...dataAsOf("2026-11-09"),
+      review: { "2026-10-26": 69 } as Record<string, number>,
+    };
+    const asked: string[] = [];
+    const search = async (name: keyof typeof snippets) => {
+      asked.push(name);
+      return snippets[name];
+    };
+    const [changed] = await fetchSearch(data, search, ["review"]);
+    assert.equal(changed, true);
+    assert.deepEqual(asked, ["review"]);
+    assert.deepEqual(data.review, { "2026-10-26": 69, "2026-11-09": 70 });
+  });
+
+  it("knows which timeframes are due", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    assert.deepEqual(timeframesDue(dataAsOf(today)), []);
+    assert.deepEqual(timeframesDue(dataAsOf("2026-10-26")), [
+      "creation",
+      "review",
+      "inquiry",
+    ]);
+    assert.deepEqual(
+      timeframesDue({ ...dataAsOf(today), review: { "2026-10-26": 69 } }),
+      ["review"],
+    );
   });
 
   it("stops after one search when Google has nothing new", async () => {

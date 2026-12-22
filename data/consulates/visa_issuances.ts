@@ -29,9 +29,11 @@
 // 3. The Wayback Machine: its newest capture of the listing page, and its
 //    captures of the PDFs.
 //
-// When no source lists the PDFs, this changes nothing and exits 0, so the
+// When no source lists the PDFs, or the Wayback Machine's index is down when
+// a new one is needed from it, this changes nothing and exits 0, so the
 // workflow has nothing to commit instead of failing or writing a partial
-// dataset. A PDF that is listed but cannot be downloaded fails the run.
+// dataset (data/freshness.ts reports data that stays old). Any other PDF that
+// is listed but cannot be downloaded fails the run.
 import {
   existsSync,
   mkdirSync,
@@ -43,8 +45,23 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { getDocumentProxy } from "unpdf";
 import { decodeText, parseCsv } from "../lib/csv";
-import { attr, find, findAll, hasClass, parseHtml, text } from "../lib/html";
-import { errorMessage, get, sleep, withParams } from "../lib/http";
+import {
+  attr,
+  find,
+  findAll,
+  hasClass,
+  parseHtml,
+  text,
+  urljoin,
+} from "../lib/html";
+import {
+  cdx,
+  doublingBackoff,
+  errorMessage,
+  get,
+  waybackGet,
+  waybackUrl,
+} from "../lib/http";
 
 const HERE = import.meta.dir;
 const PDFS_DIR = join(HERE, "pdfs");
@@ -52,9 +69,8 @@ const DUMP_DIR = process.env.CONSULATES_DUMP_DIR ?? join(HERE, "dump");
 
 const TRAVEL_STATE_GOV = "https://travel.state.gov";
 const STATE_MIRROR = "https://adoption.state.gov";
-const WAYBACK = "https://web.archive.org";
 const CDX_TIMEOUT_MS = 30_000;
-const WAYBACK_ATTEMPTS = 5;
+const PATIENCE = { attempts: 5, backoffMs: doublingBackoff };
 // Downloads at a time from the Wayback Machine, which throttles more
 const WAYBACK_DOWNLOADS = 4;
 const DIRECT_DOWNLOADS = 8;
@@ -65,33 +81,6 @@ const NIV_LISTING_PATH =
   "/content/travel/en/legal/visa-law0/visa-statistics/nonimmigrant-visa-statistics/monthly-nonimmigrant-visa-issuances.html";
 
 // --- fetching -----------------------------------------------------------------
-
-/** GET a web.archive.org URL, retrying on the archive's frequent 429/5xx
- * hiccups and timeouts; throws when every attempt failed. */
-async function fetchWayback(
-  url: string,
-  options: { params?: Record<string, string>; timeoutMs?: number } = {},
-): Promise<Uint8Array> {
-  const fullUrl = withParams(url, options.params);
-  for (let attempt = 0; attempt < WAYBACK_ATTEMPTS; attempt++) {
-    let reason: string;
-    try {
-      const response = await get(fullUrl, { timeoutMs: options.timeoutMs });
-      const body = new Uint8Array(await response.arrayBuffer());
-      if (response.status === 200) return body;
-      reason = `HTTP ${response.status}`;
-    } catch (error) {
-      reason = errorMessage(error);
-    }
-    console.log(
-      `wayback attempt ${attempt + 1}/${WAYBACK_ATTEMPTS} failed (${reason}): ${fullUrl}`,
-    );
-    if (attempt < WAYBACK_ATTEMPTS - 1) await sleep(5000 * 2 ** attempt);
-  }
-  throw new Error(
-    `Wayback Machine did not serve ${fullUrl} after ${WAYBACK_ATTEMPTS} attempts`,
-  );
-}
 
 /** Scheme-less, unquoted, lowercased URL, for matching listing links to CDX
  * rows. */
@@ -111,24 +100,19 @@ export function normalizeUrl(url: string): string {
 type Captures = Map<string, [timestamp: string, original: string]>;
 
 /** The newest HTTP 200 capture of every URL matching the pattern (a `*`
- * wildcard may end it), by normalizeUrl(). */
+ * wildcard may end it), by normalizeUrl(); null when the Wayback Machine's
+ * index did not answer, which it may not do for days. */
 async function waybackCaptures(
   urlPattern: string,
   extra: Record<string, string> = {},
-): Promise<Captures> {
-  const body = await fetchWayback(`${WAYBACK}/cdx/search/cdx`, {
-    params: {
-      url: urlPattern.replace(/^[a-z]+:\/\//i, ""),
-      output: "json",
-      fl: "timestamp,original",
-      filter: "statuscode:200",
-      ...extra,
-    },
-    timeoutMs: CDX_TIMEOUT_MS,
-  });
-  const answer = new TextDecoder().decode(body);
+): Promise<Captures | null> {
+  const rows = await cdx(
+    urlPattern,
+    { fl: "timestamp,original", filter: "statuscode:200", ...extra },
+    { ...PATIENCE, timeoutMs: CDX_TIMEOUT_MS },
+  );
+  if (rows === null) return null;
   const captures: Captures = new Map();
-  const rows = answer.trim() ? (JSON.parse(answer) as string[][]).slice(1) : [];
   for (const [timestamp, original] of rows) {
     const key = normalizeUrl(original);
     const known = captures.get(key);
@@ -136,18 +120,6 @@ async function waybackCaptures(
       captures.set(key, [timestamp, original]);
   }
   return captures;
-}
-
-const captureUrl = (timestamp: string, original: string) =>
-  `${WAYBACK}/web/${timestamp}id_/${original}`;
-
-/** href resolved against base, as Python's urljoin() does it for these
- * links: an absolute URL or path is taken as it is. */
-function urljoin(base: string, href: string): string {
-  if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return href;
-  if (href.startsWith("//")) return `${new URL(base).protocol}${href}`;
-  if (href.startsWith("/")) return `${new URL(base).origin}${href}`;
-  return new URL(href, base).href;
 }
 
 interface PdfLink {
@@ -204,16 +176,13 @@ async function listPdfs(
   console.log(`trying the Wayback Machine for ${path}`);
   const url = `${TRAVEL_STATE_GOV}${path}`;
   const captures = await waybackCaptures(url, { limit: "-1" });
-  if (captures.size === 0) return [[], status, null];
+  if (captures === null || captures.size === 0) return [[], status, null];
   const [timestamp, original] = [...captures.values()]
     .sort(([a, b], [c, d]) => (a === c ? (b < d ? -1 : 1) : a < c ? -1 : 1))
     .at(-1)!;
-  const links = pdfLinks(
-    url,
-    new TextDecoder().decode(
-      await fetchWayback(captureUrl(timestamp, original)),
-    ),
-  );
+  const page = await waybackGet(waybackUrl(timestamp, original), PATIENCE);
+  if (page === null) return [[], status, null];
+  const links = pdfLinks(url, page.text);
   console.log(
     `using Wayback capture ${timestamp} of ${path}: ${links.length} PDF links`,
   );
@@ -287,8 +256,11 @@ async function downloadPdf(
         `${url} is listed but has no Wayback capture; refusing to build a dataset with holes`,
       );
     }
-    source = captureUrl(...capture);
-    content = await fetchWayback(source);
+    source = waybackUrl(...capture);
+    const response = await waybackGet(source, PATIENCE);
+    if (response === null)
+      throw new Error(`the Wayback Machine did not serve ${source}`);
+    content = response.body;
   } else {
     const response = await get(url);
     content = new Uint8Array(await response.arrayBuffer());
@@ -825,8 +797,14 @@ async function main(): Promise<number> {
         for (const directory of new Set(
           [...urls.values()].map((url) => url.slice(0, url.lastIndexOf("/"))),
         )) {
-          for (const [key, capture] of await waybackCaptures(`${directory}/*`))
-            captures.set(key, capture);
+          const found = await waybackCaptures(`${directory}/*`);
+          if (found === null) {
+            console.log(
+              `::warning::the Wayback Machine's index is down, so ${missing.join(", ")} cannot be downloaded; leaving existing data unchanged`,
+            );
+            return 0;
+          }
+          for (const [key, capture] of found) captures.set(key, capture);
         }
         console.log(
           `${captures.size} files are available from the Wayback Machine`,

@@ -97,3 +97,13 @@ export function strippedText(node: Node): string {
     .filter(Boolean)
     .join(" ");
 }
+
+/** href resolved against base, as Python's urljoin() does it for the links on
+ * State's and USCIS's pages: an absolute URL or path is taken as it is, with
+ * no re-encoding. */
+export function urljoin(base: string, href: string): string {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return href;
+  if (href.startsWith("//")) return `${new URL(base).protocol}${href}`;
+  if (href.startsWith("/")) return `${new URL(base).origin}${href}`;
+  return new URL(href, base).href;
+}
