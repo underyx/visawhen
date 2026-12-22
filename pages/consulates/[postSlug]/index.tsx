@@ -41,6 +41,7 @@ import {
 } from "../../../components/consulates";
 import TimelineLink from "../../../components/TimelineLink";
 import ConsulateAudience from "../../../components/ConsulateAudience";
+import DiscordUpdates from "../../../components/DiscordUpdates";
 import IvScheduleCard, {
   describeRelativeQueue,
   listsPostAsCurrent,
@@ -449,6 +450,9 @@ export default function ConsulateSelect({
               }
         }
       />
+      {showsMonths && (
+        <DiscordUpdates when="when consulates’ interview months change" />
+      )}
       {showsMonths && relativeCutoff !== null && (
         <TimelineLink post={{ slug: postSlug, name: postName }} />
       )}
