@@ -27,14 +27,12 @@ on:
 # token template has all three).
 #
 # The Worker redirects /nvc/, /nvc.html and /index.html with a 307; no link on
-# the site or entry in the sitemap uses those forms. It does not have the
-# consulate pages' /_next/data JSON (public/.assetsignore), which is why links
-# to those pages load them in full (components/ListRow.tsx).
+# the site or entry in the sitemap uses those forms.
 #
 # HTML and /_next/data JSON must not be cached past a deploy (see
 # public/_headers). Until late September 2026 a cache rule on the zone kept
 # them in Cloudflare's cache for over 100 minutes on visawhen.com; it has been
-# deleted. Keep any cache rule on the zone to /_next/static/*.
+# deleted. Keep any cache rule on the zone to /static/* and /_next/static/*.
 
 jobs:
   deploy:
@@ -108,14 +106,12 @@ jobs:
         working-directory: deploy-tools
         run: bun install --frozen-lockfile --ignore-scripts
 
-      # Workers static assets allow 20,000 files per version. public/.assetsignore
-      # keeps the per-page _next/data/*/consulates/ payloads out of the upload;
-      # fail early (rather than half-way through the upload) if what is left
-      # gets close to the limit.
+      # Workers static assets allow 20,000 files per version; fail early
+      # (rather than half-way through the upload) when the site gets close.
       - name: Check asset count
         if: steps.live.outputs.newer != 'true'
         run: |
-          count=$(find out -type f ! -path 'out/_next/data/*/consulates/*' | wc -l)
+          count=$(find out -type f | wc -l)
           echo "$count files to upload (limit 20000, guard 19000)"
           if [ "$count" -ge 19000 ]; then
             echo "::error::$count files would be uploaded to Cloudflare; the limit is 20000"

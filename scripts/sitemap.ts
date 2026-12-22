@@ -1,5 +1,5 @@
 // Writes out/sitemap.xml (an index), out/sitemap-<n>.xml and out/robots.txt
-// after `next build` has exported the site to out/ (`bun run build`). Every
+// after the site has been built into out/ (`bun run build`). Every
 // exported page is listed, except 404.html and the pages that ask search
 // engines not to index them; each with the day its data last changed.
 import { execFileSync } from "node:child_process";

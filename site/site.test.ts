@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { before, describe, it } from "node:test";
+import { type Bundle, bundle } from "./bundle";
+
+let built: Bundle;
+
+/** A page's HTML, given what it renders */
+function render(element: () => unknown): Promise<string> {
+  return built.renderer.renderPage(
+    { path: "/test", render: async () => element() as never },
+    built.shell,
+  );
+}
+
+before(async () => {
+  built = await bundle();
+  built.renderer.setSite({ today: "2026-12-22", scripts: built.scripts });
+});
+
+describe("a page", () => {
+  it("escapes what its head says", async () => {
+    const { h, Head } = built.renderer.testing;
+    const html = await render(() =>
+      h(Head, {
+        title: 'A & B <"C">',
+        path: "/test",
+        jsonLd: [
+          {
+            "@context": "https://schema.org",
+            "@type": "Thing",
+            name: "</script>",
+          },
+        ],
+      }),
+    );
+    assert.ok(html.includes("<title>A &amp; B &lt;&quot;C&quot;&gt;</title>"));
+    assert.ok(html.includes('"name":"\\u003c/script>"'));
+    assert.ok(
+      html.includes('<link rel="canonical" href="https://visawhen.com/test">'),
+    );
+    assert.ok(!html.includes("noindex"));
+  });
+
+  it("fails without a head", async () => {
+    await assert.rejects(
+      render(() => null),
+      /no <Head>/,
+    );
+  });
+
+  it("holds each note next to its chip, closed", async () => {
+    const { h, Head, NoteChip } = built.renderer.testing;
+    const html = await render(() => [
+      h(Head, { title: "Notes" }),
+      h(NoteChip, { label: "One" }, "First"),
+      h(NoteChip, { label: "Two" }, "Second"),
+    ]);
+    const chips = [...html.matchAll(/data-note="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    assert.equal(new Set(chips).size, 2);
+    for (const id of chips)
+      assert.match(html, new RegExp(`<div id="${id}"[^>]* hidden`));
+  });
+});
+
+describe("the bundle", () => {
+  it("has the styles, the fonts they name and the page's script", () => {
+    const { css, script, font } = built.shell;
+    assert.ok(!css.includes("../"), "every address in the styles is final");
+    for (const [, name] of css.matchAll(/\/static\/([\w.-]+)/g))
+      assert.ok(built.files.has(name), `${name} is served`);
+    assert.ok(css.includes(font));
+    assert.ok(!script.includes("</script"));
+  });
+
+  it("serves every script a page can ask for", () => {
+    for (const url of Object.values(built.scripts).flat())
+      assert.ok(built.files.has(url.replace("/static/", "")), url);
+  });
+});

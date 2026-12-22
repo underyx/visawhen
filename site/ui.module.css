@@ -1,0 +1,387 @@
+/* The look of the site's building blocks (ui.tsx). Pages and components
+ * style theirs in files of their own, which come after this one and win. */
+.text {
+  margin: 0;
+  font-size: var(--mantine-font-size-md);
+  line-height: 1.55;
+  font-weight: 400;
+}
+.inherit {
+  margin: 0;
+}
+.text-xs {
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--mantine-line-height-xs);
+}
+.text-sm {
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.5;
+}
+.text-lg {
+  font-size: var(--mantine-font-size-lg);
+  line-height: 1.4;
+}
+.text-xl {
+  font-size: clamp(1.3125rem, 1.1rem + 1vw, 1.625rem);
+  line-height: 1.3;
+}
+.fz-sm {
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* Headings are set condensed, like the printed headings of a form. */
+.title {
+  margin: 0;
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.h1 {
+  font-size: clamp(2.125rem, 1.4rem + 3vw, 3.25rem);
+  line-height: 1.02;
+}
+.h2 {
+  font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.0625rem);
+  line-height: 1.1;
+}
+.h3 {
+  font-size: 1.3125rem;
+  line-height: 1.2;
+}
+.h4 {
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+.h5 {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.grow > * {
+  flex: 1;
+}
+.gap-2 {
+  gap: 2px;
+}
+.gap-6 {
+  gap: 6px;
+}
+.gap-8 {
+  gap: 8px;
+}
+.gap-xs {
+  gap: 0.625rem;
+}
+.gap-sm {
+  gap: 0.75rem;
+}
+.gap-md {
+  gap: 1rem;
+}
+.gap-lg {
+  gap: 1.25rem;
+}
+.gap-xl {
+  gap: 2rem;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 35.99em) {
+  .from-xs {
+    display: none;
+  }
+}
+@media (max-width: 47.99em) {
+  .from-sm {
+    display: none;
+  }
+}
+@media (max-width: 61.99em) {
+  .from-md {
+    display: none;
+  }
+}
+@media (min-width: 48em) {
+  .to-sm {
+    display: none;
+  }
+}
+@media (min-width: 62em) {
+  .to-md {
+    display: none;
+  }
+}
+
+/* Links keep a quieter underline until hovered, so that paragraphs full of
+ * links still read as text. */
+.anchor {
+  color: var(--vw-stamp);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.anchor:hover {
+  text-decoration-color: currentColor;
+}
+
+.paper {
+  margin-inline: 0;
+  padding: 1rem;
+  border: 1px solid #dee2e6;
+  border-radius: 3px;
+  background: #fff;
+}
+.divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid #dee2e6;
+}
+
+/* A notice is a slip on the page: a rule of ink down its left edge. The
+ * yellow and orange ones read as a highlighter over the page rather than a
+ * warning box. */
+.alert {
+  display: flex;
+  padding: 1rem;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-left: 4px solid var(--vw-ink);
+  border-radius: 3px;
+  background: #fff;
+  font-size: var(--mantine-font-size-sm);
+}
+.highlighted {
+  border-block: 0;
+  border-right: 0;
+  background: var(--vw-highlight);
+}
+.alertIcon {
+  display: flex;
+  align-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 1px 1rem 0 0;
+  line-height: 1;
+}
+.alertBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+}
+.alertTitle {
+  font-weight: 700;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 1.875rem;
+  padding-inline: calc(0.875rem / 1.5) 0.875rem;
+  border: 1px solid var(--vw-stamp);
+  border-radius: 3px;
+  color: var(--vw-stamp);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.button > span {
+  text-box: trim-both cap alphabetic;
+}
+.button:hover {
+  background: rgb(91 58 148 / 5%);
+}
+.button:active {
+  transform: translateY(1px);
+}
+
+/* sentence case: capitals are for the form numbers the badges carry */
+.badge {
+  display: inline-grid;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-weight: 700;
+  cursor: default;
+}
+.badgeLarge {
+  height: 1.625rem;
+  padding-inline: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+/* wraps instead of cutting its text short on narrow screens */
+.badgeWrapping {
+  padding-inline: 0.625rem;
+  font-size: 0.6875rem;
+  line-height: 1.125rem;
+}
+.badge-filled-ink {
+  background: #263a63;
+  color: #fff;
+}
+.badge-light-ink {
+  background: #d9dfea;
+  color: var(--vw-ink);
+}
+.badge-light-gray {
+  background: #f1f3f5;
+  color: #212529;
+}
+.badge-outline-gray {
+  border-color: #495057;
+  color: #495057;
+}
+.badge-default {
+  border-color: var(--vw-rule);
+  background: #fff;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.navLink:hover {
+  background: #f8f9fa;
+}
+.navLink:active {
+  transform: translateY(1px);
+}
+.navLinkLabel {
+  flex: 1;
+  overflow: hidden;
+}
+.navLinkRight {
+  margin-left: 0.75rem;
+}
+
+.inputLabel {
+  display: inline-block;
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+  line-height: 1.55;
+}
+.inputBox {
+  position: relative;
+}
+.inputIcon {
+  position: absolute;
+  inset: 1px auto 1px 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  color: var(--vw-dimmed);
+  pointer-events: none;
+}
+.input {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 3.125rem;
+  padding: 0 calc(3.125rem / 3) 0 3rem;
+  border: 1px solid #ced4da;
+  border-radius: 3px;
+  background: #fff;
+  color: inherit;
+  font-size: var(--mantine-font-size-lg);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--vw-stamp);
+}
+.input::placeholder {
+  color: #adb5bd;
+  opacity: 1;
+}
+.input::-webkit-search-cancel-button,
+.input::-webkit-search-decoration {
+  appearance: none;
+}
+
+.segments {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 3px;
+  background: #f1f3f5;
+  font-size: var(--mantine-font-size-sm);
+}
+.segment {
+  position: relative;
+  flex: 1;
+}
+.segment + .segment {
+  border-left: 1px solid #dee2e6;
+}
+.segment:has(:checked),
+.segment:has(:checked) + .segment {
+  border-left-color: transparent;
+}
+.segment input {
+  position: absolute;
+  opacity: 0;
+}
+.segment span {
+  display: block;
+  padding: 3px 10px;
+  border-radius: 1px;
+  color: #495057;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.segment span:hover {
+  color: var(--vw-ink);
+}
+.segment :checked + span {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+  color: var(--vw-ink);
+}
+.segment :focus-visible + span {
+  outline: 2px solid var(--vw-stamp);
+}
+.segmentsSmall {
+  font-size: var(--mantine-font-size-xs);
+}
+.segmentsSmall span {
+  padding: 2px 6px;
+}

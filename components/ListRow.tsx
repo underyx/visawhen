@@ -19,6 +19,7 @@ export function ListRows({
       className={
         twoColumns ? `${classes.list} ${classes.twoColumns}` : classes.list
       }
+      data-rows
     >
       {children}
     </div>
@@ -94,12 +95,9 @@ interface Props {
   /** For a CodeLabel with a RowFigure: on a phone the two share the first
    * line, and the name gets the row's whole width under them */
   coded?: boolean;
-  /** Navigate with a full page load instead of next/link. The consulate
-   * pages need this: their per-page _next/data JSON is not deployed (it
-   * would push the site over Cloudflare's 20,000-file limit), so a Link
-   * would prefetch the missing JSON on hover and, on click, fetch it again
-   * just to 404 and fall back to the same hard navigation. */
-  hardNavigation?: boolean;
+  /** What a search box finds the row by, normalized (search.ts); without it,
+   * by the texts it highlights */
+  find?: string;
 }
 
 export function ListRow({
@@ -107,19 +105,18 @@ export function ListRow({
   label,
   rightSection,
   coded = false,
-  hardNavigation = false,
+  find,
 }: Props) {
-  const shared = {
-    href,
-    label,
-    rightSection,
-    className: coded ? `${classes.row} ${classes.coded}` : classes.row,
-    classNames: { label: classes.label },
-  };
-  return hardNavigation ? (
-    <NavLink component="a" {...shared} />
-  ) : (
-    <NavLink component={Link} {...shared} />
+  return (
+    <NavLink
+      component={Link}
+      href={href}
+      data-find={find}
+      label={label}
+      rightSection={rightSection}
+      className={coded ? `${classes.row} ${classes.coded}` : classes.row}
+      classNames={{ label: classes.label }}
+    />
   );
 }
 

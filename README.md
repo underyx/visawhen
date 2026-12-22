@@ -4,7 +4,9 @@ Data on US visa wait times at the National Visa Center and at US embassies/consu
 
 ## How it works
 
-The site is a static [Next.js](https://nextjs.org) export: `next build` renders every page (one per consulate and visa class, one per USCIS form and field office) to `out/`, which GitHub Actions deploys to Cloudflare Workers on every push to `main` (`.github/workflows/deploy.yml`, which also describes how visawhen.com is served). Only `main` is deployed.
+The site is static: `bun run build` renders every page (one per consulate and visa class, one per USCIS form and field office) to `out/`, which GitHub Actions deploys to Cloudflare Workers on every push to `main` (`.github/workflows/deploy.yml`, which also describes how visawhen.com is served), and once a day so that what the pages say by the date stays true. Only `main` is deployed.
+
+The pages are moving from [Next.js](https://nextjs.org) (`pages/`) to a small builder of our own (`site/`), one type of page at a time, so that a visitor's phone downloads far less. `site/build.ts` renders them with [Preact](https://preactjs.com) as plain HTML with the styles inside. In the browser runs one short script (`site/client/page.ts`), plus one each for the parts that need it, such as a chart (`site/islands.tsx`) or the search (`site/client/search.ts`).
 
 Pull requests run pre-commit, `bun lint`, `bun check`, the unit tests and a full build, with a read-only token and no secrets; one that touches `data/uscis`, `data/lib` or the packages also rebuilds `forms.json` from the reports cached on `main` (`forms.ts --offline`) and fails when it differs from the committed file.
 
@@ -25,12 +27,13 @@ The home page leads to a timeline page per common route through the process (`/t
 
 ## Running the site locally
 
-You need [Bun](https://bun.com) (the version in `.bun-version`), which installs the packages, runs Next.js and the tests, and lints. Node.js is not needed. `bun run dev` and `bun run build` first rebuild `data/consulates/consulates.sqlite` from its dump (`scripts/load-consulates-db.ts`, with Bun's built-in SQLite).
+You need [Bun](https://bun.com) (the version in `.bun-version`), which installs the packages, builds the site, runs the tests, and lints. Node.js is not needed. `bun run dev` and `bun run build` first rebuild `data/consulates/consulates.sqlite` from its dump (`scripts/load-consulates-db.ts`, with Bun's built-in SQLite).
 
 ```sh
 bun install         # install dependencies
 bun run dev         # rebuilds data/consulates/consulates.sqlite, then serves the site on http://localhost:3000
-bun run build       # the static export, into out/
+bun run dev:site    # the same for the pages in site/, on http://localhost:3001
+bun run build       # the whole site, into out/
 bun lint            # lint
 bun run typecheck   # bun check
 bun run test        # the unit tests

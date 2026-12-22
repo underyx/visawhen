@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { type GetStaticPaths, type GetStaticProps } from "next";
 import React from "react";
 import {
   getIvSchedule,
@@ -15,8 +13,6 @@ import {
   type IssuancesRow,
   type VisaType,
 } from "../../../api/consulates";
-import Head from "next/head";
-import ConsulateChart from "../../../components/ConsulateChart";
 import {
   applicantCountry,
   CLASS_APPLICANT_COUNTRIES,
@@ -39,24 +35,18 @@ import IvScheduleCard, {
 } from "../../../components/IvScheduleCard";
 import { PolicyNews, PolicyNotices } from "../../../components/PolicyBanner";
 import { Stat, Stats } from "../../../components/Stats";
-import { breadcrumbList } from "../../../components/structuredData";
+import { breadcrumbs } from "../../../components/structuredData";
 import TemporaryNotice from "../../../components/TemporaryNotice";
 import {
   issuanceSuspensionFor,
   scheduleOverrideFor,
 } from "../../../components/policy";
 import { POST_COUNTRIES } from "../../../api/searchTerms";
-import { useToday } from "../../../components/Freshness";
 import { ChevronLeftIcon } from "../../../components/icons";
-import {
-  Alert,
-  Anchor,
-  Button,
-  Group,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
+import { Alert, Anchor, Button, Group, Stack, Text, Title } from "../../ui";
+import { Head, useToday } from "../../context";
+import { ConsulateChart } from "../../islands";
+import type { Page } from "../../render";
 
 /** Visas issued in the last 12 months of the data and the 12 before those */
 interface Recent {
@@ -107,36 +97,30 @@ interface Props {
   country: string | null;
 }
 
-export const getStaticPaths: GetStaticPaths = async () => {
-  const rows = await getSlugPairs();
-  return {
-    paths: rows.map(({ postSlug, visaClassSlug }) => ({
-      params: { postSlug, visaClassSlug },
-    })),
-    fallback: false,
-  };
-};
+export async function pages(): Promise<Page[]> {
+  return (await getSlugPairs()).map(({ postSlug, visaClassSlug }) => ({
+    path: `/consulates/${postSlug}/${visaClassSlug}`,
+    render: async () => (
+      <ConsulateStats {...await getProps(postSlug, visaClassSlug)} />
+    ),
+  }));
+}
 
 /** The visas issued in the months of these rows, together */
 function sumIssuances(rows: { issuances: number }[]): number {
   return rows.reduce((sum, { issuances }) => sum + issuances, 0);
 }
 
-export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
-  if (
-    params === undefined ||
-    typeof params.postSlug !== "string" ||
-    typeof params.visaClassSlug !== "string"
-  )
-    return { notFound: true };
-  const { postSlug, visaClassSlug } = params;
-
+async function getProps(
+  postSlug: string,
+  visaClassSlug: string,
+): Promise<Props> {
   const post = await getPost(postSlug);
   const visaClass = await getVisaClass(visaClassSlug);
   const issuances = await getMonthlyIssuances(postSlug, visaClassSlug);
 
   if (post === undefined || visaClass === undefined || issuances.length === 0)
-    return { notFound: true };
+    throw new Error(`No visas in the data: ${postSlug}/${visaClassSlug}`);
 
   // Every pair has a row for every month in the data (zero when none were
   // issued), so the last 12 rows are the last 12 months.
@@ -153,50 +137,48 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
       : undefined;
 
   return {
-    props: {
+    postSlug,
+    visaClassSlug,
+    issuances,
+    recent: {
+      last12: sumIssuances(last12Rows),
+      prev12: sumIssuances(issuances.slice(-24, -12)),
+      from: last12Rows[0].month,
+      to: last12Rows[last12Rows.length - 1].month,
+      newest: sumIssuances(last12Rows.slice(-RECENT_MONTHS)),
+      rest: sumIssuances(last12Rows.slice(0, -RECENT_MONTHS)),
+    },
+    lastIssuedMonth:
+      issuances.findLast((row) => row.issuances > 0)?.month ?? null,
+    postName: post.post,
+    visaClassName: visaClass.visaClass,
+    visaType: visaClass.visaType,
+    visaClassDescription: visaClass.description,
+    inactivity: describeInactivity({
+      postName: post.post,
+      activity: await getPostActivity(postSlug),
+      dataStart: issuances[0].month,
+      dataEnd: last12Rows[last12Rows.length - 1].month,
+      immigrant: visaClass.visaType === "IV",
+      listedInTool: ivSchedule !== null,
+    }),
+    immigrantCounterpart:
+      counterpart === undefined
+        ? null
+        : { slug: counterpart.visaClassSlug, name: counterpart.visaClass },
+    ivScheduleAsOf: await getIvScheduleAsOf(),
+    ivSchedule,
+    ivScheduleSource: await getIvScheduleSource(),
+    recentToolIssued: countToolClassIssuances(
+      await getRecentIssuancesByClass(postSlug),
+    ),
+    country: applicantCountry(
+      POST_COUNTRIES[postSlug] ?? null,
       postSlug,
       visaClassSlug,
-      issuances,
-      recent: {
-        last12: sumIssuances(last12Rows),
-        prev12: sumIssuances(issuances.slice(-24, -12)),
-        from: last12Rows[0].month,
-        to: last12Rows[last12Rows.length - 1].month,
-        newest: sumIssuances(last12Rows.slice(-RECENT_MONTHS)),
-        rest: sumIssuances(last12Rows.slice(0, -RECENT_MONTHS)),
-      },
-      lastIssuedMonth:
-        issuances.findLast((row) => row.issuances > 0)?.month ?? null,
-      postName: post.post,
-      visaClassName: visaClass.visaClass,
-      visaType: visaClass.visaType,
-      visaClassDescription: visaClass.description,
-      inactivity: describeInactivity({
-        postName: post.post,
-        activity: await getPostActivity(postSlug),
-        dataStart: issuances[0].month,
-        dataEnd: last12Rows[last12Rows.length - 1].month,
-        immigrant: visaClass.visaType === "IV",
-        listedInTool: ivSchedule !== null,
-      }),
-      immigrantCounterpart:
-        counterpart === undefined
-          ? null
-          : { slug: counterpart.visaClassSlug, name: counterpart.visaClass },
-      ivScheduleAsOf: await getIvScheduleAsOf(),
-      ivSchedule,
-      ivScheduleSource: await getIvScheduleSource(),
-      recentToolIssued: countToolClassIssuances(
-        await getRecentIssuancesByClass(postSlug),
-      ),
-      country: applicantCountry(
-        POST_COUNTRIES[postSlug] ?? null,
-        postSlug,
-        visaClassSlug,
-      ),
-    },
+    ),
   };
-};
+}
 
 /** Below this many visas in the year before, a percentage change is mostly
  * noise, so the page gives the count instead: from 10 to 38, Almaty's EB-5
@@ -382,7 +364,7 @@ function summarize(
   )}.`;
 }
 
-export default function ConsulateStats({
+function ConsulateStats({
   postSlug,
   visaClassSlug,
   issuances,
@@ -422,7 +404,6 @@ export default function ConsulateStats({
   const description = `${metaSummary} Monthly counts since ${formatLongMonth(
     firstMonth,
   )} from U.S. State Department statistics.`;
-  const canonicalUrl = `https://visawhen.com/consulates/${postSlug}/${visaClassSlug}`;
   // A class the post has not issued in two years leaves the page little to
   // show but that, and there are thousands of such pages. They ask search
   // engines not to list them, so that the site's results are its pages with
@@ -462,41 +443,34 @@ export default function ConsulateStats({
 
   return (
     <Stack>
-      <Head>
-        <title>{title}</title>
-        <meta name="description" content={description} />
-        <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content={canonicalUrl} />
-        {noindex && <meta name="robots" content="noindex" />}
-        <script
-          {...breadcrumbList([
+      <Head
+        title={title}
+        description={description}
+        path={`/consulates/${postSlug}/${visaClassSlug}`}
+        noindex={noindex}
+        jsonLd={[
+          breadcrumbs([
             { name: "Consulates", path: "/consulates" },
             { name: postName, path: `/consulates/${postSlug}` },
             {
               name: visaClassName,
               path: `/consulates/${postSlug}/${visaClassSlug}`,
             },
-          ])}
-        />
-      </Head>
+          ]),
+        ]}
+      />
       <Group gap="xs" style={{ alignSelf: "flex-start" }}>
         <Button
           variant="outline"
-          component={Link}
+
           href="/consulates"
           size="xs"
           leftSection={<ChevronLeftIcon />}
         >
           Change consulate
         </Button>
-        {/* Plain anchor: the consulate page's _next/data JSON is not
-            deployed (see the note in components/ListRow.tsx), so a Link
-            would only 404 on it before hard-navigating anyway. */}
         <Button
           variant="outline"
-          component="a"
           href={`/consulates/${postSlug}`}
           size="xs"
           leftSection={<ChevronLeftIcon />}
@@ -513,7 +487,6 @@ export default function ConsulateStats({
         {visaClassDescription !== null && `: ${visaClassDescription}`}
       </Text>
       {immigrantCounterpart !== null && (
-        // Plain anchor, as for "Change visa class" above
         <Text>
           Looking for {immigrantCounterpart.name} immigrant visas? See{" "}
           <Anchor href={`/consulates/${postSlug}/${immigrantCounterpart.slug}`}>
@@ -611,7 +584,8 @@ export default function ConsulateStats({
         }
       />
       <ConsulateChart
-        issuances={issuances}
+        from={firstMonth}
+        counts={issuances.map((row) => row.issuances)}
         visaType={visaType}
         subject={`${postName} ${visaClassName}`}
       />

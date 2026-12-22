@@ -1,0 +1,435 @@
+import React, { useId } from "react";
+import classes from "./ui.module.css";
+
+// The site's own building blocks: text, layout, boxes and form controls, each
+// a plain element with a class from ui.module.css. They keep the names and
+// the props of the Mantine components they replaced. A page renders them
+// once, at build time, and only the ones inside an island (islands.tsx) again
+// in the browser, so they hold no state.
+
+type Size = "xs" | "sm" | "md" | "lg" | "xl";
+
+/** The gaps and paddings a size stands for, in rem */
+const SPACING: Record<Size, string> = {
+  xs: ".625rem",
+  sm: ".75rem",
+  md: "1rem",
+  lg: "1.25rem",
+  xl: "2rem",
+};
+
+type Length = Size | number | string;
+
+/** A size's name, a number of pixels, or any CSS length */
+function length(value: Length): string {
+  if (typeof value === "number") return value === 0 ? "0" : `${value}px`;
+  return SPACING[value as Size] ?? value;
+}
+
+/** The colours of the text and of the boxes, by the name the pages use */
+const COLORS: Record<string, string> = {
+  dimmed: "var(--vw-dimmed)",
+  "teal.9": "#087f5b",
+  "red.9": "#c92a2a",
+};
+
+/** The breakpoints of `visibleFrom` and `hiddenFrom` in use */
+type Breakpoint = "xs" | "sm" | "md";
+
+/** Style props any building block takes */
+interface StyleProps {
+  /** Colour: "dimmed", "teal.9", "red.9" */
+  c?: string;
+  /** Weight */
+  fw?: number;
+  /** Italics */
+  fs?: "italic";
+  fz?: Size;
+  /** Line height */
+  lh?: number;
+  ta?: "right" | "left" | "center";
+  mt?: Length;
+  p?: Length;
+  /** Maximum width */
+  maw?: string;
+  visibleFrom?: Breakpoint;
+  hiddenFrom?: Breakpoint;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+function cx(...names: (string | false | null | undefined)[]): string {
+  return names.filter(Boolean).join(" ");
+}
+
+/** The class and style attributes the style props stand for, and the other
+ * props as they are */
+function styled<P extends StyleProps>(
+  {
+    c,
+    fw,
+    fs,
+    fz,
+    lh,
+    ta,
+    mt,
+    p,
+    maw,
+    visibleFrom,
+    hiddenFrom,
+    className,
+    style,
+    ...rest
+  }: P,
+  ...names: (string | false | undefined)[]
+) {
+  const all: Record<string, unknown> = {
+    color: c === undefined ? undefined : (COLORS[c] ?? c),
+    fontWeight: fw,
+    fontStyle: fs,
+    lineHeight: lh,
+    textAlign: ta,
+    marginTop: mt === undefined ? undefined : length(mt),
+    padding: p === undefined ? undefined : length(p),
+    maxWidth: maw,
+    ...style,
+  };
+  const set = Object.entries(all).filter(([, value]) => value !== undefined);
+  return {
+    ...rest,
+    className:
+      cx(
+        ...names,
+        fz !== undefined && classes[`fz-${fz}`],
+        visibleFrom !== undefined && classes[`from-${visibleFrom}`],
+        hiddenFrom !== undefined && classes[`to-${hiddenFrom}`],
+        className,
+      ) || undefined,
+    style:
+      set.length === 0
+        ? undefined
+        : (Object.fromEntries(set) as React.CSSProperties),
+  };
+}
+
+type Tag = React.ElementType;
+/** A building block's own props, its style props, and any attribute of the
+ * element it renders */
+type Props<P = object> = React.PropsWithChildren<
+  P &
+    StyleProps & { component?: Tag } & Omit<
+      React.AllHTMLAttributes<HTMLElement>,
+      | "size"
+      | "label"
+      | "onChange"
+      | "data"
+      | "wrap"
+      | "span"
+      | keyof StyleProps
+    > & { ref?: React.Ref<never> }
+>;
+
+export function Box({ component: Component = "div", ...props }: Props) {
+  return <Component {...styled(props)} />;
+}
+
+export function Text({
+  component,
+  span = false,
+  inherit = false,
+  size,
+  ...props
+}: Props<{ span?: boolean; inherit?: boolean; size?: Size }>) {
+  const Component = component ?? (span ? "span" : "p");
+  return (
+    <Component
+      {...styled(
+        props,
+        inherit ? classes.inherit : classes.text,
+        size !== undefined && size !== "md" && classes[`text-${size}`],
+      )}
+    />
+  );
+}
+
+export function Title({
+  order = 1,
+  size,
+  ...props
+}: Props<{ order?: 1 | 2 | 3 | 4; size?: "h3" | "h4" | "h5" }>) {
+  const Component = `h${order}` as Tag;
+  return (
+    <Component
+      {...styled(props, classes.title, classes[size ?? `h${order}`])}
+    />
+  );
+}
+
+export function Anchor({ component: Component = "a", ...props }: Props) {
+  return <Component {...styled(props, classes.anchor)} />;
+}
+
+export function Stack({
+  gap = "md",
+  align,
+  style,
+  ...props
+}: Props<{ gap?: Length; align?: string }>) {
+  return (
+    <div
+      {...styled(
+        { ...props, style: { alignItems: align, ...style } },
+        classes.stack,
+        classes[`gap-${gap}`] ?? undefined,
+      )}
+    />
+  );
+}
+
+export function Group({
+  gap = "md",
+  align,
+  justify,
+  wrap,
+  grow = false,
+  style,
+  ...props
+}: Props<{
+  gap?: Length;
+  align?: string;
+  justify?: string;
+  wrap?: "nowrap";
+  grow?: boolean;
+}>) {
+  return (
+    <div
+      {...styled(
+        {
+          ...props,
+          style: {
+            alignItems: align,
+            justifyContent: justify,
+            flexWrap: wrap,
+            ...style,
+          },
+        },
+        classes.group,
+        grow && classes.grow,
+        classes[`gap-${gap}`] ?? undefined,
+      )}
+    />
+  );
+}
+
+export function Paper({
+  component: Component = "div",
+  ...props
+}: Props<{ withBorder?: boolean; mx?: number }>) {
+  const { withBorder: _, mx: __, p: ___, ...rest } = props;
+  return <Component {...styled(rest, classes.paper)} />;
+}
+
+export function Divider() {
+  return <hr className={classes.divider} />;
+}
+
+export function VisuallyHidden(props: Props) {
+  return <span {...styled(props, classes.hidden)} />;
+}
+
+/** A notice: "yellow" and "orange" ones are highlighted, "gray" ones are
+ * white slips */
+export function Alert({
+  color,
+  icon,
+  title,
+  children,
+  styles: _,
+  ...props
+}: Props<{
+  color?: string;
+  icon?: React.ReactNode;
+  title?: React.ReactNode;
+  styles?: unknown;
+}>) {
+  const id = useId();
+  return (
+    <div
+      aria-labelledby={title === undefined ? undefined : id}
+      {...styled(
+        props,
+        classes.alert,
+        (color === "yellow" || color === "orange") && classes.highlighted,
+      )}
+    >
+      {icon !== undefined && <div className={classes.alertIcon}>{icon}</div>}
+      <div className={classes.alertBody}>
+        {title !== undefined && (
+          <div id={id} className={classes.alertTitle}>
+            {title}
+          </div>
+        )}
+        <div>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export type AlertProps = React.ComponentProps<typeof Alert>;
+
+/** A link that looks like a button, with an icon before its text */
+export function Button({
+  component: Component = "a",
+  leftSection,
+  variant: _,
+  size: __,
+  children,
+  ...props
+}: Props<{ leftSection?: React.ReactNode; variant?: string; size?: string }>) {
+  return (
+    <Component {...styled(props, classes.button)}>
+      {leftSection}
+      <span>{children}</span>
+    </Component>
+  );
+}
+
+/** A code, a figure or a status in a box. `color` "ink" or "gray";
+ * "light" and "filled" have a background, "outline" a border. */
+export function Badge({
+  component: Component = "div",
+  size,
+  variant = "filled",
+  color = "ink",
+  children,
+  radius: _,
+  tt: __,
+  h: ___,
+  styles: ____,
+  ...props
+}: Props<{
+  size?: string;
+  variant?: string;
+  color?: string;
+  radius?: string;
+  tt?: string;
+  h?: string;
+  styles?: unknown;
+}>) {
+  return (
+    <Component
+      {...styled(
+        props,
+        classes.badge,
+        size === "lg" ? classes.badgeLarge : classes.badgeWrapping,
+        classes[`badge-${variant}-${color}`] ?? classes[`badge-${variant}`],
+      )}
+    >
+      <span>{children}</span>
+    </Component>
+  );
+}
+
+/** Text in which the search box's script (client/search.ts) marks what the
+ * visitor typed */
+export function Highlight({
+  highlight: _,
+  ...props
+}: Props<{
+  highlight?: string;
+  span?: boolean;
+  inherit?: boolean;
+  size?: Size;
+}>) {
+  return <Text data-hl {...props} />;
+}
+
+/** A row of a list that leads to a page */
+export function NavLink({
+  component: Component = "a",
+  label,
+  rightSection,
+  classNames,
+  ...props
+}: Props<{
+  label?: React.ReactNode;
+  rightSection?: React.ReactNode;
+  classNames?: { label?: string };
+}>) {
+  return (
+    <Component {...styled(props, classes.navLink)}>
+      <div className={cx(classes.navLinkLabel, classNames?.label)}>{label}</div>
+      {rightSection !== undefined && (
+        <div className={cx(classes.navLinkRight, "mantine-NavLink-section")}>
+          {rightSection}
+        </div>
+      )}
+    </Component>
+  );
+}
+
+/** A search box with its label and an icon in it */
+export function TextInput({
+  label,
+  leftSection,
+  size: _,
+  onChange: __,
+  ...props
+}: Props<{
+  label: string;
+  leftSection?: React.ReactNode;
+  size?: string;
+  onChange?: unknown;
+}>) {
+  const id = useId();
+  return (
+    <div>
+      <label className={classes.inputLabel} htmlFor={id}>
+        {label}
+      </label>
+      <div className={classes.inputBox}>
+        <span className={classes.inputIcon}>{leftSection}</span>
+        <input id={id} {...styled(props, classes.input)} />
+      </div>
+    </div>
+  );
+}
+
+/** A row of joined buttons of which one is on */
+export function SegmentedControl({
+  data,
+  value,
+  onChange,
+  size,
+  ...props
+}: Props<{
+  data: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+  size?: string;
+}>) {
+  const name = useId();
+  return (
+    <div
+      role="radiogroup"
+      {...styled(
+        props,
+        classes.segments,
+        size === "xs" && classes.segmentsSmall,
+      )}
+    >
+      {data.map((option) => (
+        <label key={option.value} className={classes.segment}>
+          <input
+            type="radio"
+            name={name}
+            value={option.value}
+            checked={option.value === value}
+            onChange={() => onChange(option.value)}
+          />
+          <span>{option.label}</span>
+        </label>
+      ))}
+    </div>
+  );
+}

@@ -1,9 +1,5 @@
-import { sortBy } from "../../components/sortBy";
-import { SearchIcon } from "../../components/icons";
-import { Badge, Highlight, Stack, Text, TextInput, Title } from "@mantine/core";
-import { type GetStaticProps } from "next";
-import Head from "next/head";
-import React, { useMemo } from "react";
+import { sortBy } from "../../../components/sortBy";
+import React from "react";
 import {
   getAllPosts,
   getIvScheduleAsOf,
@@ -15,21 +11,22 @@ import {
   type PostRow,
   type RecentPostIssuancesRow,
   type RecentWindow,
-} from "../../api/consulates";
+} from "../../../api/consulates";
 import {
   FEW_IMMIGRANT_VISAS,
   formatMonth,
   formatMonthlyRate,
   postListBadge,
-} from "../../components/consulates";
-import { formatMonthRange, formatShortDate } from "../../components/dates";
-import { useToday } from "../../components/Freshness";
-import { ListRow, ListRows } from "../../components/ListRow";
-import { scheduleOverrideFor } from "../../components/policy";
-import { normalize } from "../../components/search";
-import SearchStatus from "../../components/SearchStatus";
-import { checkPostCountries, POST_COUNTRIES } from "../../api/searchTerms";
-import { useInputState } from "@mantine/hooks";
+} from "../../../components/consulates";
+import { formatMonthRange, formatShortDate } from "../../../components/dates";
+import { ListRow, ListRows } from "../../../components/ListRow";
+import { scheduleOverrideFor } from "../../../components/policy";
+import { normalize } from "../../../components/search";
+import { checkPostCountries, POST_COUNTRIES } from "../../../api/searchTerms";
+import { Head, useToday } from "../../context";
+import type { Page } from "../../render";
+import { SearchBox } from "../../SearchBox";
+import { Badge, Highlight, Stack, Text, Title } from "../../ui";
 
 interface Post extends PostRow {
   /** "Mexico", "Turkey (Türkiye)" */
@@ -56,29 +53,36 @@ interface Props {
   lastIssued: Record<string, string>;
 }
 
-export const getStaticProps: GetStaticProps<Props> = async () => {
+export async function pages(): Promise<Page[]> {
+  return [
+    {
+      path: "/consulates",
+      render: async () => <Consulates {...await getProps()} />,
+    },
+  ];
+}
+
+async function getProps(): Promise<Props> {
   const recentWindow = await getRecentWindow();
   const posts = await getAllPosts();
   checkPostCountries(posts.map(({ postSlug }) => postSlug));
   return {
-    props: {
-      posts: posts.map((post) => ({
-        ...post,
-        country: POST_COUNTRIES[post.postSlug],
-      })),
-      recentIssuances: await getRecentIssuancesByPost(),
-      recentWindow,
-      ivScheduleAsOf: await getIvScheduleAsOf(),
-      ivMonths: await getIvScheduleMonths(),
-      toolIssued: await getRecentToolIssuancesByPost(),
-      lastIssued: Object.fromEntries(
-        Object.entries(await getLastIssuedByPost()).filter(
-          ([, month]) => month < recentWindow.from,
-        ),
+    posts: posts.map((post) => ({
+      ...post,
+      country: POST_COUNTRIES[post.postSlug],
+    })),
+    recentIssuances: await getRecentIssuancesByPost(),
+    recentWindow,
+    ivScheduleAsOf: await getIvScheduleAsOf(),
+    ivMonths: await getIvScheduleMonths(),
+    toolIssued: await getRecentToolIssuancesByPost(),
+    lastIssued: Object.fromEntries(
+      Object.entries(await getLastIssuedByPost()).filter(
+        ([, month]) => month < recentWindow.from,
       ),
-    },
+    ),
   };
-};
+}
 
 /** The posts in State's interview update first, so that the first screen
  * shows months, not "Not listed"; then the most visas a month first. */
@@ -157,7 +161,7 @@ function PostBadge({
   );
 }
 
-export default function ConsulateSelect({
+function Consulates({
   posts,
   recentIssuances,
   recentWindow,
@@ -166,40 +170,12 @@ export default function ConsulateSelect({
   toolIssued,
   lastIssued,
 }: Props) {
-  const recentMap = useMemo<Map<string, number>>(
-    () => new Map(recentIssuances.map((row) => [row.postSlug, row.issuances])),
-    [recentIssuances],
+  const recentMap = new Map(
+    recentIssuances.map((row) => [row.postSlug, row.issuances]),
   );
-  // Decided as each post's page decides its title, by today's date on the
-  // client and by the notices' own dates while prerendering, so a badge and
-  // the page it links to never disagree.
+  // Decided as each post's page decides its title, so a badge and the page it
+  // links to never disagree.
   const today = useToday();
-  const overridden = useMemo<Set<string>>(
-    () =>
-      new Set(
-        posts
-          .map(({ postSlug }) => postSlug)
-          .filter(
-            (postSlug) =>
-              scheduleOverrideFor(postSlug, ivScheduleAsOf, today) !== null,
-          ),
-      ),
-    [posts, ivScheduleAsOf, today],
-  );
-  const [term, setTerm] = useInputState("");
-  const filteredPosts = useMemo<Post[]>(() => {
-    const normalizedTerm = normalize(term);
-    return sortItems(
-      posts.filter(({ post, country }) =>
-        [post, country].some((text) =>
-          normalize(text).includes(normalizedTerm),
-        ),
-      ),
-      recentMap,
-      ivMonths,
-    );
-  }, [recentMap, ivMonths, posts, term]);
-
   const title = "US consulates: immigrant visa interview scheduling";
   const description = `Each U.S. embassy and consulate's interview month for spouses, children and parents of U.S. citizens, the month of documentarily complete cases NVC is scheduling immigrant visa interviews for, from the State Department's scheduling tool (updated ${formatShortDate(
     ivScheduleAsOf,
@@ -207,14 +183,7 @@ export default function ConsulateSelect({
 
   return (
     <Stack gap="xl">
-      <Head>
-        <title>{title}</title>
-        <meta name="description" content={description} />
-        <link rel="canonical" href="https://visawhen.com/consulates" />
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content="https://visawhen.com/consulates" />
-      </Head>
+      <Head title={title} description={description} path="/consulates" />
       <Stack gap="xs">
         <Title order={1}>US embassies and consulates</Title>
         <Text size="lg">
@@ -222,35 +191,27 @@ export default function ConsulateSelect({
           month.
         </Text>
       </Stack>
-      {/* one block: a Stack would pay its gap around the empty live region */}
-      <div>
-        <TextInput
-          size="lg"
-          label="Find your embassy or consulate"
-          leftSection={<SearchIcon />}
-          type="search"
-          placeholder="e.g. Manila or Philippines"
-          onChange={setTerm}
-        />
-        <SearchStatus
-          term={term}
-          count={filteredPosts.length}
-          noun={["embassy or consulate", "embassies or consulates"]}
-          hint="Try the city or the country, such as Manila or Philippines."
-        />
-      </div>
-      {filteredPosts.length > 0 && (
-        <ListRows twoColumns>
-          {filteredPosts.map(({ post, postSlug, country }) => (
+      <SearchBox
+        label="Find your embassy or consulate"
+        placeholder="e.g. Manila or Philippines"
+        noun={["embassy or consulate", "embassies or consulates"]}
+        hint="Try the city or the country, such as Manila or Philippines."
+      />
+      <ListRows twoColumns>
+        {sortItems(posts, recentMap, ivMonths).map(
+          ({ post, postSlug, country }) => (
             <ListRow
               key={postSlug}
               href={`/consulates/${postSlug}`}
-              hardNavigation
+              find={`${normalize(post)}|${normalize(country)}`}
               rightSection={
                 <PostBadge
                   asOf={ivScheduleAsOf}
                   month={ivMonths[postSlug]}
-                  overridden={overridden.has(postSlug)}
+                  overridden={
+                    scheduleOverrideFor(postSlug, ivScheduleAsOf, today) !==
+                    null
+                  }
                   toolIssued={toolIssued[postSlug] ?? 0}
                   issuances={recentMap.get(postSlug) ?? 0}
                   lastIssued={lastIssued[postSlug]}
@@ -258,23 +219,16 @@ export default function ConsulateSelect({
               }
               label={
                 <>
-                  <Highlight highlight={term} component="span">
-                    {post}
-                  </Highlight>{" "}
-                  <Highlight
-                    highlight={term}
-                    component="span"
-                    size="sm"
-                    c="dimmed"
-                  >
+                  <Highlight span>{post}</Highlight>{" "}
+                  <Highlight span size="sm" c="dimmed">
                     {country}
                   </Highlight>
                 </>
               }
             />
-          ))}
-        </ListRows>
-      )}
+          ),
+        )}
+      </ListRows>
       {/* In the order a row reads, badge then line, with the badge's other
           states last: "those 12 months" points back to the visas' line.
           "most" is State's own word, which the month can move back on. */}

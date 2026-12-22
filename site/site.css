@@ -1,0 +1,270 @@
+/* Site-wide tokens and base styles. The palette is a passport's: navy ink,
+ * the pale page, and the violet of an entry stamp. Text and link colours
+ * were chosen for WCAG AA contrast (4.5:1), by computation rather than by
+ * eye: the stamp's violet is 8.5:1 on white and 7.7:1 on the page's paper,
+ * the dimmed text 8.5:1 on white. */
+:root {
+  color-scheme: light;
+  --vw-paper: #f2f4f1;
+  --vw-ink: #16233f;
+  --vw-stamp: #5b3a94;
+  --vw-rule: #c9d2cd;
+  --vw-highlight: #f7ecb5;
+  --vw-dimmed: #354c7a;
+  /* The height of a chip that opens a note (NoteChip). A line of smaller
+   * text that holds a chip (a Stats box's line) needs it too, to centre the
+   * chip on the line. */
+  --vw-chip-height: 1.625rem;
+
+  /* The names the components' own style files share with the Mantine theme in
+   * pages/_app.tsx, until every page is built here */
+  --mantine-color-anchor: var(--vw-stamp);
+  --mantine-color-body: #fff;
+  --mantine-color-default-border: var(--vw-rule);
+  --mantine-color-dimmed: var(--vw-dimmed);
+  --mantine-color-text: var(--vw-ink);
+  --mantine-color-ink-0: #eef1f6;
+  --mantine-color-ink-1: #d9dfea;
+  --mantine-color-ink-2: #b3bfd4;
+  --mantine-color-ink-4: #677da6;
+  --mantine-color-stamp-1: #e6ddf3;
+  --mantine-color-stamp-3: #b197da;
+  --mantine-font-size-xs: 0.8125rem;
+  --mantine-font-size-sm: 0.9375rem;
+  --mantine-font-size-md: 1.0625rem;
+  /* the large sizes shrink on phones, where most visitors are */
+  --mantine-font-size-lg: clamp(1.1875rem, 1.05rem + 0.6vw, 1.3125rem);
+  --mantine-line-height-xs: 1.45;
+  --mantine-radius-sm: 3px;
+  --mantine-spacing-xs: 0.625rem;
+  --mantine-spacing-sm: 0.75rem;
+  --mantine-spacing-md: 1rem;
+  --mantine-spacing-lg: 1.25rem;
+  --mantine-spacing-xl: 2rem;
+}
+
+/* One family for everything (components/font.ts says how the files are cut):
+ * the first file has the characters the pages use, the second the rest of
+ * the Latin letters, for a page that has one of them. */
+@font-face {
+  font-family: Archivo;
+  src: url("../components/fonts/archivo.woff2") format("woff2");
+  font-weight: 400 850;
+  font-stretch: 68% 100%;
+  font-display: swap;
+  unicode-range:
+    U+20-7E, U+A0, U+B7, U+E7, U+E9, U+F4, U+FC, U+2013, U+2014, U+2018, U+2019,
+    U+201C, U+201D, U+2026, U+2212;
+}
+@font-face {
+  font-family: Archivo;
+  src: url("../components/fonts/archivo-more.woff2") format("woff2");
+  font-weight: 400 850;
+  font-stretch: 68% 100%;
+  font-display: swap;
+  unicode-range:
+    U+A1-B6, U+B8-E6, U+E8, U+EA-F3, U+F5-FB, U+FD-FF, U+131, U+152-153, U+2BC,
+    U+2C6, U+2DA, U+2DC, U+300-308, U+323, U+201E, U+2022, U+2032-203A, U+2044,
+    U+20AC, U+2122, U+2191, U+2193, U+2215;
+}
+/* Arial at Archivo's size, for the moment before the font arrives, so that
+ * lines break in the same places */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial");
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 98.7%;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+input,
+button,
+select {
+  font: inherit;
+}
+
+body {
+  margin: 0;
+  font-family: Archivo, "Archivo Fallback", system-ui, sans-serif;
+  font-size: var(--mantine-font-size-md);
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--vw-paper);
+  color: var(--vw-ink);
+  font-variant-numeric: tabular-nums;
+  /* Archivo's word space is narrow for running text */
+  word-spacing: 0.05em;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.vw-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+mark {
+  background: #ffec99;
+  color: inherit;
+}
+
+[role="status"]:not(.vw-hidden, :empty) {
+  max-width: 68ch;
+  margin-top: 0.625rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* Running text keeps to a readable line length on wide screens, as on the
+ * home page; charts, tables and notices still take the full width. Low
+ * specificity, so that a component can set its own. */
+:where(main) p {
+  max-width: 68ch;
+}
+
+::selection {
+  background-color: var(--mantine-color-stamp-1);
+  color: var(--vw-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--vw-stamp);
+  outline-offset: 2px;
+}
+
+table {
+  background-color: var(--mantine-color-body);
+}
+
+th {
+  font-weight: 700;
+  color: var(--vw-ink);
+}
+
+/* A wide table's first column (the category) stays in view while the rest
+ * scrolls sideways on a phone: the cells are opaque, in the row's own colour,
+ * with a rule down their right edge. */
+.vw-sticky-column th:first-child,
+.vw-sticky-column td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--mantine-color-body);
+  box-shadow: 1px 0 0 var(--mantine-color-default-border);
+}
+
+/* the header row's tr carries data-striped too, but is never striped */
+.vw-sticky-column
+  tbody
+  > tr[data-striped="odd"]:nth-of-type(odd)
+  > :first-child {
+  background-color: var(--table-striped-color);
+}
+
+/* On a phone the column's long descriptions would take nearly the whole
+ * screen and leave no room for the figures, so it wraps at a fixed width. */
+@media (max-width: 48em) {
+  /* Mantine's sm breakpoint */
+  .vw-sticky-column th:first-child,
+  .vw-sticky-column td:first-child {
+    width: 11rem;
+    min-width: 11rem;
+  }
+}
+
+/* A Stack of chip rows (the news row and the special cases) whose rows all
+ * render nothing: the news row decides on the client, by today's date, and
+ * an empty Stack would still take the page's gap around it. */
+.vw-rows:empty {
+  display: none;
+}
+
+/* Footnotes, such as where a chart's or a table's numbers come from and how
+ * to read them, are all one size: small and dimmed. A chart's are its
+ * <figcaption>; elsewhere they are <Text size="xs" c="dimmed">. */
+figure > figcaption {
+  margin-top: var(--mantine-spacing-xs);
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--mantine-line-height-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+figure > figcaption > details {
+  margin-top: var(--mantine-spacing-xs);
+}
+
+figure > figcaption summary {
+  font-weight: 600;
+}
+
+figure > figcaption details > p {
+  margin-block: 6px 0;
+}
+
+/* Plain links written as <a> (in the charts' captions) look like the rest.
+ * :where() keeps this from overriding a component's own link styles, such
+ * as the home page's index of paths. */
+:where(main a:not([class])) {
+  color: var(--mantine-color-anchor);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+/* The "Details" toggle under a notice's summary (MoreDetails): a violet
+ * label with a caret that turns when it opens. */
+details > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--vw-stamp);
+  cursor: pointer;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary::before {
+  content: "";
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 150ms ease;
+}
+
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+details > summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details > summary::before {
+    transition: none;
+  }
+}

@@ -4,17 +4,19 @@
   "private": true,
   "scripts": {
     "dev": "bun run ensure-db && bun --bun next dev",
-    "build": "bun run typecheck && bun run ensure-db && bun --bun next build && bun scripts/sitemap.ts && bun scripts/check-redirects.mjs",
+    "dev:site": "bun run ensure-db && bun site/dev.ts",
+    "build": "bun run typecheck && bun run ensure-db && bun --bun next build && bun site/build.ts && bun scripts/sitemap.ts && bun scripts/check-redirects.mjs",
     "export": "bun run build",
     "lint": "bun lint --no-script --max-warnings=0",
     "typecheck": "bun check --no-script",
-    "test": "bun test ./components ./api ./scripts ./data",
+    "test": "bun test ./components ./api ./site ./scripts ./data",
     "ensure-db": "bun scripts/load-consulates-db.ts"
   },
   "dependencies": {
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
     "next": "^16.5.2",
+    "preact": "~11.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "schema-dts": "^2.1.0"
@@ -25,6 +27,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "parse5": "^8.1.1",
+    "preact-render-to-string": "^6.8.4",
     "typescript": "^7.0.2",
     "unpdf": "^3.1.0"
   },

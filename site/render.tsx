@@ -1,0 +1,118 @@
+import "./site.css";
+import { render as renderToString } from "preact-render-to-string";
+import { createElement, type VNode } from "preact";
+import React from "react";
+import { Head, type HeadProps, setSite, takeHead } from "./context";
+import { scriptJson } from "./islands";
+import Layout from "./Layout";
+import { NoteChip } from "./NoteChip";
+import * as consulatePages from "./pages/consulates";
+import * as consulatePage from "./pages/consulates/post";
+import * as consulateClassPages from "./pages/consulates/visaClass";
+
+// Turns the pages into HTML. build.ts bundles this file and what it imports,
+// then imports the bundle.
+
+/** A page of the site */
+export interface Page {
+  /** Its address without the site's, "/consulates/london" */
+  path: string;
+  render: () => Promise<React.ReactElement>;
+}
+
+/** Every module of pages, each with a pages() that lists them */
+const MODULES: { pages: () => Promise<Page[]> }[] = [
+  consulatePages,
+  consulatePage,
+  consulateClassPages,
+];
+
+export async function listPages(): Promise<Page[]> {
+  return (await Promise.all(MODULES.map(({ pages }) => pages()))).flat();
+}
+
+export { setSite };
+
+/** For site.test.ts, whose components must come from the same bundle */
+export const testing = {
+  h: createElement as unknown as typeof React.createElement,
+  Head,
+  NoteChip,
+};
+
+/** The parts of a page's HTML that are the same on every page */
+export interface Shell {
+  /** The style sheet */
+  css: string;
+  /** client/page.ts, bundled */
+  script: string;
+  /** The address of the font file every page uses */
+  font: string;
+}
+
+const SITE_URL = "https://visawhen.com";
+
+const ENTITIES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+};
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"]/g, (character) => ENTITIES[character]);
+}
+
+function headHtml(
+  { title, description, path, noindex = false, jsonLd = [] }: HeadProps,
+  { css, font }: Shell,
+): string {
+  const url = path === undefined ? undefined : SITE_URL + path;
+  const meta = (name: string, content: string | undefined) =>
+    content === undefined
+      ? ""
+      : `<meta ${name.startsWith("og:") ? "property" : "name"}="${name}" content="${escapeHtml(content)}">`;
+  return [
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    `<title>${escapeHtml(title)}</title>`,
+    meta("description", description),
+    noindex ? meta("robots", "noindex") : "",
+    url === undefined ? "" : `<link rel="canonical" href="${url}">`,
+    `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin>`,
+    `<style>${css}</style>`,
+    meta("og:type", "website"),
+    meta("og:site_name", "VisaWhen"),
+    meta("og:title", title),
+    meta("og:description", description),
+    meta("og:url", url),
+    meta("og:image", `${SITE_URL}/logo.png`),
+    meta("twitter:card", "summary"),
+    meta("twitter:creator", "@underyx"),
+    meta("twitter:creator:id", "222041531"),
+    // the header's navy, so a phone's browser bar runs into it
+    meta("theme-color", "#16233f"),
+    '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
+    '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">',
+    '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">',
+    '<link rel="manifest" href="/site.webmanifest">',
+    ...jsonLd.map(
+      (item) =>
+        `<script type="application/ld+json">${scriptJson(item)}</script>`,
+    ),
+  ].join("");
+}
+
+/** Cloudflare Web Analytics: visits, pages, countries, devices and page
+ * speed, without cookies. The token is not a secret; every page shows it. */
+const ANALYTICS =
+  '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "fe12ee17d6d445aba52059c663f12235"}\'></script>';
+
+export async function renderPage(page: Page, shell: Shell): Promise<string> {
+  const element = await page.render();
+  const body = renderToString(
+    (<Layout path={page.path}>{element}</Layout>) as unknown as VNode,
+  );
+  const head = headHtml(takeHead(), shell);
+  return `<!doctype html><html lang="en"><head>${head}</head><body>${body}<script type="module">${shell.script}</script>${ANALYTICS}</body></html>`;
+}

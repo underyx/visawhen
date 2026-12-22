@@ -64,7 +64,9 @@ ignorePatterns = ["next-env.d.ts"]
 "react-hooks/unsupported-syntax" = "warn"
 
 # @next/eslint-plugin-next's core-web-vitals config, except
-# no-location-assign-relative-destination, which bun lint does not have
+# no-location-assign-relative-destination, which bun lint does not have, and
+# the two that ask for next/link and next/image, which the pages in site/ do
+# without
 "@next/next/google-font-display" = "warn"
 "@next/next/google-font-preconnect" = "warn"
 "@next/next/next-script-for-ga" = "warn"
@@ -72,7 +74,6 @@ ignorePatterns = ["next-env.d.ts"]
 "@next/next/no-before-interactive-script-outside-document" = "warn"
 "@next/next/no-css-tags" = "warn"
 "@next/next/no-head-element" = "warn"
-"@next/next/no-img-element" = "warn"
 "@next/next/no-page-custom-font" = "warn"
 "@next/next/no-styled-jsx-in-document" = "warn"
 "@next/next/no-title-in-document-head" = "warn"
@@ -83,7 +84,6 @@ ignorePatterns = ["next-env.d.ts"]
 "@next/next/no-document-import-in-page" = "error"
 "@next/next/no-duplicate-head" = "error"
 "@next/next/no-head-import-in-document" = "error"
-"@next/next/no-html-link-for-pages" = "error"
 "@next/next/no-script-component-in-head" = "error"
 "@next/next/no-sync-scripts" = "error"
 

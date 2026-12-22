@@ -37,6 +37,19 @@ function openDb(): Promise<Db> {
   return Promise.resolve(db);
 }
 
+/** The function, with its answer for each post kept: every class page of a
+ * post asks for the same ones */
+function keptPerPost<T>(
+  read: (postSlug: string) => Promise<T>,
+): (postSlug: string) => Promise<T> {
+  const kept = new Map<string, Promise<T>>();
+  return (postSlug) => {
+    let answer = kept.get(postSlug);
+    if (answer === undefined) kept.set(postSlug, (answer = read(postSlug)));
+    return answer;
+  };
+}
+
 interface SlugPairRow {
   postSlug: string;
   visaClassSlug: string;
@@ -50,19 +63,19 @@ export async function getSlugPairs(): Promise<SlugPairRow[]> {
   `);
 }
 
-export async function getVisaClassSlugsForPost(
-  postSlug: string,
-): Promise<string[]> {
-  const db = await openDb();
-  const rows = await db.all<{ visaClassSlug: string }[]>(
-    `
+export const getVisaClassSlugsForPost = keptPerPost(
+  async (postSlug): Promise<string[]> => {
+    const db = await openDb();
+    const rows = await db.all<{ visaClassSlug: string }[]>(
+      `
     SELECT DISTINCT "Visa Class Slug" AS visaClassSlug
     FROM backlogs WHERE "Post Slug" = ?
     `,
-    postSlug,
-  );
-  return rows.map((row) => row.visaClassSlug);
-}
+      postSlug,
+    );
+    return rows.map((row) => row.visaClassSlug);
+  },
+);
 
 export interface PostRow {
   post: string;
@@ -213,22 +226,22 @@ export interface RecentVisaClassIssuancesRow {
   issuances: number;
 }
 
-export async function getRecentIssuancesByClass(
-  postSlug: string,
-): Promise<RecentVisaClassIssuancesRow[]> {
-  const db = await openDb();
-  const { from } = await getStoredRecentWindow();
-  return await db.all<RecentVisaClassIssuancesRow[]>(
-    `
+export const getRecentIssuancesByClass = keptPerPost(
+  async (postSlug): Promise<RecentVisaClassIssuancesRow[]> => {
+    const db = await openDb();
+    const { from } = await getStoredRecentWindow();
+    return await db.all<RecentVisaClassIssuancesRow[]>(
+      `
     SELECT "Visa Class Slug" AS visaClassSlug, SUM("Issuances") AS issuances
     FROM backlogs
     WHERE "Post Slug" = ? AND "Month" >= ?
     GROUP BY 1
   `,
-    postSlug,
-    from,
-  );
-}
+      postSlug,
+      from,
+    );
+  },
+);
 
 /** Each post's family and employment immigrant visas, the classes State's
  * IV Scheduling Status Tool covers, issued in the last 12 months of the
