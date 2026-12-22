@@ -1,16 +1,19 @@
-import { normalize } from "../../components/search";
+import { normalize, rankPlace } from "../../components/search";
 
 // The script of the pages with a search box (SearchBox): as the visitor
 // types, it takes the rows that do not match out of the page's lists.
 //
 // - A list is a [data-rows] element; its children are its rows. A row is found
-//   by its data-find, already normalized, or by its [data-hl] texts, in which
-//   what was typed is marked.
+//   by its data-find, already normalized, by its data-place (rankPlace),
+//   which puts the places it finds best first, or by its [data-hl] texts. In
+//   those, what was typed is marked.
 // - A [data-group] around a list, such as its heading, goes when the list is
 //   empty.
 // - A <details> around a list is open during a search.
 // - A [data-one] text counts the rows of its group during a search: "#
 //   matching visa class", and data-many for other counts.
+// - A [data-search-words] text shows while what was typed is one of its words,
+//   or the start of one, from four letters on.
 
 const input = document.querySelector<HTMLInputElement>("[data-search]");
 const status = document.querySelector<HTMLElement>("[role=status]");
@@ -30,16 +33,31 @@ const lists = [...document.querySelectorAll<HTMLElement>("[data-rows]")].map(
     details: list.closest("details"),
     rows: [...list.children].map((row) => {
       const parts = highlights(row);
+      const { find, place } = (row as HTMLElement).dataset;
+      if (place !== undefined) {
+        const { names, regions } = JSON.parse(place) as {
+          names: string[];
+          regions: string[];
+        };
+        return {
+          row,
+          parts,
+          rank: (typed: string) => rankPlace(typed, names, regions),
+        };
+      }
+      const text = find ?? normalize(parts.map(({ text }) => text).join(""));
       return {
         row,
         parts,
-        find:
-          (row as HTMLElement).dataset.find ??
-          normalize(parts.map(({ text }) => text).join("")),
+        rank: (typed: string) => (text.includes(normalize(typed)) ? 0 : null),
       };
     }),
   }),
 );
+
+const wordTexts = [
+  ...document.querySelectorAll<HTMLElement>("[data-search-words]"),
+];
 
 const counts = [...document.querySelectorAll<HTMLElement>("[data-one]")]
   .filter((element) => element !== input)
@@ -74,7 +92,12 @@ function search() {
   const term = normalize(typed);
   let total = 0;
   for (const { list, group, details, rows } of lists) {
-    const found = rows.filter(({ find }) => find.includes(term));
+    const found = rows
+      .flatMap(({ row, parts, rank }) => {
+        const place = rank(typed);
+        return place === null ? [] : [{ row, parts, place }];
+      })
+      .sort((a, b) => a.place - b.place);
     for (const { parts } of found)
       for (const { element, text } of parts) mark(element, text, typed);
     list.replaceChildren(...found.map(({ row }) => row));
@@ -93,6 +116,12 @@ function search() {
             (count === "1" ? element.dataset.one : element.dataset.many) ?? ""
           ).replace("#", count);
   }
+  for (const text of wordTexts)
+    text.hidden = !(text.dataset.searchWords ?? "")
+      .split(" ")
+      .some(
+        (word) => word === term || (term.length >= 4 && word.startsWith(term)),
+      );
   const { one = "", many = "", hint = "" } = input.dataset;
   status.className = total === 0 ? "" : "vw-hidden";
   status.textContent =

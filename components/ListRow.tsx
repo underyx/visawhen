@@ -98,6 +98,9 @@ interface Props {
   /** What a search box finds the row by, normalized (search.ts); without it,
    * by the texts it highlights */
   find?: string;
+  /** For a place, which it is found by instead: its names, and its regions,
+   * as rankPlace (search.ts) takes them */
+  place?: { names: string[]; regions: string[] };
 }
 
 export function ListRow({
@@ -106,12 +109,14 @@ export function ListRow({
   rightSection,
   coded = false,
   find,
+  place,
 }: Props) {
   return (
     <NavLink
       component={Link}
       href={href}
       data-find={find}
+      data-place={place && JSON.stringify(place)}
       label={label}
       rightSection={rightSection}
       className={coded ? `${classes.row} ${classes.coded}` : classes.row}

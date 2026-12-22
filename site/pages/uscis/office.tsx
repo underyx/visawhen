@@ -1,23 +1,13 @@
 import { ChevronLeftIcon } from "../../../components/icons";
-import {
-  Anchor,
-  Button,
-  Chip,
-  Group,
-  Stack,
-  Table,
-  Text,
-  Title,
-} from "@mantine/core";
-import { type GetStaticPaths, type GetStaticProps } from "next";
-import Head from "next/head";
-import Link from "next/link";
-import React, { useId, useState } from "react";
+import React from "react";
 import {
   getActiveForms,
   getActiveOffices,
   getData,
+  type Form,
   latestQuarter,
+  type Office,
+  type UscisData,
 } from "../../../api/uscis";
 import {
   categoryMovedQuarters,
@@ -57,13 +47,17 @@ import {
   sumCounts,
   toPoints,
 } from "../../../components/uscis";
-import { OutcomesChart, WaitChart } from "../../../components/UscisChart";
 import UscisCases, { uscisCases } from "../../../components/UscisCases";
 import UscisStats, { RangeText } from "../../../components/UscisStats";
 import MoreDetails from "../../../components/MoreDetails";
 import { PolicyNews } from "../../../components/PolicyBanner";
-import { breadcrumbList } from "../../../components/structuredData";
+import { breadcrumbs } from "../../../components/structuredData";
 import TemporaryNotice from "../../../components/TemporaryNotice";
+import { ChoiceChips, Choices, ChosenText, chosenRow } from "../../Choice";
+import { Head } from "../../context";
+import { OutcomesChart, WaitChart } from "../../islands";
+import type { Page } from "../../render";
+import { Anchor, Button, Group, Stack, Table, Text, Title } from "../../ui";
 
 /** How the field offices' piles compare with the national range, where they
  * are much longer than it suggests (fieldOfficeCaveat). */
@@ -143,17 +137,15 @@ interface Props {
   source: string;
 }
 
-export const getStaticPaths: GetStaticPaths = async () => {
+export async function pages(): Promise<Page[]> {
   const data = cleanData(await getData());
-  return {
-    paths: getActiveForms(data).flatMap((form) =>
-      getActiveOffices(form).map((office) => ({
-        params: { formSlug: form.slug, officeSlug: office.slug },
-      })),
-    ),
-    fallback: false,
-  };
-};
+  return getActiveForms(data).flatMap((form) =>
+    getActiveOffices(form).map((office) => ({
+      path: `/uscis/${form.slug}/${office.slug}`,
+      render: async () => <OfficePage {...getProps(office, form, data)} />,
+    })),
+  );
+}
 
 /** The months it would take to clear a pile at a quarter's pace of
  * decisions, counting a pile nobody decided anything of as endless. */
@@ -163,17 +155,7 @@ function clearingMonths(pending: number | null, decided: number | null) {
   return pending / (decided / 3);
 }
 
-export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
-  if (
-    params === undefined ||
-    typeof params.formSlug !== "string" ||
-    typeof params.officeSlug !== "string"
-  )
-    return { notFound: true };
-  const data = cleanData(await getData());
-  const form = data.forms.find(({ slug }) => slug === params.formSlug);
-  const office = form?.offices.find(({ slug }) => slug === params.officeSlug);
-  if (form === undefined || office === undefined) return { notFound: true };
+function getProps(office: Office, form: Form, data: UscisData): Props {
   const ranges = categoryRanges(form);
   const sameNationally = NATIONAL_OFFICE_CATEGORIES[form.form] ?? [];
   const options = officePointOptions(form.form);
@@ -309,31 +291,29 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     (period) => period.quarter === nationalQuarter,
   );
   return {
-    props: {
-      form: form.form,
-      formSlug: form.slug,
-      formTitle: form.title,
-      slug: office.slug,
-      name: office.name,
-      stateCode: office.stateCode,
-      views,
-      defaultView: openingOfficeCategory(
-        form.form,
-        total,
-        categories.map(({ category, points }) => ({
-          key: category.key,
-          points,
-        })),
-      ),
-      waitsForVisas: ranges.some(({ priorityDate }) => priorityDate),
-      nationalLabel:
-        nationalPeriod === undefined ? "" : quarterLabel(nationalPeriod),
-      source:
-        form.officeSources[latest] ??
-        form.officeSources[latestQuarter(form.officeSources) ?? ""],
-    },
+    form: form.form,
+    formSlug: form.slug,
+    formTitle: form.title,
+    slug: office.slug,
+    name: office.name,
+    stateCode: office.stateCode,
+    views,
+    defaultView: openingOfficeCategory(
+      form.form,
+      total,
+      categories.map(({ category, points }) => ({
+        key: category.key,
+        points,
+      })),
+    ),
+    waitsForVisas: ranges.some(({ priorityDate }) => priorityDate),
+    nationalLabel:
+      nationalPeriod === undefined ? "" : quarterLabel(nationalPeriod),
+    source:
+      form.officeSources[latest] ??
+      form.officeSources[latestQuarter(form.officeSources) ?? ""],
   };
-};
+}
 
 /** "I-130 (Immediate Relative)", or just "I-130" for all categories together */
 function who(form: string, view: CategoryView): string {
@@ -351,10 +331,7 @@ function NationalRange({ form, view }: { form: string; view: CategoryView }) {
     return (
       <>
         For {rangeWho} cases the wait depends on the priority date: see{" "}
-        <Anchor
-          component={Link}
-          href={PRIORITY_DATE_CUTOFFS[range.key] ?? "/visa-bulletin"}
-        >
+        <Anchor href={PRIORITY_DATE_CUTOFFS[range.key] ?? "/visa-bulletin"}>
           today&rsquo;s cutoff dates
         </Anchor>
         .{" "}
@@ -363,8 +340,6 @@ function NationalRange({ form, view }: { form: string; view: CategoryView }) {
   if (range.suppressed !== null) return null;
   return (
     <>
-      {/* "decided in": RangeText gives months until the page knows today,
-          then the months the decision most likely falls in */}
       Nationally, {rangeWho} cases filed today are most likely decided in{" "}
       <RangeText low={range.q[1]} high={range.q[3]} />.{" "}
     </>
@@ -441,50 +416,23 @@ function RangeWarning({
   );
 }
 
-export default function UscisOffice({
-  form,
-  formSlug,
-  formTitle,
-  slug,
-  name,
-  stateCode,
-  views,
-  defaultView,
-  nationalLabel,
-  waitsForVisas,
-  source,
-}: Props) {
-  const [selected, setSelected] = useState(defaultView);
-  // one name for the category radios, so they are one group to keyboards and
-  // screen readers
-  const categoryInputName = useId();
-  const view =
-    views.find(({ key }) => key === selected) ?? views[views.length - 1];
-  const { points } = view;
-  const current = points[points.length - 1];
-  const isTotal = view.key === ALL_CATEGORIES;
-  // the office's newest quarter, which a category may have no numbers for
-  const total = views[views.length - 1].points;
-  const newest = total[total.length - 1];
-  const backlogSuppressed = clearingSuppressed(current);
-  const moved = movedDirection(points, view.moved, current.quarter);
-  // quarters the chart leaves the time to clear the backlog out of
-  const clearingGaps = points.some(
-    (point) => clearingSuppressed(point) !== null,
-  );
-  const hasClearing = points.some(({ waitMonths }) => waitMonths !== null);
-  const fullName = stateCode === null ? name : `${name}, ${stateCode}`;
-  // "the San Francisco office", but "the Nebraska Service Center"
+/** What the sentences call the office: "the San Francisco office", but "the
+ * Nebraska Service Center" */
+interface OfficeName {
+  isCenter: boolean;
+  phrase: string;
+}
+
+function officeName(name: string): OfficeName {
   const isCenter = /\bCenter$/.test(name);
-  const officePhrase = isCenter ? `the ${name}` : `the ${name} office`;
-  const title = `${form} processing times at ${
-    isCenter ? `the ${fullName}` : `the ${fullName} office`
-  }`;
-  const viewWaitsForVisas = isTotal
-    ? waitsForVisas
-    : (view.nationalRange?.priorityDate ?? false);
-  // the lines on the charts at the quarters in which USCIS moved cases
-  const breaks: ChartBreak[] = view.moved.flatMap((quarter) => {
+  return { isCenter, phrase: isCenter ? `the ${name}` : `the ${name} office` };
+}
+
+/** The lines on a view's charts at the quarters in which USCIS moved cases */
+function chartBreaks(view: CategoryView, office: OfficeName): ChartBreak[] {
+  const { points } = view;
+  const isTotal = view.key === ALL_CATEGORIES;
+  return view.moved.flatMap((quarter) => {
     const point = points.find((candidate) => candidate.quarter === quarter);
     const direction = movedDirection(points, view.moved, quarter);
     if (point === undefined || direction === null) return [];
@@ -499,7 +447,7 @@ export default function UscisOffice({
               : "cases moved in",
         text: `In ${point.label}, USCIS moved ${isTotal ? "" : "these "}cases ${
           direction === "in" ? "to" : "away from"
-        } ${officePhrase}${
+        } ${office.phrase}${
           view.routed.includes(quarter)
             ? " and routed new filings here, which the filings line counts"
             : ""
@@ -507,6 +455,172 @@ export default function UscisOffice({
       },
     ];
   });
+}
+
+/** What the office's pace is compared with */
+function comparisonBase(view: CategoryView): string {
+  return view.comparison?.base === "field offices"
+    ? "all field offices together"
+    : "the country as a whole";
+}
+
+/** How the office's pace compares, or null when that would mean nothing.
+ *
+ * Four quarters' pace on both sides, and a verdict only beyond 1.5 times
+ * (compareClearing): a single quarter's pace swings too much to call one
+ * office slower than the rest. The verdict alone, in plain words: the months
+ * at a four-quarter pace read as a wait, and during a slowdown they are far
+ * shorter than the pile at the current pace (the cards). */
+function comparisonSentence(
+  view: CategoryView,
+  office: OfficeName,
+): string | null {
+  const { points, comparison } = view;
+  const current = points[points.length - 1];
+  if (
+    clearingSuppressed(current) !== null ||
+    movedDirection(points, view.moved, current.quarter) !== null ||
+    view.rarelyApproved ||
+    comparison === null
+  )
+    return null;
+  const pace = {
+    longer: "clearly slower than",
+    shorter: "clearly faster than",
+    close: "about as fast as",
+  }[compareClearing(comparison.office, comparison.national)];
+  return `Over the last four quarters, ${
+    office.isCenter ? "this center" : "this office"
+  } has cleared its pile${
+    view.key === ALL_CATEGORIES ? "" : " of these cases"
+  } ${pace} ${comparisonBase(view)}.`;
+}
+
+/** The newest numbers of a category at the office */
+function ViewStats({
+  view,
+  office,
+}: {
+  view: CategoryView;
+  office: OfficeName;
+}) {
+  const { points } = view;
+  const current = points[points.length - 1];
+  const comparison = comparisonSentence(view, office);
+  return (
+    <Stack gap="sm">
+      <UscisStats
+        points={points}
+        backlogSuppressed={clearingSuppressed(current)}
+        moved={movedDirection(points, view.moved, current.quarter)}
+        rarelyApproved={view.rarelyApproved}
+      />
+      {comparison !== null && <Text>{comparison}</Text>}
+    </Stack>
+  );
+}
+
+/** How a category's applications and its backlog went over the years */
+function ViewCharts({
+  view,
+  office,
+  form,
+  source,
+  waitsForVisas,
+}: Pick<Props, "form" | "source" | "waitsForVisas"> & {
+  view: CategoryView;
+  office: OfficeName;
+}) {
+  const { points } = view;
+  const isTotal = view.key === ALL_CATEGORIES;
+  const breaks = chartBreaks(view, office);
+  const compared = comparisonSentence(view, office) !== null;
+  // quarters the chart leaves the time to clear the backlog out of
+  const clearingGaps = points.some(
+    (point) => clearingSuppressed(point) !== null,
+  );
+  const hasClearing = points.some(({ waitMonths }) => waitMonths !== null);
+  return (
+    <Stack gap="xl">
+      <Stack gap="sm">
+        <Title order={2}>What happened to the applications</Title>
+        <OutcomesChart
+          points={points}
+          subject={who(form, view)}
+          place={`at ${office.phrase}`}
+          source={source}
+          sourceName={`${form} by Category, Case Status, and USCIS Field Office Location`}
+          breaks={breaks}
+          routed={view.routed}
+        />
+      </Stack>
+      <Stack gap="sm">
+        <Title order={2}>Backlog over time</Title>
+        <Text>
+          Time to clear backlog is how long the office would need to decide
+          every pending case at last quarter&rsquo;s pace. It is not your wait:
+          the pile includes cases on hold and{" "}
+          {waitsForVisas
+            ? "cases waiting for a visa number"
+            : "cases USCIS cannot decide yet"}
+          .
+        </Text>
+        {(breaks.length > 0 || clearingGaps || compared) && (
+          <MoreDetails label="How to read the chart">
+            <Text size="sm">
+              USCIS sometimes moves pending cases between offices.
+              {breaks.length > 0 &&
+                " A dashed line marks a quarter in which it did: the pile, and the time to clear it, then include the cases moved in (or leave out those moved away), so they don't show the office falling behind or catching up."}
+              {clearingGaps &&
+                ` ${
+                  hasClearing
+                    ? "The chart leaves it out for"
+                    : "It is not shown for"
+                } quarters in which the office decided fewer than 100 ${
+                  isTotal ? "cases" : "of these cases"
+                }.`}
+              {compared &&
+                ` The line under the boxes on the office’s pace compares the time to clear its pile at the pace of its last four quarters with the same for ${comparisonBase(view)}; it says slower or faster only where one is more than ${CLEARING_COMPARISON_FACTOR} times the other.`}
+            </Text>
+          </MoreDetails>
+        )}
+        {hasClearing && (
+          <WaitChart
+            points={points}
+            subject={who(form, view)}
+            place={`at ${office.phrase}`}
+            suppressed={clearingSuppressed(points[points.length - 1])}
+            processingTimeSeries={[]}
+            breaks={breaks}
+          />
+        )}
+      </Stack>
+    </Stack>
+  );
+}
+
+function OfficePage({
+  form,
+  formSlug,
+  formTitle,
+  slug,
+  name,
+  stateCode,
+  views,
+  defaultView,
+  nationalLabel,
+  waitsForVisas,
+  source,
+}: Props) {
+  // the office's newest quarter, which a category may have no numbers for
+  const total = views[views.length - 1].points;
+  const newest = total[total.length - 1];
+  const fullName = stateCode === null ? name : `${name}, ${stateCode}`;
+  const office = officeName(name);
+  const { isCenter } = office;
+  const title = `${form} processing times at ${
+    isCenter ? `the ${fullName}` : `the ${fullName} office`
+  }`;
 
   // The description is of the view the page opens with, which is what
   // search engines and visitors without JavaScript see.
@@ -559,68 +673,50 @@ export default function UscisOffice({
               )} to clear at their pace`
         }.`
   }`;
-  const canonicalUrl = `https://visawhen.com/uscis/${formSlug}/${slug}`;
-  const sourceName = `${form} by Category, Case Status, and USCIS Field Office Location`;
-
-  // Four quarters' pace on both sides, and a verdict only beyond 1.5 times
-  // (compareClearing): a single quarter's pace swings too much to call one
-  // office slower than the rest. The verdict alone, in plain words: the
-  // months at a four-quarter pace read as a wait, and during a slowdown
-  // they are far shorter than the pile at the current pace (the cards).
-  const comparisonBase =
-    view.comparison?.base === "field offices"
-      ? "all field offices together"
-      : "the country as a whole";
-  const comparison =
-    backlogSuppressed !== null ||
-    moved !== null ||
-    view.rarelyApproved ||
-    view.comparison === null
-      ? null
-      : `Over the last four quarters, ${
-          isCenter ? "this center" : "this office"
-        } has cleared its pile${isTotal ? "" : " of these cases"} ${
-          {
-            longer: "clearly slower than",
-            shorter: "clearly faster than",
-            close: "about as fast as",
-          }[compareClearing(view.comparison.office, view.comparison.national)]
-        } ${comparisonBase}.`;
-  const cases = uscisCases({
-    views: views.map(({ key, name: viewName }) => ({
-      name: viewName,
-      who: officeCategoryWho(key),
-    })),
-    form,
-    // the categories' own national ranges: all categories together
-    // borrows the form's main one, which is never a priority-date category
-    ranges: views.flatMap(({ key, nationalRange }) =>
-      key === ALL_CATEGORIES || nationalRange === null ? [] : [nationalRange],
-    ),
-    rarelyApproved: view.rarelyApproved,
-  });
+  const formPath = `/uscis/${formSlug}`;
+  const path = `${formPath}/${slug}`;
+  const perView = { name: "category", options: views, chosen: defaultView };
+  const chips = (rarelyApproved: boolean) => (
+    <Stack gap="xs" className="vw-rows">
+      <PolicyNews page={formPath} />
+      <UscisCases
+        cases={uscisCases({
+          views: views.map(({ key, name: viewName }) => ({
+            name: viewName,
+            who: officeCategoryWho(key),
+          })),
+          form,
+          // the categories' own national ranges: all categories together
+          // borrows the form's main one, which is never a priority-date
+          // category
+          ranges: views.flatMap(({ key, nationalRange }) =>
+            key === ALL_CATEGORIES || nationalRange === null
+              ? []
+              : [nationalRange],
+          ),
+          rarelyApproved,
+        })}
+      />
+    </Stack>
+  );
 
   return (
     <Stack gap="xl">
-      <Head>
-        <title>{title}</title>
-        <meta name="description" content={description} />
-        <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content={canonicalUrl} />
-        <script
-          {...breadcrumbList([
+      <Head
+        title={title}
+        description={description}
+        path={path}
+        jsonLd={[
+          breadcrumbs([
             { name: "USCIS", path: "/uscis" },
-            { name: form, path: `/uscis/${formSlug}` },
-            { name: fullName, path: `/uscis/${formSlug}/${slug}` },
-          ])}
-        />
-      </Head>
+            { name: form, path: formPath },
+            { name: fullName, path },
+          ]),
+        ]}
+      />
       <Group gap="xs" style={{ alignSelf: "flex-start" }}>
         <Button
           variant="outline"
-          component={Link}
           href="/uscis"
           size="xs"
           leftSection={<ChevronLeftIcon />}
@@ -629,8 +725,7 @@ export default function UscisOffice({
         </Button>
         <Button
           variant="outline"
-          component={Link}
-          href={`/uscis/${formSlug}`}
+          href={formPath}
           size="xs"
           leftSection={<ChevronLeftIcon />}
         >
@@ -644,183 +739,152 @@ export default function UscisOffice({
           </Title>
           <Text size="lg">
             USCIS&rsquo;s own quarterly numbers for this office. Newest:{" "}
-            {current.label}.
+            <ChosenText
+              name="category"
+              options={views.map(({ key, points }) => ({
+                key,
+                text: points[points.length - 1].label,
+              }))}
+              chosen={defaultView}
+            />
+            .
           </Text>
         </Stack>
         {views.length > 1 && (
-          <Chip.Group
-            multiple={false}
-            value={view.key}
-            onChange={(key) => setSelected(key)}
-          >
-            <Group gap="xs" role="radiogroup" aria-label="Category">
-              {views.map(({ key, name: viewName }) => (
-                <Chip
-                  key={key}
-                  value={key}
-                  variant="outline"
-                  name={categoryInputName}
-                >
-                  {viewName}
-                </Chip>
-              ))}
-            </Group>
-          </Chip.Group>
+          <ChoiceChips
+            name="category"
+            label="Category"
+            options={views.map(({ key, name: viewName }) => ({
+              value: key,
+              label: viewName,
+            }))}
+            chosen={defaultView}
+          />
         )}
-        <UscisStats
-          points={points}
-          backlogSuppressed={backlogSuppressed}
-          moved={moved}
-          rarelyApproved={view.rarelyApproved}
-        />
-        {comparison !== null && <Text>{comparison}</Text>}
-        <Stack gap="xs" className="vw-rows">
-          <PolicyNews page={`/uscis/${formSlug}`} />
-          <UscisCases cases={cases} />
-        </Stack>
+        <Choices {...perView}>
+          {(view) => <ViewStats view={view} office={office} />}
+        </Choices>
+        {/* the chips differ only where the office almost never approves a
+            category's cases */}
+        {views.some(({ rarelyApproved }) => rarelyApproved) ? (
+          <Choices {...perView}>
+            {({ rarelyApproved }) => chips(rarelyApproved)}
+          </Choices>
+        ) : (
+          chips(false)
+        )}
         {/* The national range comes after the office's own figures, which
             the page is for; the warning that it may understate the wait
             stays an open slip under it */}
-        <Text>
-          USCIS publishes no times per office.{" "}
-          <NationalRange form={form} view={view} />
-          <Anchor component={Link} href={`/uscis/${formSlug}`}>
-            {view.nationalRange !== null && !view.nationalRange.priorityDate
-              ? "See the national ranges"
-              : `See the national ${form} numbers`}
-          </Anchor>
-          .
-        </Text>
-        <RangeWarning form={form} view={view} nationalLabel={nationalLabel} />
+        <Choices {...perView}>
+          {(view) => (
+            <Stack gap="sm">
+              <Text>
+                USCIS publishes no times per office.{" "}
+                <NationalRange form={form} view={view} />
+                <Anchor href={formPath}>
+                  {view.nationalRange !== null &&
+                  !view.nationalRange.priorityDate
+                    ? "See the national ranges"
+                    : `See the national ${form} numbers`}
+                </Anchor>
+                .
+              </Text>
+              <RangeWarning
+                form={form}
+                view={view}
+                nationalLabel={nationalLabel}
+              />
+            </Stack>
+          )}
+        </Choices>
       </Stack>
       {views.length > 1 && (
         <Stack gap="sm">
           <Title order={2}>By category, {newest.label}</Title>
-          <Table.ScrollContainer minWidth={560} className="vw-sticky-column">
-            <Table striped withTableBorder>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>Category</Table.Th>
-                  <Table.Th ta="right">Received</Table.Th>
-                  <Table.Th ta="right">Decided</Table.Th>
-                  <Table.Th ta="right">Pending</Table.Th>
-                  <Table.Th ta="right">Time to clear backlog</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {views.map((row) => {
-                  const point = row.points.find(
-                    ({ quarter }) => quarter === newest.quarter,
-                  );
-                  if (point === undefined) return null;
-                  const rowMoved = movedDirection(
-                    row.points,
-                    row.moved,
-                    point.quarter,
-                  );
-                  return (
-                    <Table.Tr
-                      key={row.key}
-                      fw={row.key === view.key ? 700 : undefined}
-                    >
-                      <Table.Td>{row.name}</Table.Td>
-                      <Table.Td ta="right">
-                        {formatCount(point.received)}
-                        {row.routed.includes(point.quarter) && (
+          <Table minWidth={560} striped right="numbers">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Received</th>
+                <th>Decided</th>
+                <th>Pending</th>
+                <th>Time to clear backlog</th>
+              </tr>
+            </thead>
+            <tbody>
+              {views.map((row) => {
+                const point = row.points.find(
+                  ({ quarter }) => quarter === newest.quarter,
+                );
+                if (point === undefined) return null;
+                const rowMoved = movedDirection(
+                  row.points,
+                  row.moved,
+                  point.quarter,
+                );
+                return (
+                  <tr
+                    key={row.key}
+                    {...chosenRow("category", row.key, row.key === defaultView)}
+                  >
+                    <td>{row.name}</td>
+                    <td>
+                      {formatCount(point.received)}
+                      {row.routed.includes(point.quarter) && (
+                        <Text size="xs" c="dimmed">
+                          incl. filings routed here
+                        </Text>
+                      )}
+                    </td>
+                    <td>
+                      {approximately(
+                        formatCount(point.completions),
+                        point.approximate,
+                      )}
+                    </td>
+                    <td>{formatCount(point.pending)}</td>
+                    <td>
+                      {row.rarelyApproved
+                        ? "not shown: almost none approved"
+                        : clearingSuppressed(point) !== null
+                          ? "not shown: too few decisions"
+                          : approximately(
+                              formatMonths(point.waitMonths),
+                              point.approximate,
+                            )}
+                      {rowMoved !== null &&
+                        !row.rarelyApproved &&
+                        clearingSuppressed(point) === null && (
                           <Text size="xs" c="dimmed">
-                            incl. filings routed here
+                            {rowMoved === "in"
+                              ? "incl. cases moved or routed here"
+                              : "after cases moved away"}
                           </Text>
                         )}
-                      </Table.Td>
-                      <Table.Td ta="right">
-                        {approximately(
-                          formatCount(point.completions),
-                          point.approximate,
-                        )}
-                      </Table.Td>
-                      <Table.Td ta="right">
-                        {formatCount(point.pending)}
-                      </Table.Td>
-                      <Table.Td ta="right">
-                        {row.rarelyApproved
-                          ? "not shown: almost none approved"
-                          : clearingSuppressed(point) !== null
-                            ? "not shown: too few decisions"
-                            : approximately(
-                                formatMonths(point.waitMonths),
-                                point.approximate,
-                              )}
-                        {rowMoved !== null &&
-                          !row.rarelyApproved &&
-                          clearingSuppressed(point) === null && (
-                            <Text size="xs" c="dimmed">
-                              {rowMoved === "in"
-                                ? "incl. cases moved or routed here"
-                                : "after cases moved away"}
-                            </Text>
-                          )}
-                      </Table.Td>
-                    </Table.Tr>
-                  );
-                })}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </Table>
         </Stack>
       )}
-      <Stack gap="sm">
-        <Title order={2}>What happened to the applications</Title>
-        <OutcomesChart
-          points={points}
-          subject={who(form, view)}
-          place={`at ${officePhrase}`}
-          source={source}
-          sourceName={sourceName}
-          breaks={breaks}
-          routed={view.routed}
-        />
-      </Stack>
-      <Stack gap="sm">
-        <Title order={2}>Backlog over time</Title>
-        <Text>
-          Time to clear backlog is how long the office would need to decide
-          every pending case at last quarter&rsquo;s pace. It is not your wait:
-          the pile includes cases on hold and{" "}
-          {viewWaitsForVisas
-            ? "cases waiting for a visa number"
-            : "cases USCIS cannot decide yet"}
-          .
-        </Text>
-        {(breaks.length > 0 || clearingGaps || comparison !== null) && (
-          <MoreDetails label="How to read the chart">
-            <Text size="sm">
-              USCIS sometimes moves pending cases between offices.
-              {breaks.length > 0 &&
-                " A dashed line marks a quarter in which it did: the pile, and the time to clear it, then include the cases moved in (or leave out those moved away), so they don't show the office falling behind or catching up."}
-              {clearingGaps &&
-                ` ${
-                  hasClearing
-                    ? "The chart leaves it out for"
-                    : "It is not shown for"
-                } quarters in which the office decided fewer than 100 ${
-                  isTotal ? "cases" : "of these cases"
-                }.`}
-              {comparison !== null &&
-                ` The line under the boxes on the office’s pace compares the time to clear its pile at the pace of its last four quarters with the same for ${comparisonBase}; it says slower or faster only where one is more than ${CLEARING_COMPARISON_FACTOR} times the other.`}
-            </Text>
-          </MoreDetails>
-        )}
-        {hasClearing && (
-          <WaitChart
-            points={points}
-            subject={who(form, view)}
-            place={`at ${officePhrase}`}
-            suppressed={backlogSuppressed}
-            processingTimeSeries={[]}
-            breaks={breaks}
+      <Choices {...perView}>
+        {(view) => (
+          <ViewCharts
+            view={view}
+            office={office}
+            form={form}
+            source={source}
+            waitsForVisas={
+              view.key === ALL_CATEGORIES
+                ? waitsForVisas
+                : (view.nationalRange?.priorityDate ?? false)
+            }
           />
         )}
-      </Stack>
+      </Choices>
     </Stack>
   );
 }

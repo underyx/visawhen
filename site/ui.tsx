@@ -369,20 +369,79 @@ export function NavLink({
 }
 
 /** A table, with its rows as plain <tr>s. One with a `minWidth` scrolls
- * sideways where the screen is narrower, with its first column in view. */
+ * sideways where the screen is narrower, with its first column in view
+ * (`pinned`). */
 export function Table({
   minWidth,
+  pinned = true,
   striped = false,
+  right,
+  spacing,
+  style,
   ...props
-}: Props<{ minWidth?: number; striped?: boolean }>) {
+}: Props<{
+  minWidth?: number;
+  pinned?: boolean;
+  striped?: boolean;
+  /** The columns that are set to the right: the "last" one, or all but the
+   * first, which are "numbers" */
+  right?: "last" | "numbers";
+  /** The room at a cell's sides, in pixels */
+  spacing?: number;
+}>) {
   const table = (
-    <table {...styled(props, classes.table, striped && classes.striped)} />
+    <table
+      {...styled(
+        {
+          ...props,
+          style: {
+            "--cell": spacing === undefined ? undefined : `${spacing}px`,
+            ...style,
+          } as React.CSSProperties,
+        },
+        classes.table,
+        striped && classes.striped,
+        right !== undefined && classes[right],
+      )}
+    />
   );
   if (minWidth === undefined) return table;
   return (
     // it can take the focus, so that the keyboard can scroll it
-    <div className={classes.scroll} tabIndex={0}>
+    <div className={cx(classes.scroll, pinned && classes.pinned)} tabIndex={0}>
       <div style={{ minWidth: length(minWidth) }}>{table}</div>
+    </div>
+  );
+}
+
+/** Radio buttons as a row of chips */
+export function ChipRadios({
+  data,
+  value,
+  ...props
+}: Props<{ data: { value: string; label: string }[]; value: string }>) {
+  const name = useId();
+  return (
+    <div role="radiogroup" {...styled(props, classes.chips)}>
+      {data.map((option) => (
+        <label key={option.value} className={classes.chip}>
+          <input
+            type="radio"
+            name={name}
+            value={option.value}
+            checked={option.value === value}
+          />
+          <span>
+            <svg viewBox="0 0 10 7" fill="none" aria-hidden="true">
+              <path
+                d="M4 4.586L1.707 2.293A1 1 0 1 0 .293 3.707l3 3a.997.997 0 0 0 1.414 0l5-5A1 1 0 1 0 8.293.293L4 4.586z"
+                fill="currentColor"
+              />
+            </svg>
+            {option.label}
+          </span>
+        </label>
+      ))}
     </div>
   );
 }

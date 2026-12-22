@@ -275,7 +275,7 @@
   font-size: var(--mantine-font-size-sm);
 }
 .table :is(th, td) {
-  padding: 7px 0.625rem;
+  padding: 7px var(--cell, 0.625rem);
   text-align: start;
 }
 .table tr {
@@ -287,6 +287,13 @@
 .striped tbody tr:nth-child(odd) {
   background: #f8f9fa;
 }
+.last :is(th, td):last-child,
+.numbers :is(th, td):not(:first-child) {
+  text-align: end;
+}
+.table [data-chosen] {
+  font-weight: 700;
+}
 
 /* A wide table's first column (the category) stays in view while the rest
  * scrolls sideways on a phone: the cells are opaque, in the row's own colour,
@@ -294,23 +301,69 @@
 .scroll {
   overflow-x: auto;
 }
-.scroll :is(th, td):first-child {
+.pinned :is(th, td):first-child {
   position: sticky;
   left: 0;
   z-index: 1;
   background: #fff;
   box-shadow: 1px 0 0 var(--vw-rule);
 }
-.scroll .striped tbody tr:nth-child(odd) > :first-child {
+.pinned .striped tbody tr:nth-child(odd) > :first-child {
   background: #f8f9fa;
 }
 /* On a phone the column's long descriptions would take nearly the whole
  * screen and leave no room for the figures, so it wraps at a fixed width. */
 @media (max-width: 48em) {
-  .scroll :is(th, td):first-child {
+  .pinned :is(th, td):first-child {
     width: 11rem;
     min-width: 11rem;
   }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.chip input {
+  position: absolute;
+  opacity: 0;
+}
+.chip span {
+  display: flex;
+  align-items: center;
+  height: 1.75rem;
+  padding-inline: 1.25rem;
+  border: 1px solid #dee2e6;
+  border-radius: 1rem;
+  background: #fff;
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip span:hover {
+  background: #f8f9fa;
+}
+/* the tick takes its room from the chip's sides */
+.chip svg {
+  display: none;
+  width: 0.75rem;
+  margin-right: 0.5rem;
+  color: var(--vw-stamp);
+}
+.chip :checked + span {
+  padding-inline: 0.625rem;
+  border-color: var(--vw-stamp);
+}
+.chip :checked + span svg {
+  display: block;
+}
+.chip :focus-visible + span {
+  outline: 2px solid var(--vw-stamp);
+  outline-offset: 2px;
 }
 
 .selectLabel {

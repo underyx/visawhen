@@ -26,7 +26,7 @@ import {
   pagePath,
   PRIORITY_DATE_DEFINITION,
 } from "../../../components/visaBulletin";
-import { Choice, ChoiceButtons, ChoiceSelect } from "../../Choice";
+import { ChoiceButtons, Choices, ChoiceSelect } from "../../Choice";
 import { Head } from "../../context";
 import type { Page } from "../../render";
 import { Anchor, Box, Stack, Table, Text, Title } from "../../ui";
@@ -333,33 +333,28 @@ function Categories({ month, firstMonth, bulletinUrl, charts, moves }: Props) {
           <Stack key={id} gap="xs" id={id} style={{ scrollMarginTop: "5rem" }}>
             <Title order={2}>{title}</Title>
             <Box visibleFrom="sm">
-              {chartKeys.map((key, index) => (
-                <Choice key={key} name="chart" value={key} chosen={index === 0}>
+              <Choices name="chart" options={chartKeys.map((key) => ({ key }))}>
+                {({ key }) => (
                   <CutoffTable
                     categories={categories}
                     charts={charts}
                     moves={moves}
                     chartKey={key}
                   />
-                </Choice>
-              ))}
+                )}
+              </Choices>
             </Box>
             <Box hiddenFrom="sm">
-              {areas.map((area, index) => (
-                <Choice
-                  key={area.key}
-                  name="area"
-                  value={area.key}
-                  chosen={index === 0}
-                >
+              <Choices name="area" options={areas}>
+                {(area) => (
                   <CountryTable
                     categories={categories}
                     charts={charts}
                     moves={moves}
                     area={area}
                   />
-                </Choice>
-              ))}
+                )}
+              </Choices>
             </Box>
           </Stack>
         );

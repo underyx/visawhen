@@ -3,7 +3,7 @@ import { render as renderToString } from "preact-render-to-string";
 import { createElement, type VNode } from "preact";
 import React from "react";
 import { Head, type HeadProps, setSite, takeHead } from "./context";
-import { scriptJson } from "./islands";
+import { escapeScript } from "./islands";
 import Layout from "./Layout";
 import { NoteChip } from "./NoteChip";
 import * as aboutPage from "./pages/about";
@@ -13,6 +13,9 @@ import * as consulateClassPages from "./pages/consulates/visaClass";
 import * as homePage from "./pages/home";
 import * as notFoundPage from "./pages/notFound";
 import * as nvcPage from "./pages/nvc";
+import * as uscisPage from "./pages/uscis";
+import * as uscisFormPages from "./pages/uscis/form";
+import * as uscisOfficePages from "./pages/uscis/office";
 import * as visaBulletinPage from "./pages/visaBulletin";
 import * as visaBulletinAreaPages from "./pages/visaBulletin/area";
 
@@ -32,6 +35,9 @@ const MODULES: { pages: () => Promise<Page[]> }[] = [
   consulatePage,
   consulateClassPages,
   homePage,
+  uscisPage,
+  uscisFormPages,
+  uscisOfficePages,
   nvcPage,
   visaBulletinPage,
   visaBulletinAreaPages,
@@ -112,7 +118,7 @@ function headHtml(
     '<link rel="manifest" href="/site.webmanifest">',
     ...jsonLd.map(
       (item) =>
-        `<script type="application/ld+json">${scriptJson(item)}</script>`,
+        `<script type="application/ld+json">${escapeScript(JSON.stringify(item))}</script>`,
     ),
   ].join("");
 }
