@@ -24,7 +24,7 @@ import { addDays, daysBetween } from "./dates";
 //
 // Provenance: a backtest over NVC's own review timeframes since November
 // 2020 (data/nvc/data.json), run on this file's code by
-// data/nvc/backtest.mjs (`yarn node data/nvc/backtest.mjs`), for documents
+// data/nvc/backtest.mjs (`bun data/nvc/backtest.mjs`), for documents
 // submitted on each day for which the page would show an estimate (newest
 // reading at most 14 days old, the front not stalled), with the range
 // starting no earlier than that day, as the page shows it. When NVC reached

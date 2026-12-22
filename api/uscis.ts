@@ -93,10 +93,9 @@ export interface Form {
 export interface UscisData {
   periods: Period[];
   /** The quarters whose all-forms report repeated the quarter before's
-   * medians, which forms.py dropped ("2024-Q2"). Absent from a forms.json
-   * written before forms.py recorded them, whose medians for those quarters
-   * are still in it (see republishedMedianQuarters in components/uscis.ts). */
-  republishedMedianQuarters?: string[];
+   * medians ("2024-Q2"): they say nothing about the quarter, so the pages
+   * treat them as not published and say why. forms.ts finds them. */
+  republishedMedianQuarters: string[];
   forms: Form[];
 }
 
@@ -125,7 +124,7 @@ export interface MonthlyReport {
   notes?: string[];
 }
 
-/** monthly.json, written by data/uscis/monthly.py */
+/** monthly.json, written by data/uscis/monthly.ts */
 export interface MonthlyData {
   source: string;
   /** By month, "2026-08" */

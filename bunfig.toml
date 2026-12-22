@@ -1,6 +1,5 @@
-# bun install (https://bun.com/docs/pm/cli/install). Install scripts run only
-# for the packages in package.json's trustedDependencies (sqlite3, which needs
-# its native module).
+# bun install (https://bun.com/docs/pm/cli/install). No package may run
+# an install script: package.json's trustedDependencies is empty.
 [install]
 # Take only releases at least a week old, like Dependabot's cooldown in
 # .github/dependabot.yml, so that a compromised release has likely been caught

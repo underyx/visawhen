@@ -23,16 +23,14 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false
-      # The linter is built into Bun, so it needs no packages. No stable Bun
-      # release has it yet, so it runs on the canary, the build of Bun's newest
-      # commit. Once a stable release has it, drop these two steps, run
-      # `bun lint --no-script` after the install below, and put that release
-      # in .bun-version.
+      # The linter is built into Bun, so it needs no packages. It came with
+      # Bun 1.5.0. Once .bun-version is at 1.5.0 or later, drop these two
+      # steps and run `bun lint --no-script` after the install below.
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: canary
+          bun-version: 1.5.0
       # --no-script: run the linter itself, not package.json's lint script
-      - run: bun lint --no-script
+      - run: bun lint --no-script --max-warnings=0
       # The Bun that installs the packages, here and in build.yml. Dependabot
       # does not update .bun-version, so bump it by hand.
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0

@@ -6,7 +6,7 @@
     "dev": "bun run ensure-db && bun --bun next dev",
     "build": "bun run ensure-db && bun --bun next build && bun scripts/sitemap.ts && bun scripts/check-redirects.mjs",
     "export": "bun run build",
-    "lint": "bun lint --no-script",
+    "lint": "bun lint --no-script --max-warnings=0",
     "typecheck": "bun --bun tsc --noEmit",
     "test": "bun test ./components ./api ./scripts ./data",
     "ensure-db": "bun scripts/load-consulates-db.ts"

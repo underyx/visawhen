@@ -12,7 +12,7 @@
 // the build fails when a static rule follows a dynamic one or when there are
 // more rules than that.
 //
-//     node scripts/check-redirects.mjs [out]
+//     bun scripts/check-redirects.mjs [out]
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";

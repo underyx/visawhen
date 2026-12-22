@@ -16,7 +16,7 @@ import { AREAS, CATEGORIES, pagePath } from "./visaBulletin";
 // The pages look their entries up while rendering instead of taking them as
 // props, so the file ships in the pages' scripts (a chunk the consulate pages
 // share, and the NVC page's own) rather than in the data of each of the
-// ~15,000 consulate pages. The build checks it (see api/policy.ts).
+// ~13,000 consulate pages. The build checks it (see api/policy.ts).
 
 /** "official": the State Department has published a notice. "reported": only
  * the press or law firms report it, and the page says there is no notice. */

@@ -285,59 +285,6 @@ export function toPoints(
   return checkFlow ? flowCheck(points) : points;
 }
 
-/** Of the series (form categories) with a USCIS median in both a quarter
- * and the one before, at least this share repeating the one before to the
- * last digit means USCIS published the quarter before's medians again: in
- * Apr–Jun 2024, 37 of 44 did, against at most 4 of 38 in any other quarter
- * since FY2021. */
-const REPUBLISHED_MEDIAN_SHARE = 0.5;
-const REPUBLISHED_MEDIAN_MIN_SERIES = 10;
-
-/** The quarters whose all-forms report repeats the quarter before's medians
- * (REPUBLISHED_MEDIAN_SHARE): those medians say nothing about the quarter,
- * and the pages treat them as not published and say why. forms.ts drops
- * them and lists the quarters in forms.json, where this can no longer find
- * them; for a forms.json written before it did, this finds them itself. */
-export function republishedMedianQuarters(data: UscisData): string[] {
-  return data.republishedMedianQuarters ?? findRepublishedMedians(data.forms);
-}
-
-/** The quarters republishedMedianQuarters finds in the medians themselves */
-function findRepublishedMedians(forms: Form[]): string[] {
-  const quarters = [
-    ...new Set(forms.flatMap((form) => Object.keys(form.quarters))),
-  ].sort();
-  return quarters.filter((quarter, index) => {
-    const previous = quarters[index - 1];
-    if (previous === undefined) return false;
-    let same = 0;
-    let compared = 0;
-    for (const form of forms) {
-      const before = new Map(
-        (form.quarters[previous]?.variants ?? []).map((variant) => [
-          variant.key,
-          variant.processingTime,
-        ]),
-      );
-      for (const variant of form.quarters[quarter]?.variants ?? []) {
-        const earlier = before.get(variant.key);
-        if (
-          variant.processingTime === null ||
-          earlier === null ||
-          earlier === undefined
-        )
-          continue;
-        compared += 1;
-        if (variant.processingTime === earlier) same += 1;
-      }
-    }
-    return (
-      compared >= REPUBLISHED_MEDIAN_MIN_SERIES &&
-      same >= REPUBLISHED_MEDIAN_SHARE * compared
-    );
-  });
-}
-
 /** A pending count of 0 in a quarter that received applications is USCIS's
  * "-" in its pending column: for the I-870 and I-899 (worksheets it keeps
  * no pile of) and the I-956G and I-956H it means it did not count them, not
@@ -353,12 +300,11 @@ const cleaned = new WeakMap<UscisData, UscisData>();
 
 /** forms.json as the pages read it: a pending count of "-" as unknown
  * (unknownPending), and no medians for a quarter whose report repeats the
- * quarter before's (republishedMedianQuarters). Memoized per data object;
+ * quarter before's (UscisData.republishedMedianQuarters). Memoized per data object;
  * callers must not modify the result. */
 export function cleanData(data: UscisData): UscisData {
   const known = cleaned.get(data);
   if (known !== undefined) return known;
-  const republished = republishedMedianQuarters(data);
   const result: UscisData = {
     ...data,
     forms: data.forms.map((form) => ({
@@ -371,7 +317,7 @@ export function cleanData(data: UscisData): UscisData {
               ...unknownPending(counts),
               variants: counts.variants.map((variant) => ({
                 ...unknownPending(variant),
-                processingTime: republished.includes(quarter)
+                processingTime: data.republishedMedianQuarters.includes(quarter)
                   ? null
                   : variant.processingTime,
               })),

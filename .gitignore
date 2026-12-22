@@ -2,7 +2,7 @@
 
 # dependencies
 /node_modules
-/.github/deploy-tools/node_modules
+/deploy-tools/node_modules
 
 # testing
 /coverage

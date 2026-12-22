@@ -4,7 +4,7 @@ import { getData, type NvcData, type NvcSeries } from "../api/nvc";
 import React from "react";
 import NvcChart from "../components/NvcChart";
 import { type Dataset } from "schema-dts";
-import { Anchor, Box, Stack, Text, Title } from "@mantine/core";
+import { Anchor, Stack, Text, Title } from "@mantine/core";
 import {
   addDays,
   daysBetween,
