@@ -148,12 +148,16 @@ function normalShare(z: number): number {
   return z > 0 ? 1 - tail : tail;
 }
 
-/** y at x on the line through the points, which goes on past both ends */
+/** y at x on the line through five points. Past an end it goes on along the
+ * line from the middle point to that end, since the last two points can be
+ * close (a long slowdown moves the 75th percentile towards the 90th). */
 function interpolate(xs: number[], ys: number[], x: number): number {
-  let i = 1;
-  while (i < xs.length - 1 && x > xs[i]) i++;
-  const slope = (ys[i] - ys[i - 1]) / (xs[i] - xs[i - 1]);
-  return ys[i] + (x - xs[i]) * slope;
+  const line = (from: number, to: number) =>
+    ys[from] + ((x - xs[from]) * (ys[to] - ys[from])) / (xs[to] - xs[from]);
+  if (x <= xs[0]) return line(2, 0);
+  if (x > xs[4]) return line(2, 4);
+  const next = xs.findIndex((each) => x <= each);
+  return line(next - 1, next);
 }
 
 /** The share of cases decided within some months, by a range's percentiles
@@ -181,6 +185,52 @@ export function rangeAfterWaiting(q: number[], waited: number): number[] {
     }
     return Math.max(waited, Math.exp(interpolate(Z, logs, high)));
   });
+}
+
+/** The newest quarter's decisions, below this share of the average quarter of
+ * the two years that ended a year ago, are a long slowdown (longSlowdown) */
+const LONG_SLOWDOWN_RATIO = 0.6;
+
+/** How long the queue is in a long slowdown: the months USCIS would need to
+ * decide everyone waiting now at the pace of its last four quarters. Null
+ * when there is no long slowdown.
+ *
+ * decisionShock compares a quarter with the four before it, so a slowdown
+ * that lasts a year becomes its own "usual", and USCIS's median trails the
+ * wait of the people filing now, since it is of the cases it did decide. So
+ * the comparison here is with the two years before the last four quarters,
+ * and the queue has to have grown over the last year. categoryRanges then
+ * moves the later end of the most likely range out to this many months, but
+ * no further than the 90th percentile of the typical wait (CALIBRATION).
+ *
+ * In the 95 long slowdowns data/uscis/calibrate.ts finds, the typical wait
+ * came out as in the high row overall, but the ones since Oct-Dec 2024 were
+ * longer: half of them over 1.7 times the median before (1.3 in the high
+ * row), and most about as long as this queue or somewhat shorter. */
+export function longSlowdown(
+  history: (number | null)[],
+  pending: (number | null)[],
+): number | null {
+  const lastYear = history.slice(-4);
+  const before = history
+    .slice(-12, -4)
+    .filter((value): value is number => value !== null);
+  const now = pending[pending.length - 1] ?? null;
+  const yearAgo = pending[pending.length - 5] ?? null;
+  if (
+    lastYear.length < 4 ||
+    lastYear.some((value) => value === null) ||
+    before.length < 4 ||
+    now === null ||
+    yearAgo === null ||
+    now <= yearAgo
+  )
+    return null;
+  const usual = before.reduce((sum, value) => sum + value, 0) / before.length;
+  const decided = (lastYear as number[]).reduce((sum, value) => sum + value, 0);
+  if (decided === 0 || (lastYear[3] as number) >= LONG_SLOWDOWN_RATIO * usual)
+    return null;
+  return now / (decided / 12);
 }
 
 /** Categories (Variant.key, per form) whose wait depends on the visitor's
@@ -287,7 +337,13 @@ export interface CategoryRange {
   /** Its cases can be premium-processed (premiumCategory): the range is for
    * the median of premium and regular cases together */
   premium: boolean;
-  /** The wait in months at the 10th, 25th, 50th, 75th and 90th percentile */
+  /** In a long slowdown that moves the range's later end, the months USCIS
+   * would need to decide everyone waiting now at the last year's pace
+   * (longSlowdown); null otherwise */
+  queueMonths: number | null;
+  /** The wait in months at the 10th, 25th, 50th, 75th and 90th percentile;
+   * with `queueMonths`, the fourth is the queue's length instead, up to a
+   * limit (longSlowdown) */
   q: number[];
 }
 
@@ -302,16 +358,14 @@ export function categoryRanges(form: Form): CategoryRange[] {
     .filter((variant) => variant.processingTime !== null)
     .map((variant) => {
       const median = variant.processingTime as number;
-      const history = quarters.map((quarter) => {
-        const same = form.quarters[quarter].variants.find(
-          ({ key }) => key === variant.key,
-        );
-        return same === undefined ||
-          same.approved === null ||
-          same.denied === null
+      const own = quarters.map((quarter) =>
+        form.quarters[quarter].variants.find(({ key }) => key === variant.key),
+      );
+      const history = own.map((same) =>
+        same === undefined || same.approved === null || same.denied === null
           ? null
-          : same.approved + same.denied;
-      });
+          : same.approved + same.denied,
+      );
       const completions = history[history.length - 1];
       const pileMonths =
         completions === null || completions === 0 || variant.pending === null
@@ -331,6 +385,17 @@ export function categoryRanges(form: Form): CategoryRange[] {
         : premium && pressure === "low"
           ? "typical"
           : pressure;
+      const q = planningRange(median, level, spreadOf(form.form, variant.key));
+      const queue = longSlowdown(
+        history,
+        own.map((same) => same?.pending ?? null),
+      );
+      const queueMonths = queue !== null && queue > q[3] ? queue : null;
+      if (queueMonths !== null)
+        q[3] = Math.max(
+          q[3],
+          Math.min(queueMonths, planningRange(median, level, 0)[4]),
+        );
       return {
         key: variant.key,
         title: variant.title,
@@ -350,10 +415,47 @@ export function categoryRanges(form: Form): CategoryRange[] {
           variant.key,
         ),
         premium,
-        q: planningRange(median, level, spreadOf(form.form, variant.key)),
+        queueMonths,
+        q,
       };
     });
 }
+
+/** Whether a range's later end is worth a warning, and its text: USCIS
+ * deciding far fewer of the cases than usual, and in a long slowdown how
+ * long the queue is now. Null when neither applies. The USCIS pages and the
+ * timelines show it behind the same chip. */
+export function slowdownWarning(
+  range: CategoryRange,
+  quarterLabel: string,
+): string | null {
+  const { shock, shockRatio, queueMonths, q } = range;
+  const fewer =
+    shock && shockRatio !== null
+      ? `USCIS decided ${Math.round(
+          (1 - shockRatio) * 100,
+        )}% fewer of these cases in ${quarterLabel} than its average over the four quarters before.`
+      : null;
+  if (queueMonths === null)
+    return fewer === null
+      ? null
+      : `${fewer} Plan for the later end of the range.`;
+  return `${
+    fewer ??
+    "USCIS has been deciding far fewer of these cases for more than a year."
+  } At its pace of the last year, it would need about ${Math.round(
+    queueMonths,
+  )} months to decide everyone waiting now. ${
+    queueMonths > q[4]
+      ? "Your case could take longer than this range."
+      : "Plan for the later end of the range."
+  }`;
+}
+
+/** What a range in a long slowdown rests on besides the median, for "How we
+ * worked this out" */
+export const QUEUE_BASIS =
+  "USCIS has been deciding far fewer of these cases for more than a year, so the later end of the most likely range counts the queue instead: how long USCIS would need to decide everyone waiting now, at its pace of the last year.";
 
 /** The range a page leads with: the category with the most applications
  * received, among those that have a range at all. Null when none does. */

@@ -50,6 +50,7 @@ function range(
     suppressed: null,
     priorityDate: false,
     premium: false,
+    queueMonths: null,
     q,
     ...fields,
   };
@@ -544,6 +545,12 @@ describe("estimateTimeline", () => {
     assert.equal(i130.news, true);
     assert.equal(i130.warningLabel, "USCIS deciding fewer cases");
     assert.match(i130.warning ?? "", /^USCIS decided 40% fewer/);
+    // in a long slowdown, the queue is in the warning and the basis
+    fewer.ranges["I-130/immediate-relative"].queueMonths = 21.6;
+    const long = estimateTimeline(SPOUSE_ABROAD, fewer, EMPTY_INPUTS, TODAY)
+      .stages[0];
+    assert.match(long.warning ?? "", /about 22 months to decide everyone/);
+    assert.ok(long.basis.some((line) => /counts the queue instead/.test(line)));
   });
 
   it("gives no arrival date for a priority date, and reads it from the I-130", () => {

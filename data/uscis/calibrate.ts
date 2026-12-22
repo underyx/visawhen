@@ -34,6 +34,7 @@ import type { Form, MonthlyData, UscisData } from "../../api/uscis";
 import {
   CALIBRATION,
   categoryRanges,
+  longSlowdown,
   type PressureLevel,
   planningRange,
   shareDecided,
@@ -71,6 +72,9 @@ interface Row {
   quarter: string;
   level: PressureLevel;
   shock: boolean;
+  /** The median before, and in a long slowdown the queue (longSlowdown) */
+  median: number;
+  queue: number | null;
   /** The typical wait ÷ the median before; when not `known`, at least this */
   ratio: number;
   known: boolean;
@@ -100,6 +104,25 @@ function typicalWait(
   return { months: 3 * (last?.k ?? 0), known: false };
 }
 
+/** How long the category's queue is, in a long slowdown */
+function queueOf(form: Form, key: string): number | null {
+  const own = Object.keys(form.quarters)
+    .sort()
+    .map((quarter) =>
+      form.quarters[quarter].variants.find((variant) => variant.key === key),
+    );
+  return longSlowdown(
+    own.map((variant) =>
+      variant === undefined ||
+      variant.approved === null ||
+      variant.denied === null
+        ? null
+        : variant.approved + variant.denied,
+    ),
+    own.map((variant) => variant?.pending ?? null),
+  );
+}
+
 const rows = data.forms.flatMap((form) =>
   quarters.flatMap((quarter, index): Row[] => {
     // the newest quarter known then has to be the one just before
@@ -116,6 +139,8 @@ const rows = data.forms.flatMap((form) =>
           quarter,
           level,
           shock,
+          median,
+          queue: queueOf(before(form, quarter), key),
           ratio: wait.months / median,
           known: wait.known,
         };
@@ -191,6 +216,25 @@ console.log(
     4,
   )}`,
 );
+
+console.log(
+  "  in a long slowdown, the typical wait ÷ the median before, and ÷ the queue:",
+);
+const slow = rows.filter(({ queue }) => queue !== null);
+for (const [name, of] of [
+  ["before 2024-Q4", slow.filter(({ quarter }) => quarter < "2024-Q4")],
+  ["since 2024-Q4", slow.filter(({ quarter }) => quarter >= "2024-Q4")],
+] as const) {
+  const toQueue = of.map((row) => ({
+    ...row,
+    ratio: (row.ratio * row.median) / row.queue!,
+  }));
+  const show = (ratios: number[]) =>
+    `[${ratios.map((ratio) => ratio.toFixed(2)).join(", ")}]`;
+  console.log(
+    `  ${name}: ${show(percentiles(of))} and ${show(percentiles(toQueue))} from ${of.length} (${of.filter(({ known }) => !known).length} still waiting)`,
+  );
+}
 
 // --- 2. how cases differ ------------------------------------------------------
 

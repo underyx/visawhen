@@ -18,6 +18,7 @@ import {
   premiumCategory,
   pressureLevel,
   rangeAfterWaiting,
+  slowdownWarning,
   routedQuarters,
   shareDecided,
   spreadOf,
@@ -279,6 +280,58 @@ describe("categoryRanges", () => {
     assert.equal(slowed[0].suppressed, null);
     assert.equal(slowed[0].shock, true);
     assert.equal(slowed[0].level, "high");
+  });
+
+  it("counts the queue in a slowdown that has lasted a year", () => {
+    // two years at 1,000 decisions a quarter, then a year at `recent`, with
+    // the pile growing from 4,000 to `pending`
+    const slow = (recent: number[], pending: number, median = 6) => {
+      const decided = [...Array<number>(8).fill(1000), ...recent];
+      return categoryRanges(
+        form(
+          "N-400",
+          Object.fromEntries(
+            decided.map((count, index) => [
+              `${2023 + Math.floor((index + 2) / 4)}-Q${((index + 2) % 4) + 1}`,
+              [
+                variant("civilian", {
+                  approved: count,
+                  denied: 0,
+                  pending: index === decided.length - 1 ? pending : 4000,
+                  processingTime: median,
+                }),
+              ],
+            ]),
+          ),
+        ),
+      )[0];
+    };
+    // 6,000 waiting at 400 a quarter: 45 months, past the high row's 23.8
+    // for the typical case's 90th percentile, so the later end stops there
+    const long = slow([500, 400, 400, 300], 6000);
+    assert.equal(long.queueMonths, 45);
+    assert.ok(Math.abs(long.q[3] - CALIBRATION.high[4] * 6) < 1e-9);
+    assert.ok(long.q[3] < long.q[4]);
+    assert.equal(long.q[1], planningRange(6, "high", 0.55)[1]);
+    assert.match(
+      slowdownWarning(long, "Apr–Jun 2026") ?? "",
+      /about 45 months to decide everyone waiting now\. Your case could take longer/,
+    );
+    // a queue between the two ends is the later end
+    const within = slow([500, 400, 400, 300], 6000, 15);
+    assert.equal(within.q[3], 45);
+    assert.match(
+      slowdownWarning(within, "Apr–Jun 2026") ?? "",
+      /Plan for the later end/,
+    );
+    // decisions down, but the pile shrank; and decisions back up
+    assert.equal(slow([500, 400, 400, 300], 3900).queueMonths, null);
+    assert.equal(slow([500, 400, 400, 900], 6000).queueMonths, null);
+    // nothing to warn about
+    assert.equal(
+      slowdownWarning(slow([1000, 1000, 1000, 1000], 4100), ""),
+      null,
+    );
   });
 
   it("gives a premium-processed category the typical row instead of the low one", () => {

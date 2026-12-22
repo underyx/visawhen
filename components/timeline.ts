@@ -7,6 +7,8 @@ import {
   formatRangeMonths,
   PRIORITY_DATE_TEXT,
   rangeAfterWaiting,
+  QUEUE_BASIS,
+  slowdownWarning,
 } from "./estimate";
 import {
   addDays,
@@ -1081,18 +1083,10 @@ function uscisStage(
     basis.push(
       "The median counts premium and regular cases together. With premium processing, USCIS acts within weeks; without it, expect the later end of the range, or longer.",
     );
-  let warning: string | null = null;
-  let news = false;
-  let warningLabel: string | null = null;
-  if (range.shock && range.shockRatio !== null) {
-    news = true;
-    warningLabel = "USCIS deciding fewer cases";
-    warning = `USCIS decided ${Math.round(
-      (1 - range.shockRatio) * 100,
-    )}% fewer of these cases in ${
-      data.quarterLabel
-    } than its average over the four quarters before. Plan for the later end of the range.`;
-  }
+  if (range.queueMonths !== null) basis.push(QUEUE_BASIS);
+  let warning = slowdownWarning(range, data.quarterLabel);
+  let news = warning !== null;
+  let warningLabel = news ? "USCIS deciding fewer cases" : null;
   if (start === null)
     return {
       ...base,
@@ -1837,7 +1831,12 @@ function priorityDateStage(
     );
   }
   basis.push(
-    "The line does not move at a steady pace: it can stand still for months, jump forward, or move back, often in the summer. So past movement cannot say when your date will come, and this page does not guess.",
+    // Tested on the bulletins from October 2015 to December 2026, for
+    // priority dates 6 to 24 months past the cutoff whose time was up: with
+    // the pace of the five years before, one date in four or fewer came
+    // within 1.5 times of the wait it gave, and 43% to 57% took over twice
+    // as long.
+    "The line does not move at a steady pace: it can stand still for months, jump forward, or move back, often in the summer. We tested whether its pace of the last 5 years can say when a date will come: about half of the dates took more than twice as long. So this page does not guess.",
   );
   return { ...base, basis, headline };
 }
