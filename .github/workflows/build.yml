@@ -14,7 +14,7 @@ on:
 
 jobs:
   build:
-    name: Build with Next.js
+    name: Build
     runs-on: ubuntu-26.04
     # The install and the build run third-party code (every package next
     # build loads), so the job gets a read-only token, and

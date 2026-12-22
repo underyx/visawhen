@@ -65,8 +65,10 @@ export function webSite() {
 
 /** Where a page sits in the site, from its section down to the page itself:
  * search results can show this path instead of the page's address. */
-export function breadcrumbList(crumbs: { name: string; path: string }[]) {
-  return jsonLdScriptProps<BreadcrumbList>({
+export function breadcrumbs(
+  crumbs: { name: string; path: string }[],
+): WithContext<BreadcrumbList> {
+  return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: crumbs.map(({ name, path }, index) => ({
@@ -75,5 +77,10 @@ export function breadcrumbList(crumbs: { name: string; path: string }[]) {
       name,
       item: `${SITE_URL}${path}`,
     })),
-  });
+  };
+}
+
+/** The same, for the pages Next.js builds */
+export function breadcrumbList(crumbs: { name: string; path: string }[]) {
+  return jsonLdScriptProps(breadcrumbs(crumbs));
 }

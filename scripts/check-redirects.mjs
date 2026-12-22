@@ -1,4 +1,4 @@
-// Checks out/_redirects (copied from public/_redirects) after `next build`.
+// Checks out/_redirects (copied from public/_redirects) after the build.
 //
 // Cloudflare Workers static assets follow a matching redirect even where a
 // page exists. A rule that matches a page, such as a per-post rule for a class

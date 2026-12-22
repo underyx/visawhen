@@ -179,8 +179,8 @@ export function Plot({
           className={classes.tooltip}
           style={
             tooltipX > width / 2
-              ? { right: width - tooltipX + 12 }
-              : { left: tooltipX + 12 }
+              ? { right: `${width - tooltipX + 12}px` }
+              : { left: `${tooltipX + 12}px` }
           }
           aria-live={byKeyboard ? "polite" : "off"}
         >

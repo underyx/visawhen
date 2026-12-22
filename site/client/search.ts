@@ -1,0 +1,109 @@
+import { normalize } from "../../components/search";
+
+// The script of the pages with a search box (SearchBox): as the visitor
+// types, it takes the rows that do not match out of the page's lists.
+//
+// - A list is a [data-rows] element; its children are its rows. A row is found
+//   by its data-find, already normalized, or by its [data-hl] texts, in which
+//   what was typed is marked.
+// - A [data-group] around a list, such as its heading, goes when the list is
+//   empty.
+// - A <details> around a list is open during a search.
+// - A [data-one] text counts the rows of its group during a search: "#
+//   matching visa class", and data-many for other counts.
+
+const input = document.querySelector<HTMLInputElement>("[data-search]");
+const status = document.querySelector<HTMLElement>("[role=status]");
+
+/** An element's [data-hl] parts, with their text as it was */
+function highlights(row: Element): { element: Element; text: string }[] {
+  return [...row.querySelectorAll("[data-hl]")].map((element) => ({
+    element,
+    text: element.textContent,
+  }));
+}
+
+const lists = [...document.querySelectorAll<HTMLElement>("[data-rows]")].map(
+  (list) => ({
+    list,
+    group: list.closest<HTMLElement>("[data-group]") ?? list,
+    details: list.closest("details"),
+    rows: [...list.children].map((row) => {
+      const parts = highlights(row);
+      return {
+        row,
+        parts,
+        find:
+          (row as HTMLElement).dataset.find ??
+          normalize(parts.map(({ text }) => text).join("")),
+      };
+    }),
+  }),
+);
+
+const counts = [...document.querySelectorAll<HTMLElement>("[data-one]")]
+  .filter((element) => element !== input)
+  .map((element) => ({ element, text: element.textContent }));
+
+/** Writes a text with every place that has `typed` in it marked */
+function mark(element: Element, text: string, typed: string) {
+  if (typed === "") {
+    element.textContent = text;
+    return;
+  }
+  const pattern = new RegExp(
+    `(${typed.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&")})`,
+    "gi",
+  );
+  element.replaceChildren(
+    ...text.split(pattern).map((part, index) => {
+      if (index % 2 === 0) return part;
+      const marked = document.createElement("mark");
+      marked.textContent = part;
+      return marked;
+    }),
+  );
+}
+
+let last = "";
+
+function search() {
+  if (input === null || status === null || input.value === last) return;
+  last = input.value;
+  const typed = last.trim();
+  const term = normalize(typed);
+  let total = 0;
+  for (const { list, group, details, rows } of lists) {
+    const found = rows.filter(({ find }) => find.includes(term));
+    for (const { parts } of found)
+      for (const { element, text } of parts) mark(element, text, typed);
+    list.replaceChildren(...found.map(({ row }) => row));
+    group.hidden = found.length === 0;
+    group.dataset.count = String(found.length);
+    if (details !== null) details.open = typed !== "";
+    total += found.length;
+  }
+  for (const { element, text } of counts) {
+    const count =
+      element.closest<HTMLElement>("[data-group]")?.dataset.count ?? "0";
+    element.textContent =
+      typed === ""
+        ? text
+        : (
+            (count === "1" ? element.dataset.one : element.dataset.many) ?? ""
+          ).replace("#", count);
+  }
+  const { one = "", many = "", hint = "" } = input.dataset;
+  status.className = total === 0 ? "" : "vw-hidden";
+  status.textContent =
+    typed === ""
+      ? ""
+      : total === 0
+        ? `No ${many} match “${typed}”. ${hint}`
+        : `${total} ${total === 1 ? `${one} matches` : `${many} match`}`;
+}
+
+input?.addEventListener("input", search);
+// what was typed before this script arrived, or before a visit to another page
+search();
+addEventListener("pageshow", search);

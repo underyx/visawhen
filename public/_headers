@@ -13,6 +13,9 @@
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
+/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Keep the workers.dev hostnames (visawhen.<account>.workers.dev and the
 # per-version <id>-visawhen.<account>.workers.dev previews) out of search
 # results; visawhen.com is the canonical host.

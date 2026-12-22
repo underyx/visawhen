@@ -36,7 +36,11 @@ const HEIGHT = 340;
 const MARGIN = { top: 8, right: 8, bottom: 28, left: 44 };
 
 interface Props {
-  issuances: IssuancesRow[];
+  /** The first month of the counts, "2017-03-01T00:00:00.000Z" */
+  from: string;
+  /** The visas issued in each month from then on. No month is left out: the
+   * page carries these for the browser's script, so they are kept short. */
+  counts: number[];
   visaType: VisaType;
   /** What the visas are, for the chart's text alternative: "Montreal
    * CR1/IR1" */
@@ -57,12 +61,25 @@ function describe(issuances: IssuancesRow[], subject: string): string {
   )} to ${formatMonth(last.month)}. The last 12 months: ${recent}.`;
 }
 
+/** The months of the counts, spelled out */
+function monthlyRows(from: string, counts: number[]): IssuancesRow[] {
+  const first = new Date(from);
+  return counts.map((issuances, index) => ({
+    month: new Date(
+      Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + index),
+    ).toISOString(),
+    issuances,
+  }));
+}
+
 export default function ConsulateChart({
-  issuances,
+  from,
+  counts,
   visaType,
   subject,
 }: Props) {
   const source = SOURCES[visaType];
+  const issuances = monthlyRows(from, counts);
   const [boxRef, width] = useChartWidth();
   const [range, setRange] = useState(0);
   const rows = range === 0 ? issuances.slice(-FIRST_MONTHS) : issuances;

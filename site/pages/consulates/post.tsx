@@ -1,9 +1,6 @@
 import { sortBy } from "../../../components/sortBy";
-import { ChevronLeftIcon, SearchIcon } from "../../../components/icons";
-import { type GetStaticPaths, type GetStaticProps } from "next";
-import Head from "next/head";
-import Link from "next/link";
-import React, { useMemo } from "react";
+import { ChevronLeftIcon } from "../../../components/icons";
+import React from "react";
 import {
   getAllPosts,
   getAllVisaClasses,
@@ -55,7 +52,7 @@ import {
   RowFigure,
 } from "../../../components/ListRow";
 import { PolicyNews, PolicyNotices } from "../../../components/PolicyBanner";
-import { breadcrumbList } from "../../../components/structuredData";
+import { breadcrumbs } from "../../../components/structuredData";
 import {
   hasEnded,
   issuanceSuspensionFor,
@@ -63,20 +60,11 @@ import {
   scheduleOverrideFor,
 } from "../../../components/policy";
 import { formatDate, formatShortDate } from "../../../components/dates";
-import { useToday } from "../../../components/Freshness";
-import { normalize } from "../../../components/search";
-import SearchStatus from "../../../components/SearchStatus";
 import { POST_COUNTRIES } from "../../../api/searchTerms";
-import {
-  Alert,
-  Box,
-  Button,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
-import { useInputState } from "@mantine/hooks";
+import { Alert, Box, Button, Stack, Text, Title } from "../../ui";
+import { Head, useToday } from "../../context";
+import type { Page } from "../../render";
+import { SearchBox } from "../../SearchBox";
 
 interface Props {
   postSlug: string;
@@ -101,7 +89,7 @@ interface Props {
   inactivitySummary: string | null;
 }
 
-export const getStaticPaths: GetStaticPaths = async () => {
+export async function pages(): Promise<Page[]> {
   const posts = await getAllPosts();
   checkPolicies({
     postSlugs: posts.map((row) => row.postSlug),
@@ -117,19 +105,15 @@ export const getStaticPaths: GetStaticPaths = async () => {
       ({ visaClassSlug }) => visaClassSlug,
     ),
   });
-  return {
-    paths: posts.map((row) => ({ params: { postSlug: row.postSlug } })),
-    fallback: false,
-  };
-};
+  return posts.map(({ postSlug }) => ({
+    path: `/consulates/${postSlug}`,
+    render: async () => <Post {...await getProps(postSlug)} />,
+  }));
+}
 
-export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
-  if (params === undefined || typeof params.postSlug !== "string")
-    return { notFound: true };
-  const { postSlug } = params;
-
+async function getProps(postSlug: string): Promise<Props> {
   const postInfo = await getPost(postSlug);
-  if (postInfo === undefined) return { notFound: true };
+  if (postInfo === undefined) throw new Error(`No post ${postSlug}`);
   const recentWindow = await getRecentWindow();
   const ivSchedule = await getIvSchedule(postSlug);
   const inactivityInput = {
@@ -142,22 +126,20 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   };
 
   return {
-    props: {
-      postSlug,
-      postName: postInfo.post,
-      country: POST_COUNTRIES[postSlug] ?? null,
-      visaClasses: await getAllVisaClasses(),
-      availableVisaClasses: await getVisaClassSlugsForPost(postSlug),
-      recentIssuances: await getRecentIssuancesByClass(postSlug),
-      recentWindow,
-      ivScheduleAsOf: await getIvScheduleAsOf(),
-      ivSchedule,
-      ivScheduleSource: await getIvScheduleSource(),
-      inactivity: describeInactivity(inactivityInput),
-      inactivitySummary: summarizeInactivity(inactivityInput),
-    },
+    postSlug,
+    postName: postInfo.post,
+    country: POST_COUNTRIES[postSlug] ?? null,
+    visaClasses: await getAllVisaClasses(),
+    availableVisaClasses: await getVisaClassSlugsForPost(postSlug),
+    recentIssuances: await getRecentIssuancesByClass(postSlug),
+    recentWindow,
+    ivScheduleAsOf: await getIvScheduleAsOf(),
+    ivSchedule,
+    ivScheduleSource: await getIvScheduleSource(),
+    inactivity: describeInactivity(inactivityInput),
+    inactivitySummary: summarizeInactivity(inactivityInput),
   };
-};
+}
 
 function sortItems(
   visaClasses: VisaClassRow[],
@@ -170,7 +152,25 @@ function sortItems(
   );
 }
 
-export default function ConsulateSelect({
+/** What opens a collapsed list. It says how many rows the list has, and
+ * during a search how many of them match (client/search.ts): `one` or `many`,
+ * with the number for "#". */
+function CountedSummary({
+  count,
+  one,
+  many,
+  children,
+}: React.PropsWithChildren<{ count: number; one: string; many: string }>) {
+  return (
+    <Text component="summary">
+      <span data-one={one} data-many={many}>
+        {children ?? (count === 1 ? one : many).replace("#", String(count))}
+      </span>
+    </Text>
+  );
+}
+
+function Post({
   postSlug,
   postName,
   country,
@@ -184,34 +184,16 @@ export default function ConsulateSelect({
   inactivity,
   inactivitySummary,
 }: Props) {
-  const recentMap = useMemo<Map<string, number>>(
-    () =>
-      new Map(recentIssuances.map((row) => [row.visaClassSlug, row.issuances])),
-    [recentIssuances],
+  const recentMap = new Map(
+    recentIssuances.map((row) => [row.visaClassSlug, row.issuances]),
   );
-  const [term, setTerm] = useInputState("");
-
-  const availableVisaClassesSet = useMemo<Set<string>>(
-    () => new Set<string>(availableVisaClasses),
-    [availableVisaClasses],
-  );
-
-  const filteredVisas = useMemo<VisaClassRow[]>(() => {
-    const normalizedTerm = normalize(term);
-    return sortItems(
-      visaClasses.filter(({ visaClass, description }) =>
-        normalize(`${visaClass} ${description ?? ""}`).includes(normalizedTerm),
-      ),
-      recentMap,
-    );
-  }, [recentMap, visaClasses, term]);
   // The classes the post has a page for, and those it never issued, which
   // have none: they are listed, collapsed, as text rather than as links
-  const issuedVisas = filteredVisas.filter(({ visaClassSlug }) =>
-    availableVisaClassesSet.has(visaClassSlug),
-  );
-  const neverIssuedVisas = filteredVisas.filter(
-    ({ visaClassSlug }) => !availableVisaClassesSet.has(visaClassSlug),
+  const available = new Set(availableVisaClasses);
+  const [issuedVisas, neverIssuedVisas] = [true, false].map((issued) =>
+    sortItems(visaClasses, recentMap).filter(
+      ({ visaClassSlug }) => available.has(visaClassSlug) === issued,
+    ),
   );
 
   // The immigrant classes, and the K visas, whose holders come to settle too,
@@ -221,14 +203,15 @@ export default function ConsulateSelect({
     visaType === "IV" || NVC_NONIMMIGRANT_CLASSES.includes(visaClassSlug);
   const settled = issuedVisas.filter(isSettled);
   const temporary = issuedVisas.filter((row) => !isSettled(row));
-  const searching = term.trim() !== "";
+  const noneIssued = `with none issued at ${postName}, ${formatMonth(
+    recentWindow.first,
+  )} to ${formatMonth(recentWindow.to)}`;
   const classRows = (rows: VisaClassRow[]) => (
     <ListRows>
       {rows.map(({ visaClass, visaClassSlug, description }) => (
         <ListRow
           key={visaClassSlug}
           href={`/consulates/${postSlug}/${visaClassSlug}`}
-          hardNavigation
           coded
           rightSection={
             <RowFigure
@@ -238,14 +221,13 @@ export default function ConsulateSelect({
             />
           }
           label={
-            <CodeLabel code={visaClass} name={description ?? ""} term={term} />
+            <CodeLabel code={visaClass} name={description ?? ""} term="" />
           }
         />
       ))}
     </ListRows>
   );
 
-  const canonicalUrl = `https://visawhen.com/consulates/${postSlug}`;
   // Posts State lists with a month for immediate relatives are titled by
   // their interview queue; the rest keep the issuance title. The post itself
   // is called current only when every category State lists is. Where a
@@ -378,23 +360,20 @@ export default function ConsulateSelect({
 
   return (
     <Stack>
-      <Head>
-        <title>{title}</title>
-        <meta name="description" content={description} />
-        <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content={canonicalUrl} />
-        <script
-          {...breadcrumbList([
+      <Head
+        title={title}
+        description={description}
+        path={`/consulates/${postSlug}`}
+        jsonLd={[
+          breadcrumbs([
             { name: "Consulates", path: "/consulates" },
             { name: postName, path: `/consulates/${postSlug}` },
-          ])}
-        />
-      </Head>
+          ]),
+        ]}
+      />
       <Button
         variant="outline"
-        component={Link}
+
         href="/consulates"
         size="xs"
         leftSection={<ChevronLeftIcon />}
@@ -464,34 +443,23 @@ export default function ConsulateSelect({
         <ConsulateAudience
           postSlug={postSlug}
           postName={postName}
-          hasK1Page={availableVisaClassesSet.has("k1")}
+          hasK1Page={available.has("k1")}
           suspended={suspension !== null && !overridden}
         />
       </Stack>
       <Title order={2}>Visa classes at {postName}</Title>
-      {/* one block: a Stack would pay its gap around the empty live region */}
-      <div>
-        <TextInput
-          size="lg"
-          label="Find your visa class"
-          leftSection={<SearchIcon />}
-          type="search"
-          placeholder="e.g. CR1 or spouse"
-          onChange={setTerm}
-        />
-        <SearchStatus
-          term={term}
-          count={filteredVisas.length}
-          noun={["visa class", "visa classes"]}
-          hint="Try a class code such as CR1, or a word such as spouse."
-        />
-      </div>
+      <SearchBox
+        label="Find your visa class"
+        placeholder="e.g. CR1 or spouse"
+        noun={["visa class", "visa classes"]}
+        hint="Try a class code such as CR1, or a word such as spouse."
+      />
       <Text size="xs" c="dimmed">
         On the right: visas issued per month, {formatMonth(recentWindow.from)}{" "}
         &ndash; {formatMonth(recentWindow.to)}.
       </Text>
       {settled.length > 0 && (
-        <Stack gap="sm">
+        <Stack gap="sm" data-group>
           <Title order={3}>Immigrant and fianc&eacute;(e) visas</Title>
           {classRows(settled)}
         </Stack>
@@ -500,16 +468,16 @@ export default function ConsulateSelect({
         (settled.length > 0 ? (
           // Collapsed until searched, but in the page: most visitors come
           // for an immigrant visa, and a post can have fifty of these.
-          <details open={searching || undefined}>
-            <Text component="summary" style={{ cursor: "pointer" }}>
-              {temporary.length} temporary visa{" "}
-              {temporary.length === 1 ? "class" : "classes"}: visitor, student,
-              work and others
-            </Text>
+          <details data-group>
+            <CountedSummary
+              count={temporary.length}
+              one="# temporary visa class: visitor, student, work and others"
+              many="# temporary visa classes: visitor, student, work and others"
+            />
             <Box mt="sm">{classRows(temporary)}</Box>
           </details>
         ) : (
-          <Stack gap="sm">
+          <Stack gap="sm" data-group>
             <Title order={3}>Temporary visas</Title>
             {classRows(temporary)}
           </Stack>
@@ -517,16 +485,14 @@ export default function ConsulateSelect({
       {neverIssuedVisas.length > 0 && (
         // Collapsed unless the search finds some of them. They have no page,
         // so they are text, not links.
-        <details open={searching || undefined}>
-          <Text component="summary" style={{ cursor: "pointer" }}>
-            {!searching
-              ? `${neverIssuedVisas.length} more visa classes`
-              : `${neverIssuedVisas.length} matching visa ${
-                  neverIssuedVisas.length === 1 ? "class" : "classes"
-                }`}{" "}
-            with none issued at {postName}, {formatMonth(recentWindow.first)} to{" "}
-            {formatMonth(recentWindow.to)}
-          </Text>
+        <details data-group>
+          <CountedSummary
+            count={neverIssuedVisas.length}
+            one={`# matching visa class ${noneIssued}`}
+            many={`# matching visa classes ${noneIssued}`}
+          >
+            {neverIssuedVisas.length} more visa classes {noneIssued}
+          </CountedSummary>
           <Box mt="sm">
             <ListRows>
               {neverIssuedVisas.map(
@@ -537,7 +503,7 @@ export default function ConsulateSelect({
                       <CodeLabel
                         code={visaClass}
                         name={description ?? ""}
-                        term={term}
+                        term=""
                         quiet
                       />
                     }
