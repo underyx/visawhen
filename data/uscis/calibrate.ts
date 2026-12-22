@@ -323,7 +323,7 @@ interface FiledRow {
 }
 
 const filedRows = data.forms.flatMap((form) =>
-  data.periods.flatMap(({ quarter: seen, end }, now): FiledRow[] => {
+  data.periods.flatMap(({ quarter: seen }, now): FiledRow[] => {
     if (form.quarters[seen] === undefined || quarters[now + 1] === undefined)
       return [];
     const known = before(form, quarters[now + 1]);
