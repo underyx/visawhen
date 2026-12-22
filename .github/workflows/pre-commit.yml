@@ -5,7 +5,7 @@ on: workflow_call
 jobs:
   pre-commit:
     name: Run pre-commit hooks
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # The hooks are third-party code: a read-only token, not left in .git/config
     permissions:
       contents: read
@@ -15,7 +15,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.11"
+          python-version: "3.14"
       # What pre-commit/action did, without its unpinned actions/cache@v4: the
       # hook environments are cached per Python and .pre-commit-config.yaml.
       # for the bun fmt hook
@@ -23,7 +23,7 @@ jobs:
         with:
           bun-version-file: .bun-version
       - name: Install pre-commit
-        run: python -m pip install pre-commit==4.6.2
+        run: python -m pip install pre-commit==4.7.0
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pre-commit

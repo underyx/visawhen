@@ -39,7 +39,7 @@ on:
 jobs:
   deploy:
     name: Deploy to Cloudflare
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # Only main is published. Running a workflow by hand on another branch
     # builds that branch but does not deploy it. (In a called workflow,
     # github.ref is the calling workflow's ref.)

@@ -14,7 +14,7 @@ permissions:
 jobs:
   update-consulates-data:
     name: Update consulates data
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       new-commit-sha: ${{ steps.commit.outputs.commit-sha }}
       updated: ${{ steps.commit.outputs.pushed }}

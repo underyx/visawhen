@@ -31,4 +31,4 @@ npm-debug.log*
 .vercel
 
 # typescript
-tsconfig.tsbuildinfo
+*.tsbuildinfo

@@ -39,14 +39,9 @@ updates:
         patterns:
           - "*"
     ignore:
-      # @types/node stays on Node.js 24, whose APIs Bun implements; a new
+      # @types/node stays on Node.js 26, whose APIs Bun implements; a new
       # major of the types would describe APIs that Bun may not have.
       - dependency-name: "@types/node"
-        update-types:
-          - "version-update:semver-major"
-      # TypeScript 7 is the native compiler: next build's type check fails
-      # with it (Dependabot PR #442).
-      - dependency-name: "typescript"
         update-types:
           - "version-update:semver-major"
 
