@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { addDays, addMonths } from "../dates";
-import type { CategoryRange } from "../estimate";
+import { type CategoryRange, planningRange, spreadOf } from "../estimate";
 import { formatDateRange } from "../dates";
 import type { BulletinCell, TimelineData } from "./data";
 import { caseNote, estimateTimeline, pathSummary } from "./estimateTimeline";
@@ -82,6 +82,7 @@ const DATA: TimelineData = {
       [2, 4, 5, 6, 8],
     ),
   },
+  lines: {},
   nvc: {
     creation: weekly([20, 27, 24]),
     review: weekly([55, 56, 62]),
@@ -349,6 +350,54 @@ describe("estimateTimeline", () => {
       low: TODAY,
       high: TODAY,
     });
+  });
+
+  it("shows a case under way its place in the line", () => {
+    const data: TimelineData = {
+      ...DATA,
+      ranges: {
+        ...DATA.ranges,
+        "I-130/immediate-relative": range(
+          "immediate-relative",
+          "Immediate Relative",
+          13,
+          planningRange(13, "typical", spreadOf("I-130", "immediate-relative")),
+        ),
+      },
+      lines: {
+        "I-130/immediate-relative": {
+          asOf: "2026-06-30",
+          ahead: [
+            ["2025-12-31", 90000],
+            ["2026-06-30", 200000],
+          ],
+          perMonth: 10400,
+          slow: false,
+        },
+      },
+    };
+    const at = (milestone: string, date: string, lines = data.lines) =>
+      estimateTimeline(
+        SPOUSE_ABROAD,
+        { ...data, lines },
+        { ...EMPTY_INPUTS, milestone, date },
+        TODAY,
+      ).stages.find(({ spec }) => spec.id === "i-130")!;
+    const filed = at("i-130-filed", "2025-12");
+    assert.deepEqual(filed.line, {
+      ahead: 90000,
+      perMonth: 10000,
+      asOf: "2026-06-30",
+    });
+    assert.match(filed.basis.join(" "), /at least that many/);
+    // with its line known, the range is shorter than without
+    const without = at("i-130-filed", "2025-12", {});
+    assert.equal(without.line, undefined);
+    assert.ok(filed.end !== null && without.end !== null);
+    assert.ok(filed.end.high < without.end.high);
+    // not for a case that is not filed yet, or is decided
+    assert.equal(at("", "").line, undefined);
+    assert.equal(at("i-130-approved", "2026-09").line, undefined);
   });
 
   it("gives a case under way the range of the cases that take longer than it has", () => {

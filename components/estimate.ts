@@ -116,13 +116,16 @@ const Z = [-1.2816, -0.6745, 0, 0.6745, 1.2816];
  * independent, so their distances from the middle, on a logarithmic scale, add
  * up as the sides of a right triangle do. The pages round each value once,
  * where they show it (formatRangeMonths, and addMonths for the dates), so that
- * no range is rounded twice. */
+ * no range is rounded twice. `change` is how much of the queue's change is
+ * still to come: all of it for a case filed now, less for one that has waited
+ * a while (filedRange in line.ts). */
 export function planningRange(
   median: number,
   level: PressureLevel,
   spread: number,
+  change = 1,
 ): number[] {
-  const row = CALIBRATION[level];
+  const row = CALIBRATION[level].map((multiplier) => multiplier ** change);
   return row.map(
     (multiplier, index) =>
       median *
@@ -424,10 +427,13 @@ export function categoryRanges(form: Form): CategoryRange[] {
 /** Whether a range's later end is worth a warning, and its text: USCIS
  * deciding far fewer of the cases than usual, and in a long slowdown how
  * long the queue is now. Null when neither applies. The USCIS pages and the
- * timelines show it behind the same chip. */
+ * timelines show it behind the same chip. For a case already filed, `before`
+ * is how many months USCIS would need for the cases filed before it, and the
+ * range is that case's (line.ts). */
 export function slowdownWarning(
   range: CategoryRange,
   quarterLabel: string,
+  before: number | null = null,
 ): string | null {
   const { shock, shockRatio, queueMonths, q } = range;
   const fewer =
@@ -440,10 +446,16 @@ export function slowdownWarning(
     return fewer === null
       ? null
       : `${fewer} Plan for the later end of the range.`;
-  return `${
+  const slower =
     fewer ??
-    "USCIS has been deciding far fewer of these cases for more than a year."
-  } At its pace of the last year, it would need about ${Math.round(
+    "USCIS has been deciding far fewer of these cases for more than a year.";
+  if (before !== null)
+    return before < 1
+      ? `${slower} Plan for the later end of the range.`
+      : `${slower} At its pace of the last year, it would need about ${formatWholeMonths(
+          before,
+        )} to decide the cases filed before yours. Plan for the later end of the range.`;
+  return `${slower} At its pace of the last year, it would need about ${Math.round(
     queueMonths,
   )} months to decide everyone waiting now. ${
     queueMonths > q[4]
@@ -456,6 +468,11 @@ export function slowdownWarning(
  * worked this out" */
 export const QUEUE_BASIS =
   "USCIS has been deciding far fewer of these cases for more than a year, so the later end of the most likely range counts the queue instead: how long USCIS would need to decide everyone waiting now, at its pace of the last year.";
+
+/** The same for a case already filed, whose own place in the line counts
+ * (filedRange in line.ts) */
+export const LINE_BASIS =
+  "USCIS has been deciding far fewer of these cases for more than a year, so the later end of the most likely range counts the line instead: how long USCIS would need to decide the cases filed before yours, at its pace of the last year.";
 
 /** The range a page leads with: the category with the most applications
  * received, among those that have a range at all. Null when none does. */
@@ -495,6 +512,12 @@ export function formatRangeMonths(
   const from = format(low);
   const to = format(high);
   return from === to ? `about ${from} ${unit}` : `${from}–${to} ${unit}`;
+}
+
+/** "1 month" or "19 months" */
+function formatWholeMonths(months: number): string {
+  const whole = Math.round(months);
+  return `${whole} ${whole === 1 ? "month" : "months"}`;
 }
 
 /** USCIS's median as it publishes it, to a tenth of a month: "13.0 months". */

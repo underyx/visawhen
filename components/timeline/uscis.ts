@@ -1,4 +1,5 @@
 import {
+  addDays,
   addMonths,
   daysBetween,
   formatDateRange,
@@ -7,11 +8,13 @@ import {
 } from "../dates";
 import {
   formatMedian,
+  LINE_BASIS,
   PRIORITY_DATE_TEXT,
   QUEUE_BASIS,
   rangeAfterWaiting,
   slowdownWarning,
 } from "../estimate";
+import { casesAhead, filedRange, placeInLine } from "../line";
 import { USCIS_PROCESSING_TIMES_URL } from "../links";
 import type { StageSpec } from "./paths";
 import type { DateRange } from "./ranges";
@@ -88,13 +91,31 @@ export function uscisStage(
         } than its average over the four quarters before.`,
       ],
     };
+  // a case under way has its own range and its place in the line, counted
+  // from the middle of the month it was filed in
+  const line = data.lines[`${spec.form}/${spec.category}`] ?? null;
+  const filed =
+    status === "current" && start !== null
+      ? addDays(start.low, Math.floor(daysBetween(start.low, start.high) / 2))
+      : null;
+  const q =
+    filed === null ? range.q : filedRange(range, spec.form, line, filed);
+  // premium cases do not wait in the line
+  const place =
+    filed === null || line === null || range.premium
+      ? null
+      : placeInLine(line, filed);
+  const shownLine =
+    place === null || line === null
+      ? {}
+      : { line: { ...place, asOf: line.asOf } };
   const days = {
-    low: monthsToDays(range.q[1]),
-    high: monthsToDays(range.q[3]),
+    low: monthsToDays(q[1]),
+    high: monthsToDays(q[3]),
   };
   const outerDays = {
-    low: monthsToDays(range.q[0]),
-    high: monthsToDays(range.q[4]),
+    low: monthsToDays(q[0]),
+    high: monthsToDays(q[4]),
   };
   const basis = [
     `Based on USCIS’s median time of ${formatMedian(range.median)} for ${
@@ -109,8 +130,26 @@ export function uscisStage(
     basis.push(
       "The median counts premium and regular cases together. With premium processing, USCIS acts within weeks; without it, expect the later end of the range, or longer.",
     );
-  if (range.queueMonths !== null) basis.push(QUEUE_BASIS);
-  let warning = slowdownWarning(range, data.quarterLabel);
+  if (shownLine.line !== undefined)
+    basis.push(
+      `The cases before yours are at least that many: we count the cases waiting when you filed, less all that USCIS has decided since, up to ${formatShortDate(
+        shownLine.line.asOf,
+      )}. USCIS does not always decide the oldest first.`,
+    );
+  if (filed === null) {
+    if (range.queueMonths !== null) basis.push(QUEUE_BASIS);
+  } else if (
+    line !== null &&
+    q[3] > filedRange(range, spec.form, { ...line, slow: false }, filed)[3]
+  )
+    basis.push(LINE_BASIS);
+  let warning = slowdownWarning(
+    range,
+    data.quarterLabel,
+    filed === null || line === null
+      ? null
+      : casesAhead(line, filed) / line.perMonth,
+  );
   let news = warning !== null;
   let warningLabel = news ? "USCIS deciding fewer cases" : null;
   if (start === null)
@@ -124,8 +163,8 @@ export function uscisStage(
       warningLabel,
       headline: `Most likely ${formatDuration(days)} ${afterText(spec)}`,
     };
-  let end = shiftMonths(start, range.q[1], range.q[3]);
-  let outer = shiftMonths(start, range.q[0], range.q[4]);
+  let end = shiftMonths(start, q[1], q[3]);
+  let outer = shiftMonths(start, q[0], q[4]);
   // a case under way: the range of the cases that take longer than it has
   // waited so far; past the wider range, the next step counts from today,
   // the soonest it can start
@@ -138,6 +177,7 @@ export function uscisStage(
       )}. USCIS takes questions about cases outside its normal processing time: its tool says from which date, and how to ask.`;
       return {
         ...base,
+        ...shownLine,
         warningLink: {
           href: USCIS_PROCESSING_TIMES_URL,
           text: "USCIS’s processing times tool",
@@ -161,11 +201,11 @@ export function uscisStage(
       )}.`;
     }
     const earliest = rangeAfterWaiting(
-      range.q,
+      q,
       daysBetween(start.low, today) / MONTH_DAYS,
     );
     const latest = rangeAfterWaiting(
-      range.q,
+      q,
       daysBetween(start.high, today) / MONTH_DAYS,
     );
     // from today at the earliest: a date rounded down could be yesterday
@@ -186,6 +226,7 @@ export function uscisStage(
   }
   return {
     ...base,
+    ...shownLine,
     end,
     outer,
     days,

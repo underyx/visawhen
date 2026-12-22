@@ -31,6 +31,7 @@ import {
   sumCounts,
   toPoints,
 } from "../components/uscis";
+import { filedLine } from "../components/line";
 import {
   AREAS,
   CATEGORIES,
@@ -215,16 +216,23 @@ function getUscis(): Promise<UscisData> {
 }
 
 /** The ranges of the USCIS forms a path's page shows (its steps' and its
- * cases'), by "form/category" */
-function pathRanges(uscis: UscisData, path: PathSpec): TimelineData["ranges"] {
+ * cases'), and the line of each, by "form/category" */
+function pathRanges(
+  uscis: UscisData,
+  path: PathSpec,
+): Pick<TimelineData, "ranges" | "lines"> {
   const ranges: TimelineData["ranges"] = {};
+  const lines: TimelineData["lines"] = {};
   for (const { form: formName, category } of pathForms(path)) {
     const form = uscis.forms.find((candidate) => candidate.form === formName);
     if (form === undefined) continue;
     const range = categoryRanges(form).find(({ key }) => key === category);
-    if (range !== undefined) ranges[`${formName}/${category}`] = range;
+    if (range === undefined) continue;
+    ranges[`${formName}/${category}`] = range;
+    const line = filedLine(form, category, uscis.periods);
+    if (line !== null) lines[`${formName}/${category}`] = line;
   }
-  return ranges;
+  return { ranges, lines };
 }
 
 async function pathNvc(path: PathSpec): Promise<TimelineData["nvc"]> {
@@ -247,7 +255,7 @@ export async function getPathSummaryData(
   const period = uscis.periods.find(({ quarter }) => quarter === newest);
   return {
     quarterLabel: period === undefined ? "" : quarterLabel(period),
-    ranges: pathRanges(uscis, path),
+    ...pathRanges(uscis, path),
     nvc: await pathNvc(path),
     posts: null,
     ivAsOf: null,
@@ -261,7 +269,6 @@ export async function getTimelineData(path: PathSpec): Promise<TimelineData> {
   const uscis = await getUscis();
   const newest = newestQuarter(uscis);
   const period = uscis.periods.find(({ quarter }) => quarter === newest);
-  const ranges = pathRanges(uscis, path);
   const nvc = await pathNvc(path);
   const officeForm =
     path.officeForm === undefined
@@ -272,7 +279,7 @@ export async function getTimelineData(path: PathSpec): Promise<TimelineData> {
   );
   return {
     quarterLabel: period === undefined ? "" : quarterLabel(period),
-    ranges,
+    ...pathRanges(uscis, path),
     nvc,
     posts: path.inputs.includes("consulate") ? await postQueues() : null,
     ivAsOf: path.inputs.includes("consulate")
