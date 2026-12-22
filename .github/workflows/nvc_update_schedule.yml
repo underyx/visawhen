@@ -106,18 +106,15 @@ jobs:
         with:
           message: Update NVC and interview-queue data
       # Tells a Discord channel how each NVC timeframe changed, when the
-      # commit above added NVC readings (see data/notify.ts; it posts nothing
-      # when only the interview queue changed). Only this step sees the
-      # webhook URL; without the secret it prints the message and ends green.
-      # The message pings the "nvc-watch" role of the DISCORD_ROLES
-      # repository variable (a JSON object of role names to IDs; read from
-      # the secrets too, in case it is set as one). A refused post fails the
+      # commit above added NVC readings, and which consulates' interview
+      # months moved, when it added an interview-queue snapshot (see
+      # data/notify.ts). Only this step sees the webhook URL; without the
+      # secret it prints the messages and ends green. A refused post fails the
       # job, but the data is still published: it is committed by then.
       - name: Post the changes to Discord
         if: ${{ !cancelled() && steps.commit.outputs.pushed == 'true' }}
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          DISCORD_ROLES: ${{ vars.DISCORD_ROLES || secrets.DISCORD_ROLES }}
         run: bun data/notify.ts
 
   publish:

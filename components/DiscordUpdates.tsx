@@ -3,8 +3,9 @@ import React from "react";
 import { DiscordIcon } from "./icons";
 import { DISCORD_URL } from "./links";
 
-// The numbers of /nvc and of the N-400's page are posted to the site's
-// Discord server when they change (data/notify.ts), pinging a role that
+// New numbers are posted to the site's Discord server when they come out
+// (data/notify.ts): NVC's times, the monthly numbers of the FORM_ALERTS forms,
+// the Visa Bulletin and the consulates' interview months. Each pings a role that
 // members give themselves when they join (the server's onboarding question)
 // or later, under Channels & Roles. These pages and the footer say so in
 // one quiet line (Bence: "not in obnoxious ways"): small, dimmed, with a
@@ -15,6 +16,8 @@ import { DISCORD_URL } from "./links";
  * for: the line goes on their pages and on no other form's */
 export const FORM_ALERTS: Readonly<Record<string, string>> = {
   "N-400": "when USCIS posts new monthly N-400 numbers",
+  "I-130": "when USCIS posts new monthly I-130 numbers",
+  "I-485": "when USCIS posts new monthly I-485 numbers",
 };
 
 /** The Discord logo at the text's size, sitting on its baseline */
@@ -45,12 +48,12 @@ export default function DiscordUpdates({ when }: { when: string }) {
   );
 }
 
-/** The footer's line, which names the numbers. */
+/** The footer's line, for all of the alerts. */
 export function DiscordFooterLine() {
   return (
     <Text size="sm" mt="sm">
       <InlineDiscordIcon />
-      Get an alert on <DiscordLink /> when NVC or N-400 numbers change.
+      Get an alert on <DiscordLink /> when new numbers come out.
     </Text>
   );
 }

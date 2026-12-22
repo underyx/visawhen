@@ -6,6 +6,7 @@ import React from "react";
 import { type Cutoff, getData } from "../../../api/visaBulletin";
 import { ChevronLeftIcon } from "../../../components/icons";
 import { ListRow, ListRows } from "../../../components/ListRow";
+import DiscordUpdates from "../../../components/DiscordUpdates";
 import MoreDetails from "../../../components/MoreDetails";
 import { VISA_BULLETIN_URL } from "../../../components/links";
 import { PolicyNews } from "../../../components/PolicyBanner";
@@ -412,6 +413,7 @@ export default function VisaBulletinPage({
           />
         </Stats>
         {meaning !== null && <Text>{meaning}</Text>}
+        <DiscordUpdates when="when a new Visa Bulletin comes out" />
       </Stack>
       <Stack gap="sm">
         <Stack gap="xs">

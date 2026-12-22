@@ -45,6 +45,16 @@ jobs:
         uses: ./.github/actions/commit-data
         with:
           message: Update Visa Bulletin data
+      # Tells a Discord channel which cutoff dates moved, when the commit above
+      # added a newer bulletin (see data/notify.ts). Only this step sees the
+      # webhook URL; without the secret it prints the message and ends green. A
+      # refused post fails the job, but the data is still published: it is
+      # committed by then.
+      - name: Post the changes to Discord
+        if: ${{ !cancelled() && steps.commit.outputs.pushed == 'true' }}
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: bun data/notify.ts
 
   publish:
     # !cancelled(): publish what was committed even when a page did not parse

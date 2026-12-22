@@ -19,6 +19,7 @@ import {
   type VisaBulletinData,
 } from "../../api/visaBulletin";
 import { VISA_BULLETIN_URL } from "../../components/links";
+import DiscordUpdates from "../../components/DiscordUpdates";
 import MoreDetails from "../../components/MoreDetails";
 import {
   CREATOR,
@@ -345,6 +346,7 @@ export default function VisaBulletinIndex({
             </Text>
             <Text size="sm">{PRIORITY_DATE_DEFINITION}</Text>
           </MoreDetails>
+          <DiscordUpdates when="when a new Visa Bulletin comes out" />
         </Stack>
       </Stack>
       {KINDS.map(({ id, title }) => {
