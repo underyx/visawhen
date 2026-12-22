@@ -51,9 +51,10 @@ updates:
           - "version-update:semver-major"
 
   # wrangler, which .github/workflows/deploy.yml runs with the deploy token in
-  # its environment.
+  # its environment. It used to be under .github/, where GitHub refused every
+  # pull request Dependabot tried to open ("invalid or unauthorized changes").
   - package-ecosystem: "bun"
-    directory: "/.github/deploy-tools"
+    directory: "/deploy-tools"
     schedule:
       interval: "weekly"
     cooldown:

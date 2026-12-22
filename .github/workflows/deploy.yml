@@ -64,7 +64,7 @@ jobs:
         with:
           # A single artifact downloaded by name is extracted directly into
           # the workspace, so out.tar.gz, wrangler.jsonc, .bun-version and
-          # .github/deploy-tools/ end up at the top level.
+          # deploy-tools/ end up at the top level.
           name: ${{ inputs.artifact-name }}
 
       - name: Extract tar archive
@@ -100,12 +100,12 @@ jobs:
 
       # wrangler runs with the deploy token in its environment, so it comes at
       # the exact version and with the exact dependency tree of
-      # .github/deploy-tools/bun.lock (updated by Dependabot) rather than
+      # deploy-tools/bun.lock (updated by Dependabot) rather than
       # whatever npm serves on the day, and without install scripts (it does
       # not need one to deploy).
       - name: Install wrangler
         if: steps.live.outputs.newer != 'true'
-        working-directory: .github/deploy-tools
+        working-directory: deploy-tools
         run: bun install --frozen-lockfile --ignore-scripts
 
       # Workers static assets allow 20,000 files per version. public/.assetsignore
@@ -126,7 +126,7 @@ jobs:
         if: steps.live.outputs.newer != 'true'
         # --bun runs wrangler on Bun rather than on a Node.js the runner may
         # have; there is no Node.js step.
-        run: bun --bun .github/deploy-tools/node_modules/.bin/wrangler deploy
+        run: bun --bun deploy-tools/node_modules/.bin/wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.cloudflare-api-token }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.cloudflare-account-id }}

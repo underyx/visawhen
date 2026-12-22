@@ -51,7 +51,6 @@ import {
   officePointOptions,
   openingOfficeCategory,
   quarterLabel,
-  republishedMedianQuarters,
   type Span,
   toPoints,
 } from "../../../components/uscis";
@@ -166,7 +165,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const data = cleanData(raw);
   const form = data.forms.find(({ slug }) => slug === params.formSlug);
   if (form === undefined) return { notFound: true };
-  const republished = republishedMedianQuarters(raw).flatMap((quarter) => {
+  const republished = raw.republishedMedianQuarters.flatMap((quarter) => {
     const period = data.periods.find((p) => p.quarter === quarter);
     return period === undefined
       ? []

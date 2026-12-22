@@ -28,7 +28,6 @@ import {
   processingTimeSeries,
   quarterLabel,
   rarelyApproves,
-  republishedMedianQuarters,
   stalled,
   sumCounts,
   toPoints,
@@ -266,6 +265,7 @@ describe("flowCheck", () => {
 describe("cleanData", () => {
   const data: UscisData = {
     periods: year,
+    republishedMedianQuarters: [],
     forms: [
       form("I-870", {
         "2025-Q1": [
@@ -303,42 +303,6 @@ describe("cleanData", () => {
       cleaned.forms[0].quarters["2025-Q2"].variants[0].processingTime,
       null,
     );
-  });
-});
-
-describe("republishedMedianQuarters", () => {
-  it("finds the quarters in the medians when forms.json does not list them", () => {
-    const keys = Array.from({ length: 10 }, (_, index) => `c${index}`);
-    const rows = (medians: (index: number) => number) =>
-      keys.map((key, index) =>
-        variant(key, { processingTime: medians(index) }),
-      );
-    const data: UscisData = {
-      periods: year,
-      forms: [
-        form("I-765", {
-          "2025-Q1": rows((index) => index + 1),
-          "2025-Q2": rows((index) => index + 1),
-          "2025-Q3": rows((index) => index + 2),
-          "2025-Q4": rows((index) => (index < 4 ? index + 2 : index + 3)),
-        }),
-      ],
-    };
-    assert.deepEqual(republishedMedianQuarters(data), ["2025-Q2"]);
-    assert.deepEqual(
-      republishedMedianQuarters({ ...data, republishedMedianQuarters: [] }),
-      [],
-    );
-    const few: UscisData = {
-      ...data,
-      forms: [
-        form("I-765", {
-          "2025-Q1": rows(() => 1).slice(0, 5),
-          "2025-Q2": rows(() => 1).slice(0, 5),
-        }),
-      ],
-    };
-    assert.deepEqual(republishedMedianQuarters(few), []);
   });
 });
 

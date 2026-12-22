@@ -16,8 +16,8 @@ jobs:
   build:
     name: Build with Next.js
     runs-on: ubuntu-24.04
-    # The install and the build run third-party code (sqlite3's install script,
-    # every package next build loads), so the job gets a read-only token, and
+    # The install and the build run third-party code (every package next
+    # build loads), so the job gets a read-only token, and
     # checkout does not leave it in .git/config.
     permissions:
       contents: read
@@ -80,8 +80,8 @@ jobs:
             out.tar.gz
             wrangler.jsonc
             .bun-version
-            .github/deploy-tools/package.json
-            .github/deploy-tools/bun.lock
-            .github/deploy-tools/bunfig.toml
-          # .github is a hidden directory, which upload-artifact skips by default
+            deploy-tools/package.json
+            deploy-tools/bun.lock
+            deploy-tools/bunfig.toml
+          # .bun-version is a hidden file, which upload-artifact skips by default
           include-hidden-files: true

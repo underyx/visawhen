@@ -18,7 +18,7 @@ interface Db {
 let db: Db | undefined;
 
 // One read-only connection per process, opened lazily. `next build` renders
-// the ~15,000 consulate pages in parallel worker processes, each of which gets
+// the ~13,000 consulate pages in parallel worker processes, each of which gets
 // its own connection. scripts/load-consulates-db.ts builds the database and
 // its index from the dump (`bun run ensure-db`).
 function openDb(): Promise<Db> {

@@ -1,4 +1,4 @@
-import { Anchor, Box, Stack, Table, Text, Title } from "@mantine/core";
+import { Anchor, Stack, Table, Text, Title } from "@mantine/core";
 import { type GetStaticProps } from "next";
 import Head from "next/head";
 import Link from "next/link";
