@@ -245,7 +245,7 @@ function StepBody({
               line={`on ${formatShortDate(line.asOf)}`}
             />
             <Stat
-              label="Cases USCIS decides each month"
+              label="Cases decided each month"
               value={line.perMonth.toLocaleString("en-US")}
               line="last 12 months"
             />
