@@ -1,4 +1,4 @@
-import { Badge, Highlight, NavLink, Text } from "./ui";
+import { Highlight, NavLink } from "./ui";
 import type { ComponentChildren, RenderableProps } from "preact";
 import classes from "./ListRow.module.css";
 
@@ -6,18 +6,25 @@ interface ListRowsProps {
   /** Two rows side by side on a wide screen, for rows with a short label (a
    * city): in one column their badge sits a screen's width away from it */
   twoColumns?: boolean;
+  /** Every row's label is a CodeLabel */
+  codes?: boolean;
 }
 
 /** The box the rows sit in. */
 export function ListRows({
   twoColumns = false,
+  codes = false,
   children,
 }: RenderableProps<ListRowsProps>) {
   return (
     <div
-      className={
-        twoColumns ? `${classes.list} ${classes.twoColumns}` : classes.list
-      }
+      className={[
+        classes.list,
+        twoColumns && classes.twoColumns,
+        codes && classes.codes,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       data-rows
     >
       {children}
@@ -29,14 +36,8 @@ export function ListRows({
 export function RowFigure({ value, note }: { value: string; note?: string }) {
   return (
     <div className={classes.figure}>
-      <Badge size="lg" variant="outline" color="gray" fw={500}>
-        {value}
-      </Badge>
-      {note !== undefined && (
-        <Text span size="xs" c="dimmed" ta="right">
-          {note}
-        </Text>
-      )}
+      <span className={classes.value}>{value}</span>
+      {note !== undefined && <span className={classes.figureNote}>{note}</span>}
     </div>
   );
 }
@@ -44,33 +45,29 @@ export function RowFigure({ value, note }: { value: string; note?: string }) {
 interface CodeLabelProps {
   /** "I-130", "CR1/IR1" */
   code: string;
-  /** What it is, in plain words, running on from the code */
-  name: string;
+  /** What it is, in plain words; null when we do not know */
+  name: string | null;
   /** A small line under it, such as the form's official title */
   note?: ComponentChildren;
-  /** The code's badge as an outline, for a row that leads nowhere */
-  quiet?: boolean;
 }
 
-/** The label of a row for something with a code: the code as a badge in the
- * line of its name, so that a long name wraps under the badge instead of
- * starting on a line of its own on a phone. */
-export function CodeLabel({ code, name, note, quiet = false }: CodeLabelProps) {
+/** The label of a row for something with a code, in a list with codes
+ * (ListRows): the codes make a column of their own, so that the names all
+ * start at one edge. */
+export function CodeLabel({ code, name, note }: CodeLabelProps) {
   return (
     <>
-      <Badge
-        size="lg"
-        component="span"
-        className={classes.code}
-        color={quiet ? "gray" : "ink"}
-        variant={quiet ? "outline" : "light"}
-      >
-        <Highlight component="span" inherit>
-          {code}
-        </Highlight>
-      </Badge>{" "}
-      <Highlight component="span">{name}</Highlight>
-      {note !== undefined && <span className={classes.note}>{note}</span>}
+      <Highlight component="span" className={classes.code}>
+        {code}
+      </Highlight>
+      <div className={classes.name}>
+        {name === null ? (
+          <span className={classes.unknown}>No description</span>
+        ) : (
+          <Highlight component="span">{name}</Highlight>
+        )}
+        {note !== undefined && <span className={classes.note}>{note}</span>}
+      </div>
     </>
   );
 }
@@ -81,9 +78,6 @@ interface Props {
   label: ComponentChildren;
   /** Kept at the right, never shrunk */
   rightSection?: ComponentChildren;
-  /** For a CodeLabel with a RowFigure: on a phone the two share the first
-   * line, and the name gets the row's whole width under them */
-  coded?: boolean;
   /** What a search box finds the row by, normalized (search.ts); without it,
    * by the texts it highlights */
   find?: string;
@@ -92,14 +86,7 @@ interface Props {
   place?: { names: string[]; regions: string[] };
 }
 
-export function ListRow({
-  href,
-  label,
-  rightSection,
-  coded = false,
-  find,
-  place,
-}: Props) {
+export function ListRow({ href, label, rightSection, find, place }: Props) {
   return (
     <NavLink
       href={href}
@@ -107,7 +94,7 @@ export function ListRow({
       data-place={place && JSON.stringify(place)}
       label={label}
       rightSection={rightSection}
-      className={coded ? `${classes.row} ${classes.coded}` : classes.row}
+      className={classes.row}
       classNames={{ label: classes.label }}
     />
   );

@@ -478,13 +478,15 @@ function ConsulateStats({
         </Button>
       </Group>
 
-      <Title order={1}>
-        {postName}: {visaClassName} visas issued
-      </Title>
-      <Text size="lg">
-        {visaType === "IV" ? "Immigrant" : "Nonimmigrant"} visa
-        {visaClassDescription !== null && `: ${visaClassDescription}`}
-      </Text>
+      <Stack gap="xs">
+        <Title order={1}>
+          {postName}: {visaClassName} visas issued
+        </Title>
+        <Text size="lg">
+          {visaType === "IV" ? "Immigrant" : "Nonimmigrant"} visa
+          {visaClassDescription !== null && `: ${visaClassDescription}`}
+        </Text>
+      </Stack>
       {immigrantCounterpart !== null && (
         <Text>
           Looking for {immigrantCounterpart.name} immigrant visas? See{" "}

@@ -26,6 +26,8 @@ export function NotShown({ children }: RenderableProps<object>) {
 
 export interface StatProps {
   label: string;
+  /** A quieter line under the label: what or whom it covers */
+  detail?: string;
   /** A string is set big (StatValue); anything else is placed as it is */
   value: ComponentChildren;
   /** The line under the value: text, or text with a chip after it
@@ -35,10 +37,21 @@ export interface StatProps {
   lineColor?: string;
 }
 
-export function Stat({ label, value, line, lineColor = "dimmed" }: StatProps) {
+export function Stat({
+  label,
+  detail,
+  value,
+  line,
+  lineColor = "dimmed",
+}: StatProps) {
   return (
     <div className={classes.box}>
-      <Text className={classes.boxLabel}>{label}</Text>
+      <Text className={classes.boxLabel}>
+        {label}
+        {detail !== undefined && (
+          <span className={classes.detail}>{detail}</span>
+        )}
+      </Text>
       {/* one element, whatever the value is: the box's three parts take
           the strip's three rows (Stats.module.css) */}
       {typeof value === "string" ? (

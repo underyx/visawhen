@@ -32,7 +32,7 @@ import stampClasses from "../../components/UscisStats.module.css";
 import { Head, useToday } from "../context";
 import { NvcChart } from "../islands";
 import type { Page } from "../render";
-import { Anchor, Stack, Text, Title } from "../../components/ui";
+import { Anchor, NoWrap, Stack, Text, Title } from "../../components/ui";
 
 // The page leads with NVC's three times as figures, then the stamp: when
 // NVC will most likely review documents submitted today. The notices and
@@ -407,7 +407,7 @@ function Nvc({ data }: Props) {
           <Title order={1}>NVC timeframes</Title>
           <Text size="lg">
             The National Visa Center&rsquo;s own processing times, updated
-            weekly. Newest: {formatDate(latestDate)}.
+            weekly. Newest: <NoWrap>{formatDate(latestDate)}</NoWrap>.
           </Text>
         </Stack>
         {stale && (

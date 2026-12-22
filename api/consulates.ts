@@ -113,27 +113,37 @@ export interface VisaClassRow {
   description: string | null;
 }
 
+/** "US", as in the rest of the site's text */
+function describe(row: VisaClassRow): VisaClassRow {
+  return {
+    ...row,
+    description: row.description?.replaceAll("U.S.", "US") ?? null,
+  };
+}
+
 export async function getVisaClass(
   visaClassSlug: string,
 ): Promise<VisaClassRow | undefined> {
   const db = await openDb();
-  return await db.get<VisaClassRow>(
+  const row = await db.get<VisaClassRow>(
     `
       SELECT "Visa Class" AS visaClass, "Visa Class Slug" AS visaClassSlug, "Visa Type" AS visaType, "Description" AS description
       FROM visa_slugs WHERE "Visa Class Slug" = ?
     `,
     visaClassSlug,
   );
+  return row === undefined ? undefined : describe(row);
 }
 
 export async function getAllVisaClasses(): Promise<VisaClassRow[]> {
   const db = await openDb();
-  return await db.all<VisaClassRow[]>(
+  const rows = await db.all<VisaClassRow[]>(
     `
       SELECT "Visa Class" AS visaClass, "Visa Class Slug" AS visaClassSlug, "Visa Type" AS visaType, "Description" AS description
       FROM visa_slugs
     `,
   );
+  return rows.map(describe);
 }
 
 /** The months are stored as "2025-09-01 00:00:00", in UTC. */

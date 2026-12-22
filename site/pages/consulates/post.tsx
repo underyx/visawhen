@@ -61,7 +61,15 @@ import {
 } from "../../../components/policy";
 import { formatDate, formatShortDate } from "../../../components/dates";
 import { POST_COUNTRIES } from "../../../api/searchTerms";
-import { Alert, Box, Button, Stack, Text, Title } from "../../../components/ui";
+import {
+  Alert,
+  Box,
+  Button,
+  NoWrap,
+  Stack,
+  Text,
+  Title,
+} from "../../../components/ui";
 import { Head, useToday } from "../../context";
 import type { Page } from "../../render";
 import { SearchBox } from "../../../components/SearchBox";
@@ -207,12 +215,11 @@ function Post({
     recentWindow.first,
   )} to ${formatMonth(recentWindow.to)}`;
   const classRows = (rows: VisaClassRow[]) => (
-    <ListRows>
+    <ListRows codes>
       {rows.map(({ visaClass, visaClassSlug, description }) => (
         <ListRow
           key={visaClassSlug}
           href={`/consulates/${postSlug}/${visaClassSlug}`}
-          coded
           rightSection={
             <RowFigure
               value={formatMonthlyRate(
@@ -220,7 +227,7 @@ function Post({
               )}
             />
           }
-          label={<CodeLabel code={visaClass} name={description ?? ""} />}
+          label={<CodeLabel code={visaClass} name={description} />}
         />
       ))}
     </ListRows>
@@ -386,7 +393,7 @@ function Post({
           {showsMonths ? (
             <>
               Interview months from the State Department&rsquo;s update of{" "}
-              {formatDate(ivScheduleAsOf)}.
+              <NoWrap>{formatDate(ivScheduleAsOf)}</NoWrap>.
             </>
           ) : (
             <>Visas issued, in the State Department&rsquo;s own figures.</>
@@ -488,19 +495,12 @@ function Post({
             {neverIssuedVisas.length} more visa classes {noneIssued}
           </CountedSummary>
           <Box mt="sm">
-            <ListRows>
+            <ListRows codes>
               {neverIssuedVisas.map(
                 ({ visaClass, visaClassSlug, description }) => (
                   <ListItem
                     key={visaClassSlug}
-                    label={
-                      <CodeLabel
-                        code={visaClass}
-                        name={description ?? ""}
-
-                        quiet
-                      />
-                    }
+                    label={<CodeLabel code={visaClass} name={description} />}
                   />
                 ),
               )}

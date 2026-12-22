@@ -38,6 +38,12 @@
   color: var(--vw-dimmed);
 }
 
+.detail {
+  display: block;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
 .boxValue {
   font-stretch: 75%;
   font-weight: 800;

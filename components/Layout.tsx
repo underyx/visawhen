@@ -80,7 +80,8 @@ function Header({ path }: { path: string }) {
 
 function Footer() {
   return (
-    <footer>
+    // the end of what a page waits for before it is drawn (render.tsx)
+    <footer id="footer">
       <div className={classes.footer}>
         <div>
           <Text size="sm" maw="62ch">

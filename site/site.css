@@ -83,6 +83,30 @@
   size-adjust: 98.7%;
 }
 
+/* From one page of the site to the next, the browser keeps the old page on
+ * the screen until the new one can be drawn (HOLD in render.tsx has it wait
+ * for all of it), then fades between them. Without this Firefox showed an
+ * empty window for a moment, a flash. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 80ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+html {
+  background-color: var(--vw-paper);
+}
+
 *,
 ::before,
 ::after {
@@ -93,6 +117,7 @@ input,
 button,
 select {
   font: inherit;
+  word-spacing: inherit;
 }
 
 body {

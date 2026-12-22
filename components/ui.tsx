@@ -239,6 +239,11 @@ export function Divider() {
   return <hr className={classes.divider} />;
 }
 
+/** Words that stay on one line, such as a date */
+export function NoWrap(props: Props) {
+  return <span {...styled(props, classes.noWrap)} />;
+}
+
 export function VisuallyHidden(props: Props) {
   return <span {...styled(props, classes.hidden)} />;
 }

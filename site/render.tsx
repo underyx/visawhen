@@ -95,6 +95,7 @@ function headHtml(
       : `<meta ${name.startsWith("og:") ? "property" : "name"}="${name}" content="${escapeHtml(content)}">`;
   return [
     '<meta charset="utf-8">',
+    HOLD,
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<title>${escapeHtml(title)}</title>`,
     meta("description", description),
@@ -128,6 +129,12 @@ function headHtml(
  * speed, without cookies. The token is not a secret; every page shows it. */
 const ANALYTICS =
   '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "fe12ee17d6d445aba52059c663f12235"}\'></script>';
+
+/** On the way from another page of the site, draws nothing until the page is
+ * here down to its footer: the old page stays on the screen (site.css, "From
+ * one page"). A visitor who comes from elsewhere has no page to keep, and
+ * sees this one as it arrives. */
+const HOLD = `<script>if(document.referrer.startsWith(location.origin+"/")){const l=document.createElement("link");l.rel="expect";l.href="#footer";l.setAttribute("blocking","render");document.head.append(l)}</script>`;
 
 export async function renderPage(page: Page, shell: Shell): Promise<string> {
   const element = await page.render();

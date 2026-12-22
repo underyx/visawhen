@@ -97,6 +97,18 @@
 .gap-xl {
   gap: 2rem;
 }
+/* A section's heading is nearer to what it heads than to what is before it,
+ * and a page's "Change ..." button is near the title. */
+.gap-md > .h2:not(:first-child) {
+  margin-top: 1rem;
+}
+.gap-xl > .button {
+  margin-bottom: -1rem;
+}
+
+.noWrap {
+  white-space: nowrap;
+}
 
 .hidden {
   position: absolute;
@@ -124,7 +136,7 @@
 .paper {
   margin-inline: 0;
   padding: 1rem;
-  border: 1px solid #dee2e6;
+  border: 1px solid var(--vw-rule);
   border-radius: 3px;
   background: #fff;
 }
@@ -132,7 +144,7 @@
   width: 100%;
   margin: 0;
   border: 0;
-  border-top: 1px solid #dee2e6;
+  border-top: 1px solid var(--vw-rule);
 }
 
 /* A notice is a slip on the page: a rule of ink down its left edge. The
@@ -238,8 +250,8 @@
   color: #212529;
 }
 .badge-outline-gray {
-  border-color: #495057;
-  color: #495057;
+  border-color: var(--vw-dimmed);
+  color: var(--vw-dimmed);
 }
 .badge-default {
   border-color: var(--vw-rule);
@@ -269,7 +281,7 @@
 
 .table {
   width: 100%;
-  border: 1px solid #dee2e6;
+  border: 1px solid var(--vw-rule);
   border-collapse: collapse;
   background: #fff;
   font-size: var(--vw-font-size-sm);
@@ -278,8 +290,13 @@
   padding: 7px var(--cell, 0.625rem);
   text-align: start;
 }
+@media (max-width: 47.99em) {
+  .table :is(th, td) {
+    padding-inline: var(--cell, 0.375rem);
+  }
+}
 .table tr {
-  border-bottom: 1px solid #dee2e6;
+  border-bottom: 1px solid var(--vw-rule);
 }
 .table tbody tr:last-child {
   border-bottom: 0;
@@ -334,7 +351,7 @@
   align-items: center;
   height: 1.75rem;
   padding-inline: 1.25rem;
-  border: 1px solid #dee2e6;
+  border: 1px solid var(--vw-rule);
   border-radius: 1rem;
   background: #fff;
   font-size: var(--vw-font-size-sm);
@@ -376,7 +393,7 @@
   width: 100%;
   height: 2.625rem;
   padding: 0 2.625rem 0 0.875rem;
-  border: 1px solid #ced4da;
+  border: 1px solid var(--vw-color-ink-2);
   border-radius: 3px;
   background: #fff
     url("data:image/svg+xml,%3Csvg viewBox='0 0 15 15' fill='%23868e96' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.93179 5.43179C4.75605 5.60753 4.75605 5.89245 4.93179 6.06819C5.10753 6.24392 5.39245 6.24392 5.56819 6.06819L7.49999 4.13638L9.43179 6.06819C9.60753 6.24392 9.89245 6.24392 10.0682 6.06819C10.2439 5.89245 10.2439 5.60753 10.0682 5.43179L7.81819 3.18179C7.73379 3.0974 7.61933 3.04999 7.49999 3.04999C7.38064 3.04999 7.26618 3.0974 7.18179 3.18179L4.93179 5.43179ZM10.0682 9.56819C10.2439 9.39245 10.2439 9.10753 10.0682 8.93179C9.89245 8.75606 9.60753 8.75606 9.43179 8.93179L7.49999 10.8636L5.56819 8.93179C5.39245 8.75606 5.10753 8.75606 4.93179 8.93179C4.75605 9.10753 4.75605 9.39245 4.93179 9.56819L7.18179 11.8182C7.35753 11.9939 7.64245 11.9939 7.81819 11.8182L10.0682 9.56819Z'/%3E%3C/svg%3E")
@@ -404,9 +421,8 @@
 
 .inputLabel {
   display: inline-block;
-  font-size: var(--vw-font-size-lg);
+  margin-bottom: 0.25rem;
   font-weight: 600;
-  line-height: 1.55;
 }
 .inputBox {
   position: relative;
@@ -427,7 +443,7 @@
   width: 100%;
   height: 3.125rem;
   padding: 0 calc(3.125rem / 3) 0 3rem;
-  border: 1px solid #ced4da;
+  border: 1px solid var(--vw-color-ink-2);
   border-radius: 3px;
   background: #fff;
   color: inherit;
@@ -438,7 +454,7 @@
   border-color: var(--vw-stamp);
 }
 .input::placeholder {
-  color: #adb5bd;
+  color: var(--vw-color-ink-4);
   opacity: 1;
 }
 .input::-webkit-search-cancel-button,
@@ -450,7 +466,7 @@
   display: inline-flex;
   padding: 4px;
   border-radius: 3px;
-  background: #f1f3f5;
+  background: #e3e8ee;
   font-size: var(--vw-font-size-sm);
 }
 .segment {
@@ -458,7 +474,7 @@
   flex: 1;
 }
 .segment + .segment {
-  border-left: 1px solid #dee2e6;
+  border-left: 1px solid var(--vw-rule);
 }
 .segment:has(:checked),
 .segment:has(:checked) + .segment {
@@ -472,7 +488,7 @@
   display: block;
   padding: 3px 10px;
   border-radius: 1px;
-  color: #495057;
+  color: var(--vw-dimmed);
   font-weight: 600;
   text-align: center;
   white-space: nowrap;

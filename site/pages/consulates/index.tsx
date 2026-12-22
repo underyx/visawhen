@@ -18,14 +18,14 @@ import {
   postListBadge,
 } from "../../../components/consulates";
 import { formatMonthRange, formatShortDate } from "../../../components/dates";
-import { ListRow, ListRows } from "../../../components/ListRow";
+import { ListRow, ListRows, RowFigure } from "../../../components/ListRow";
 import { scheduleOverrideFor } from "../../../components/policy";
 import { normalize } from "../../../components/search";
 import { checkPostCountries, POST_COUNTRIES } from "../../../api/searchTerms";
 import { Head, useToday } from "../../context";
 import type { Page } from "../../render";
 import { SearchBox } from "../../../components/SearchBox";
-import { Badge, Highlight, Stack, Text, Title } from "../../../components/ui";
+import { Highlight, Stack, Text, Title } from "../../../components/ui";
 
 interface Post extends PostRow {
   /** "Mexico", "Turkey (Türkiye)" */
@@ -129,32 +129,25 @@ function PostBadge({
   issuances,
   lastIssued,
 }: PostBadgeProps) {
-  const { badge, quiet, line } = postListBadge({
+  const { badge, line } = postListBadge({
     asOf,
     month,
     overridden,
     toolIssued,
   });
   return (
-    <Stack gap={2} align="flex-end">
-      <Badge
-        size="lg"
-        variant={quiet ? "light" : "outline"}
-        color="gray"
-        fw={500}
-      >
-        {badge}
-      </Badge>
-      <Text size="xs" c="dimmed" ta="right">
-        {line === "few"
+    <RowFigure
+      value={badge}
+      note={
+        line === "few"
           ? "few immigrant visas"
           : issuances > 0
             ? formatMonthlyRate(issuances / 12)
             : lastIssued === undefined
               ? "none issued"
-              : `none since ${formatMonth(lastIssued)}`}
-      </Text>
-    </Stack>
+              : `none since ${formatMonth(lastIssued)}`
+      }
+    />
   );
 }
 
