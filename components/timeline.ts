@@ -6,6 +6,7 @@ import {
   formatMedian,
   formatRangeMonths,
   PRIORITY_DATE_TEXT,
+  rangeAfterWaiting,
   QUEUE_BASIS,
   slowdownWarning,
 } from "./estimate";
@@ -17,6 +18,7 @@ import {
   formatDateRange,
   formatMonthYear,
   formatShortDate,
+  MONTH_DAYS,
   signedChange,
 } from "./dates";
 import { formatIvMonth, monthsBehind } from "./consulates";
@@ -835,16 +837,18 @@ export interface Days {
   high: number;
 }
 
-const MONTH_DAYS = 30.44;
-
+/** Not rounded: formatDuration rounds once, to days or to months, so that a
+ * range reads the same as on the form's own page */
 function monthsToDays(months: number): number {
-  return Math.round(months * MONTH_DAYS);
+  return months * MONTH_DAYS;
 }
 
 /** A duration: "24–54 days" up to about four months, else "5–9 months" */
 export function formatDuration({ low, high }: Days): string {
-  if (high <= 120)
-    return low === high ? `about ${low} days` : `${low}–${high} days`;
+  if (high <= 120) {
+    const [from, to] = [Math.round(low), Math.round(high)];
+    return from === to ? `about ${from} days` : `${from}–${to} days`;
+  }
   return formatRangeMonths(low / MONTH_DAYS, high / MONTH_DAYS);
 }
 
@@ -1073,7 +1077,7 @@ function uscisStage(
         : `${spec.form} (${range.name})`
     } cases (${
       data.quarterLabel
-    } data), and on how far real waits landed from the median in past quarters: about half landed in the most likely range and 8 in 10 in the wider one.`,
+    } data). Some cases take much less or much more time than the median, and the wait can change after you file. We expect about half of cases to be decided in the most likely range, and 8 in 10 in the wider one.`,
   ];
   if (range.premium)
     basis.push(
@@ -1096,36 +1100,59 @@ function uscisStage(
     };
   let end = shiftMonths(start, range.q[1], range.q[3]);
   let outer = shiftMonths(start, range.q[0], range.q[4]);
-  let headline = dateHeadline(end, status, today);
-  // a case under way: what is left of its range, from today; past the
-  // range, the next step counts from today, the soonest it can start
+  // a case under way: the range of the cases that take longer than it has
+  // waited so far; past the wider range, the next step counts from today,
+  // the soonest it can start
   if (status === "current" && today !== null) {
     if (today > outer.high) {
-      headline = "Longer than 9 in 10 cases";
       news = false;
       warningLabel = null;
-      warning = `Nine in ten cases were decided by ${formatShortDate(
+      warning = `By our estimate, 9 in 10 cases are decided by ${formatShortDate(
         outer.high,
       )}. You can ask USCIS about a case outside its normal processing time: its processing times tool says from which date.`;
-      end = { low: today, high: today };
-      outer = end;
-    } else if (today > end.high) {
-      headline = `Most likely by ${formatShortDate(outer.high)}`;
+      return {
+        ...base,
+        end: { low: today, high: today },
+        outer: { low: today, high: today },
+        days,
+        outerDays,
+        basis,
+        warning,
+        news,
+        warningLabel,
+        headline: "Longer than 9 in 10 cases",
+      };
+    }
+    if (today > end.high) {
       news = false;
       warningLabel = null;
       warning = `Your case has taken longer than most: the likely range ended ${formatShortDate(
         end.high,
       )}.`;
-      end = { low: today, high: outer.high };
-      outer = end;
-    } else {
-      headline =
-        today >= end.low
-          ? `Most likely by ${formatShortDate(end.high)}`
-          : `Most likely ${formatDateRange(end)}`;
-      end = fromToday(end, today);
-      outer = fromToday(outer, today);
     }
+    const earliest = rangeAfterWaiting(
+      range.q,
+      daysBetween(start.low, today) / MONTH_DAYS,
+    );
+    const latest = rangeAfterWaiting(
+      range.q,
+      daysBetween(start.high, today) / MONTH_DAYS,
+    );
+    // from today at the earliest: a date rounded down could be yesterday
+    end = fromToday(
+      {
+        low: addMonths(start.low, earliest[1]),
+        high: addMonths(start.high, latest[3]),
+      },
+      today,
+    );
+    outer = fromToday(
+      {
+        low: addMonths(start.low, earliest[0]),
+        high: addMonths(start.high, latest[4]),
+      },
+      today,
+    );
   }
   return {
     ...base,
@@ -1137,7 +1164,7 @@ function uscisStage(
     warning,
     news,
     warningLabel,
-    headline,
+    headline: `Most likely ${formatDateRange(end)}`,
   };
 }
 
