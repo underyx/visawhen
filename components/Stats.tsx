@@ -33,7 +33,7 @@ export interface StatProps {
   /** The line under the value: text, or text with a chip after it
    * (NoteChip), such as a change with a note on what it means */
   line: ComponentChildren;
-  /** A colour for the line: "dimmed", "teal.9", "red.9" */
+  /** A colour for the line: "dimmed", "good", "bad" */
   lineColor?: string;
 }
 

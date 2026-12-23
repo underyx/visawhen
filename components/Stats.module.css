@@ -28,7 +28,7 @@
   grid-template-rows: subgrid;
   row-gap: 0;
   align-content: start;
-  background: var(--vw-white);
+  background: var(--vw-surface);
   padding: 10px 14px 12px;
 }
 

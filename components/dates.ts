@@ -124,6 +124,6 @@ export function signedChange(
   if (amount === 0) return { text, color: "dimmed" };
   return {
     text: `${amount > 0 ? "+" : "−"}${text}`,
-    color: amount > 0 ? "teal.9" : "red.9",
+    color: amount > 0 ? "good" : "bad",
   };
 }

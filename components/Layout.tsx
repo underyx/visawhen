@@ -4,7 +4,8 @@ import { DiscordIcon, Logo } from "./icons";
 import { DISCORD_URL } from "./links";
 import nav from "./Navbar.module.css";
 import classes from "./Layout.module.css";
-import { Anchor, Text } from "./ui";
+import type { Theme } from "./theme";
+import { Anchor, SegmentedControl, Text } from "./ui";
 
 /** The timelines' front door, which every timeline page belongs to. Only
  * from xs up: on a phone the section links fill the bar, the logo leads
@@ -78,6 +79,28 @@ function Header({ path }: { path: string }) {
   );
 }
 
+const THEMES: { value: Theme; label: string }[] = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
+/** Light or dark colours; client/theme.ts runs it */
+function ThemeSwitch() {
+  return (
+    <div className={classes.theme}>
+      Colors
+      <SegmentedControl
+        size="xs"
+        aria-label="Colors"
+        data-theme-switch=""
+        data={THEMES}
+        value="system"
+      />
+    </div>
+  );
+}
+
 function Footer() {
   return (
     <footer>
@@ -109,6 +132,7 @@ function Footer() {
             Good luck to you all!
           </Text>
         </div>
+        <ThemeSwitch />
       </div>
     </footer>
   );

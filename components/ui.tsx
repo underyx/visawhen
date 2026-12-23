@@ -38,8 +38,8 @@ function length(value: Length): string {
 /** The colours of the text and of the boxes, by the name the pages use */
 const COLORS: Record<string, string> = {
   dimmed: "var(--vw-dimmed)",
-  "teal.9": "#087f5b",
-  "red.9": "#c92a2a",
+  good: "var(--vw-good)",
+  bad: "var(--vw-bad)",
 };
 
 /** The breakpoints of `visibleFrom` and `hiddenFrom` in use */
@@ -47,7 +47,7 @@ type Breakpoint = "xs" | "sm" | "md";
 
 /** Style props any building block takes */
 interface StyleProps {
-  /** Colour: "dimmed", "teal.9", "red.9" */
+  /** Colour: "dimmed", "good", "bad" */
   c?: string;
   /** Weight */
   fw?: number;

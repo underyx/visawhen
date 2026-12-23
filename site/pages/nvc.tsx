@@ -119,7 +119,7 @@ function QueueStat({ label, series, latestDate, at, now }: QueueStatProps) {
       const changed = `${change.days > 0 ? "+" : "−"}${formatDays(
         Math.abs(change.days),
       )} ${change.weekly ? "vs. previous week" : `since ${since}`}`;
-      lineColor = change.days > 0 ? "red.9" : "teal.9";
+      lineColor = change.days > 0 ? "bad" : "good";
       // While the queue has stalled, the change is only how much older the
       // queue got: a chip after it opens a note on what that means.
       line =

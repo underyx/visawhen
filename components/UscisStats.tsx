@@ -36,9 +36,8 @@ const stalledBefore = (period: Span) =>
   `not compared: USCIS nearly stopped deciding these the ${period} before`;
 
 /** A change vs. the previous quarter (or month), in green when it is good
- * news and red when it is bad; the darkest shades, as the lighter ones are
- * below 4.5:1 on the white card (teal.8 is 3.9:1, teal.9 5.0:1). `fallback`
- * is the line when there is no change to show. */
+ * news and red when it is bad. `fallback` is the line when there is no change
+ * to show. */
 function ChangeStat({
   change,
   higherIsBetter,
@@ -56,8 +55,8 @@ function ChangeStat({
     change === null || change === "unchanged"
       ? "dimmed"
       : isIncrease === higherIsBetter
-        ? "teal.9"
-        : "red.9";
+        ? "good"
+        : "bad";
   return (
     <Stat
       {...props}

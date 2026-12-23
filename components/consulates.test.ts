@@ -112,15 +112,15 @@ describe("previousLine", () => {
   it("signs a move of the month and colours it by direction", () => {
     assert.deepEqual(previousLine("2026-02", false, previous), {
       text: "+1 month since Sep 23",
-      color: "teal.9",
+      color: "good",
     });
     assert.deepEqual(previousLine("2025-12", false, previous), {
       text: "−1 month since Sep 23",
-      color: "red.9",
+      color: "bad",
     });
     assert.deepEqual(previousLine("2027-03", false, previous), {
       text: "+1 year and 2 months since Sep 23",
-      color: "teal.9",
+      color: "good",
     });
   });
   it("says when the month stayed", () => {
@@ -133,7 +133,7 @@ describe("previousLine", () => {
     const wasCurrent = { asOf: "2026-09-23", cutoff: "2026-09" };
     assert.deepEqual(previousLine("2026-02", false, wasCurrent), {
       text: "was current on Sep 23",
-      color: "red.9",
+      color: "bad",
     });
     assert.equal(previousLine("2026-10", true, wasCurrent), null);
   });

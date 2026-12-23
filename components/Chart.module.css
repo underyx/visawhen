@@ -81,10 +81,10 @@
 }
 
 /* Text drawn over the marks, such as a dashed line's label: a halo in the
- * chart's white keeps it readable. */
+ * chart's surface keeps it readable. */
 .plot .onMarks {
   paint-order: stroke;
-  stroke: var(--vw-white);
+  stroke: var(--vw-surface);
   stroke-width: 3px;
   stroke-linejoin: round;
 }
@@ -96,7 +96,7 @@
   max-width: min(260px, 85%);
   padding: 8px 10px;
   pointer-events: none;
-  background: var(--vw-white);
+  background: var(--vw-surface);
   border: 1px solid var(--vw-rule);
   border-radius: var(--vw-radius-sm);
   box-shadow: 0 2px 8px rgb(22 35 63 / 12%);

@@ -23,9 +23,7 @@ const SOURCES: Record<VisaType, { kind: string; url: string }> = {
   NIV: { kind: "nonimmigrant", url: ISSUANCE_STATISTICS_URLS.NIV },
 };
 
-/** The blue is 4.2:1 against the white of the chart, where bars need
- * 3:1 */
-const BAR_COLOR = "#1c7ed6";
+const BAR_COLOR = "var(--vw-chart-blue)";
 const SERIES_NAME = "Visas issued per month";
 
 /** How many months the chart shows at first: three years, three of each

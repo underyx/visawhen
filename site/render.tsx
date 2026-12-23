@@ -5,6 +5,7 @@ import { Head, type HeadProps, setSite, takeHead } from "./context";
 import { escapeScript } from "./islands";
 import Layout from "../components/Layout";
 import { NoteChip } from "../components/NoteChip";
+import { THEME_SCRIPT } from "../components/theme";
 import * as aboutPage from "./pages/about";
 import * as consulatePages from "./pages/consulates";
 import * as consulatePage from "./pages/consulates/post";
@@ -95,6 +96,7 @@ function headHtml(
       : `<meta ${name.startsWith("og:") ? "property" : "name"}="${name}" content="${escapeHtml(content)}">`;
   return [
     '<meta charset="utf-8">',
+    `<script>${THEME_SCRIPT}</script>`,
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<title>${escapeHtml(title)}</title>`,
     meta("description", description),

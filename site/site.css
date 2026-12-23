@@ -1,27 +1,57 @@
 /* Site-wide tokens and base styles. The palette is a passport's: navy ink,
- * the pale page, and the violet of an entry stamp. Text and link colours
- * were chosen for WCAG AA contrast (4.5:1), by computation rather than by
- * eye: the stamp's violet is 8.5:1 on white and 7.7:1 on the page's paper,
- * the dimmed text 8.5:1 on white. */
+ * the pale page, and the violet of an entry stamp; the dark theme is its cover,
+ * light ink on navy. Text and link colours were chosen for WCAG AA contrast
+ * (4.5:1), by computation rather than by eye: the stamp's violet is 8.5:1 on
+ * white and 7.7:1 on the page's paper, the dimmed text 8.5:1 on white. In the
+ * dark theme every text colour is at least 5.7:1 on the page, the boxes and
+ * the highlight. */
 :root {
   color-scheme: light;
   --vw-paper: #f2f4f1;
   --vw-ink: #16233f;
+  --vw-dimmed: #354c7a;
   --vw-stamp: #5b3a94;
+  /* a figure's change for the better or the worse */
+  --vw-good: #087f5b;
+  --vw-bad: #c92a2a;
   --vw-rule: #c9d2cd;
   --vw-highlight: #f7ecb5;
-  --vw-dimmed: #354c7a;
+  /* what lies on the paper: boxes, tables, fields */
+  --vw-surface: #fff;
+  --vw-stripe: #f8f9fa;
+  --vw-hover: #eef1f6;
+  --vw-tint: #d9dfea;
+  --vw-tint-gray: #f1f3f5;
+  --vw-badge: #263a63;
+  --vw-note-edge: #e9ecef;
+  --vw-field-edge: #b3bfd4;
+  --vw-placeholder: #677da6;
+  /* a row of joined buttons, and the one that is on */
+  --vw-track: #e3e8ee;
+  --vw-track-on: #fff;
+  --vw-match: #ffec99;
+  --vw-selection: #e6ddf3;
+  /* The charts' marks: a set that colour-blind readers can tell apart, each
+   * at least 3:1 on the surface but for the light theme's amber. The two
+   * lines of the Visa Bulletin's chart differ in their dashes too. */
+  --vw-chart-blue: #1c7ed6;
+  --vw-chart-red: #e03131;
+  --vw-chart-amber: #f08c00;
+  --vw-chart-violet: #7048e8;
+  --vw-chart-green: #0ca678;
+  --vw-chart-break: #495057;
+  --vw-chart-final: #5b3a94;
+  --vw-chart-filing: #677da6;
   /* The height of a chip that opens a note (NoteChip). A line of smaller
    * text that holds a chip (a Stats box's line) needs it too, to centre the
    * chip on the line. */
   --vw-chip-height: 1.625rem;
 
-  --vw-white: #fff;
-  --vw-color-ink-0: #eef1f6;
+  /* the header's, the same in both themes */
+  --vw-navy: #16233f;
   --vw-color-ink-1: #d9dfea;
   --vw-color-ink-2: #b3bfd4;
   --vw-color-ink-4: #677da6;
-  --vw-color-stamp-1: #e6ddf3;
   --vw-color-stamp-3: #b197da;
   --vw-font-size-xs: 0.8125rem;
   --vw-font-size-sm: 0.9375rem;
@@ -35,6 +65,44 @@
   --vw-spacing-md: 1rem;
   --vw-spacing-lg: 1.25rem;
   --vw-spacing-xl: 2rem;
+}
+
+/* The dark theme. A script in the <head> sets data-theme before anything is
+ * drawn (components/theme.ts): to what the visitor picked in the footer, or
+ * else to what their device asks for. Paper stays white when printed. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --vw-paper: #0d1424;
+    --vw-ink: #e6eaf1;
+    --vw-dimmed: #a9b7d1;
+    --vw-stamp: #bda3ec;
+    --vw-good: #4fcf9f;
+    --vw-bad: #ff9189;
+    --vw-rule: #34425f;
+    --vw-highlight: #3d3415;
+    --vw-surface: #172136;
+    --vw-stripe: #1b2640;
+    --vw-hover: #212d48;
+    --vw-tint: #2b3a5c;
+    --vw-tint-gray: #2b3a5c;
+    --vw-badge: #3b5180;
+    --vw-note-edge: #3f4f72;
+    --vw-field-edge: #5a6c93;
+    --vw-placeholder: #8798bb;
+    --vw-track: #212d48;
+    --vw-track-on: #3b4b72;
+    --vw-match: #6b5710;
+    --vw-selection: #4a3a78;
+    --vw-chart-blue: #3b8fe0;
+    --vw-chart-red: #d93a4c;
+    --vw-chart-amber: #ca9010;
+    --vw-chart-violet: #8f6cf0;
+    --vw-chart-green: #14a37f;
+    --vw-chart-break: #a9b7d1;
+    --vw-chart-final: #a06ff0;
+    --vw-chart-filing: #9fb0cf;
+  }
 }
 
 /* One family for everything: Archivo's width axis gives the headings and the
@@ -149,7 +217,7 @@ body {
 }
 
 mark {
-  background: #ffec99;
+  background: var(--vw-match);
   color: inherit;
 }
 
@@ -176,7 +244,7 @@ li {
 }
 
 ::selection {
-  background-color: var(--vw-color-stamp-1);
+  background-color: var(--vw-selection);
   color: var(--vw-ink);
 }
 
