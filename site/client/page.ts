@@ -1,8 +1,10 @@
 // The script every page carries inline, at its end: it opens the notes of
 // the chips (NoteChip), fades the header's links where some are out of view,
-// has the browser fetch the next page early, and loads the page's islands
-// (islands.tsx). It is small, so that what is on the screen answers as soon
-// as the page's HTML has arrived.
+// starts the page's own scripts and its islands (islands.tsx), and changes to
+// the next page (navigate.ts). It is small, so that what is on the screen
+// answers as soon as the page's HTML has arrived.
+
+import { startNavigation } from "./navigate";
 
 /** How long a note stays open after the mouse leaves its chip, so that it
  * can be moved onto the note itself */
@@ -119,8 +121,9 @@ addEventListener("resize", place);
 // ---- The header's links, a strip that scrolls sideways on a phone too
 // narrow for all of them
 
-const strip = document.querySelector<HTMLElement>("header nav");
-if (strip !== null) {
+function fadeStrip() {
+  const strip = document.querySelector<HTMLElement>("header nav");
+  if (strip === null) return;
   const current = strip.querySelector<HTMLElement>('[aria-current="page"]');
   if (current !== null) {
     const right = current.offsetLeft + current.offsetWidth;
@@ -141,30 +144,6 @@ if (strip !== null) {
   new ResizeObserver(fade).observe(strip);
   strip.addEventListener("scroll", fade, { passive: true });
 }
-
-// ---- The next page, fetched when the mouse rests on its link, or as soon as
-// a finger touches it. Browsers without speculation rules skip this.
-// Cloudflare answers these requests with an error while the zone's "Speed
-// Brain" setting is on, and the page then loads as usual.
-
-const rules = document.createElement("script");
-rules.type = "speculationrules";
-rules.textContent = JSON.stringify({
-  prefetch: [
-    {
-      where: {
-        and: [
-          { href_matches: "/*" },
-          { not: { selector_matches: '[href^="#"]' } },
-        ],
-      },
-      eagerness: matchMedia("(hover: hover)").matches
-        ? "moderate"
-        : "conservative",
-    },
-  ],
-});
-document.head.append(rules);
 
 // ---- Islands: the parts of a page that a script redraws, such as a chart.
 // Each one's scripts are loaded when it comes near the screen.
@@ -187,7 +166,43 @@ const near = new IntersectionObserver(
   },
   { rootMargin: "400px" },
 );
-for (const island of document.querySelectorAll("[data-island]"))
-  near.observe(island);
 
-export {};
+// ---- A page's own scripts (search.ts, choose.ts, planner.ts). Each exports
+// start, which is given the page's <main>; its <script> tag only has the
+// browser load it early.
+
+const started = new WeakMap<HTMLElement, Set<string>>();
+
+function startScripts() {
+  const main = document.querySelector("main") as HTMLElement;
+  const done = started.get(main) ?? new Set();
+  started.set(main, done);
+  for (const tag of main.querySelectorAll('script[type="module"][src]')) {
+    const src = tag.getAttribute("src") as string;
+    void import(src).then((module: { start: (main: HTMLElement) => void }) => {
+      // when the visitor has left already, it starts when they come back
+      if (!main.isConnected || done.has(src)) return;
+      done.add(src);
+      module.start(main);
+    });
+  }
+}
+
+// Told to the page on the screen alone: a listener on the window would keep
+// every timeline page of the visit in memory.
+addEventListener("hashchange", () => {
+  document.querySelector("main")?.dispatchEvent(new Event("hashchange"));
+});
+
+/** What a page needs when it comes on the screen, for the first time or, by
+ * the back button, again */
+function arrive(again: boolean) {
+  startScripts();
+  if (again) return;
+  fadeStrip();
+  for (const island of document.querySelectorAll("[data-island]"))
+    near.observe(island);
+}
+
+arrive(false);
+startNavigation(close, arrive);

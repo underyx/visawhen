@@ -23,6 +23,9 @@ const OPTIONS: Omit<Bun.BuildConfig, "entrypoints"> = {
   },
 };
 
+/** Files of client/ that are part of other scripts, and none themselves */
+const IMPORTED = new Set(["hydrate.tsx", "navigate.ts"]);
+
 /** Bun would write fonts of this size into the style sheet itself */
 const FONTS = path.join(COMPONENTS, "fonts");
 
@@ -40,7 +43,7 @@ export async function bundle(): Promise<Bundle> {
   try {
     const client = (directory: string) =>
       readdirSync(path.join(SITE, directory))
-        .filter((file) => /\.tsx?$/.test(file) && file !== "hydrate.tsx")
+        .filter((file) => /\.tsx?$/.test(file) && !IMPORTED.has(file))
         .map((file) => path.join(SITE, directory, file));
     const [server, browser] = await Promise.all([
       Bun.build({
