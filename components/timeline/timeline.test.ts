@@ -134,7 +134,7 @@ const DATA: TimelineData = {
         philippines: {
           final: "2008-05-15",
           filing: "2009-01-01",
-          finalChange: { text: "+1 month since Sep", color: "teal.9" },
+          finalChange: { text: "+1 month since Sep", color: "good" },
           filingChange: { text: "same as in Sep", color: "dimmed" },
           year: {
             from: ["2025-10", "2007-11-15"],
@@ -837,7 +837,7 @@ describe("movementStat", () => {
     );
     assert.equal(forward.value, "−3 months");
     assert.equal(forward.line, "+2 years and 6 months in 5 years");
-    assert.equal(forward.lineColor, "teal.9");
+    assert.equal(forward.lineColor, "good");
     const back = movementStat(
       cell(
         moved("2008-05-15", "2008-05-15", 0),
@@ -845,7 +845,7 @@ describe("movementStat", () => {
       ),
     );
     assert.equal(back.line, "−2 months in 5 years");
-    assert.equal(back.lineColor, "red.9");
+    assert.equal(back.lineColor, "bad");
     const still = movementStat(
       cell(
         moved("2008-05-15", "2008-05-15", 0),
@@ -885,23 +885,23 @@ describe("movementStat", () => {
       value: null,
       notShown: "was current",
       line: "a year ago",
-      lineColor: "red.9",
+      lineColor: "bad",
     });
     assert.deepEqual(movementStat(cell(moved("U", "2008-05-15", null))), {
       value: null,
       notShown: "was unavailable",
       line: "a year ago",
-      lineColor: "teal.9",
+      lineColor: "good",
     });
     assert.deepEqual(movementStat(cell(moved("2024-06-01", "C", null))), {
       value: null,
       notShown: "was Jun 1, 2024",
       line: "a year ago",
-      lineColor: "teal.9",
+      lineColor: "good",
     });
     assert.equal(
       movementStat(cell(moved("2024-06-01", "U", null))).lineColor,
-      "red.9",
+      "bad",
     );
   });
 

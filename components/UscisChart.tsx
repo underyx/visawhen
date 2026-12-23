@@ -28,14 +28,19 @@ import {
 } from "./uscis";
 import { USCIS_DATA_URL } from "./links";
 
-// Validated as a colorblind-safe categorical set: blue / red / amber /
-// violet, then green for further lines.
-const APPROVED_COLOR = "#1c7ed6";
-const DENIED_COLOR = "#e03131";
-const PENDING_COLOR = "#f08c00";
-const RECEIVED_COLOR = "#7048e8";
-const EXTRA_COLORS = [DENIED_COLOR, PENDING_COLOR, RECEIVED_COLOR, "#0ca678"];
-const BREAK_COLOR = "#495057";
+// Validated as a colorblind-safe categorical set in both themes (site.css):
+// blue / red / amber / violet, then green for further lines.
+const APPROVED_COLOR = "var(--vw-chart-blue)";
+const DENIED_COLOR = "var(--vw-chart-red)";
+const PENDING_COLOR = "var(--vw-chart-amber)";
+const RECEIVED_COLOR = "var(--vw-chart-violet)";
+const EXTRA_COLORS = [
+  DENIED_COLOR,
+  PENDING_COLOR,
+  RECEIVED_COLOR,
+  "var(--vw-chart-green)",
+];
+const BREAK_COLOR = "var(--vw-chart-break)";
 
 interface Props {
   points: QuarterPoint[];
@@ -364,7 +369,7 @@ export function OutcomesChart({
               const deniedCount = point.denied ?? 0;
               const approvedTop = y(approvedCount);
               const top = y(approvedCount + deniedCount);
-              // the white gap between the two, which a thin sliver of
+              // the gap between the two, which a thin sliver of
               // denials does not have room for
               const gap =
                 approvedCount > 0 ? Math.min(2, (approvedTop - top) / 3) : 0;
@@ -674,7 +679,7 @@ export function WaitChart({
                         y(value) + 6
                       }L${xs[index] - 7},${y(value) + 6}Z`}
                       fill={APPROVED_COLOR}
-                      stroke="#fff"
+                      stroke="var(--vw-surface)"
                       stroke-width={2}
                     />
                     <text

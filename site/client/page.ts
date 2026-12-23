@@ -1,10 +1,11 @@
 // The script every page carries inline, at its end: it opens the notes of
 // the chips (NoteChip), fades the header's links where some are out of view,
-// starts the page's own scripts and its islands (islands.tsx), and changes to
-// the next page (navigate.ts). It is small, so that what is on the screen
+// starts the page's own scripts and its islands (islands.tsx), runs the theme
+// switch (theme.ts), and changes to the next page (navigate.ts). It is small, so that what is on the screen
 // answers as soon as the page's HTML has arrived.
 
 import { startNavigation } from "./navigate";
+import { setSwitch, startTheme } from "./theme";
 
 /** How long a note stays open after the mouse leaves its chip, so that it
  * can be moved onto the note itself */
@@ -198,11 +199,13 @@ addEventListener("hashchange", () => {
  * the back button, again */
 function arrive(again: boolean) {
   startScripts();
+  setSwitch();
   if (again) return;
   fadeStrip();
   for (const island of document.querySelectorAll("[data-island]"))
     near.observe(island);
 }
 
+startTheme();
 arrive(false);
 startNavigation(close, arrive);

@@ -149,21 +149,21 @@ describe("the series of a category in an area", () => {
     const change = (series: Series) => cutoffChange(series);
     assert.deepEqual(change(getSeries(data, "finalAction", "F1", "all")), {
       text: "+4 months since Sep",
-      color: "teal.9",
+      color: "good",
     });
     assert.deepEqual(
       change([
         ["2026-09", "2024-09-01"],
         ["2026-10", "2024-05-15"],
       ]),
-      { text: "−4 months since Sep", color: "red.9" },
+      { text: "−4 months since Sep", color: "bad" },
     );
     assert.deepEqual(
       change([
         ["2025-12", "2016-01-01"],
         ["2026-01", "2017-03-01"],
       ]),
-      { text: "+1 year and 2 months since Dec", color: "teal.9" },
+      { text: "+1 year and 2 months since Dec", color: "good" },
     );
     assert.deepEqual(change(getSeries(data, "finalAction", "F1", "mexico")), {
       text: "same as in Sep",
@@ -175,14 +175,14 @@ describe("the series of a category in an area", () => {
         ["2026-09", "2001-04-08"],
         ["2026-10", "2001-04-22"],
       ]),
-      { text: "+14 days since Sep", color: "teal.9" },
+      { text: "+14 days since Sep", color: "good" },
     );
     assert.deepEqual(
       change([
         ["2026-09", "2001-04-08"],
         ["2026-10", "2001-04-07"],
       ]),
-      { text: "−1 day since Sep", color: "red.9" },
+      { text: "−1 day since Sep", color: "bad" },
     );
   });
 
@@ -191,7 +191,7 @@ describe("the series of a category in an area", () => {
     // a date that became unavailable moved back
     assert.deepEqual(
       cutoffChange(getSeries(data, "finalAction", "EB-2", "india")),
-      { text: "was Jan 1, 2013 in Aug 2026", color: "red.9" },
+      { text: "was Jan 1, 2013 in Aug 2026", color: "bad" },
     );
     // a current category that gets a date again moved back
     assert.deepEqual(
@@ -199,7 +199,7 @@ describe("the series of a category in an area", () => {
         ["2026-09", "C"],
         ["2026-10", "2025-01-01"],
       ]),
-      { text: "was current in Sep", color: "red.9" },
+      { text: "was current in Sep", color: "bad" },
     );
     // an unavailable one that gets a date moved forward
     assert.deepEqual(
@@ -207,21 +207,21 @@ describe("the series of a category in an area", () => {
         ["2026-09", "U"],
         ["2026-10", "2013-11-01"],
       ]),
-      { text: "was unavailable in Sep", color: "teal.9" },
+      { text: "was unavailable in Sep", color: "good" },
     );
     assert.deepEqual(
       cutoffChange([
         ["2026-09", "U"],
         ["2026-10", "C"],
       ]),
-      { text: "was unavailable in Sep", color: "teal.9" },
+      { text: "was unavailable in Sep", color: "good" },
     );
     assert.deepEqual(
       cutoffChange([
         ["2026-09", "2025-01-01"],
         ["2026-10", "C"],
       ]),
-      { text: "was Jan 1, 2025 in Sep", color: "teal.9" },
+      { text: "was Jan 1, 2025 in Sep", color: "good" },
     );
     assert.deepEqual(
       cutoffChange(getSeries(data, "finalAction", "EB-2", "all")),
@@ -241,14 +241,14 @@ describe("the series of a category in an area", () => {
         ["2026-09", "2025-01-01"],
         ["2026-10", "2025-02-01"],
       ]),
-      { text: "+1 month", color: "teal.9" },
+      { text: "+1 month", color: "good" },
     );
     assert.deepEqual(
       brief([
         ["2026-09", "C"],
         ["2026-10", "2025-01-01"],
       ]),
-      { text: "was current", color: "red.9" },
+      { text: "was current", color: "bad" },
     );
   });
 

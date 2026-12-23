@@ -215,7 +215,7 @@ function comparison(
   if (percent > 0)
     return {
       text: `up ${formatCount(percent)}% from the year before`,
-      color: "teal.9",
+      color: "good",
     };
   // Only reached when some were issued, so it never went down all the way.
   return {
@@ -223,7 +223,7 @@ function comparison(
       percent <= -100
         ? "down more than 99% from the year before"
         : `down ${formatCount(-percent)}% from the year before`,
-    color: "red.9",
+    color: "bad",
   };
 }
 
@@ -237,7 +237,7 @@ function noneLine(
   if (prev12 > 0)
     return {
       text: `${formatCount(prev12)} the year before`,
-      color: prev12 >= MIN_COMPARABLE ? "red.9" : "dimmed",
+      color: prev12 >= MIN_COMPARABLE ? "bad" : "dimmed",
     };
   if (lastIssuedMonth === null)
     return { text: "none in the data", color: "dimmed" };

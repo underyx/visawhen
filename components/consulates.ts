@@ -613,7 +613,7 @@ export function previousLine(
   const previousCurrent = monthsBehind(previous.asOf, previous.cutoff) <= 0;
   // A fall from current is a move back, so red, but has no months to sign.
   if (previousCurrent)
-    return current ? null : { text: `was current on ${since}`, color: "red.9" };
+    return current ? null : { text: `was current on ${since}`, color: "bad" };
   // Positive when the month moved forward: monthsBehind counts the months
   // from its second argument to its first.
   const moved = monthsBehind(cutoff, previous.cutoff);

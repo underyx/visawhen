@@ -24,7 +24,7 @@ const OPTIONS: Omit<Bun.BuildConfig, "entrypoints"> = {
 };
 
 /** Files of client/ that are part of other scripts, and none themselves */
-const IMPORTED = new Set(["hydrate.tsx", "navigate.ts"]);
+const IMPORTED = new Set(["hydrate.tsx", "navigate.ts", "theme.ts"]);
 
 /** Bun would write fonts of this size into the style sheet itself */
 const FONTS = path.join(COMPONENTS, "fonts");

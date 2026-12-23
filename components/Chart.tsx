@@ -366,7 +366,7 @@ export function TooltipLine({
   );
 }
 
-/** The class for text drawn over the marks, which gets a white halo */
+/** The class for text drawn over the marks, which gets a halo */
 export const ON_MARKS = classes.onMarks;
 
 /** A column's outline: `radius` rounds its top corners, the end away from
@@ -401,17 +401,24 @@ export function Diamond({
   return (
     <path
       d={`M${x},${y - 7}L${x + 7},${y}L${x},${y + 7}L${x - 7},${y}Z`}
-      fill="#fff"
+      fill="var(--vw-surface)"
       stroke={color}
       stroke-width={2}
     />
   );
 }
 
-/** A dot centred on (x, y), ringed in the chart's white */
+/** A dot centred on (x, y), ringed in the chart's surface */
 function Dot({ x, y, color }: { x: number; y: number; color: string }) {
   return (
-    <circle cx={x} cy={y} r={4} fill={color} stroke="#fff" stroke-width={2} />
+    <circle
+      cx={x}
+      cy={y}
+      r={4}
+      fill={color}
+      stroke="var(--vw-surface)"
+      stroke-width={2}
+    />
   );
 }
 

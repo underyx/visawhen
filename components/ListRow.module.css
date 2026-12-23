@@ -4,7 +4,7 @@
 .list {
   border: 1px solid var(--vw-rule);
   border-radius: var(--vw-radius-sm);
-  background-color: var(--vw-white);
+  background-color: var(--vw-surface);
   overflow: hidden;
 }
 
@@ -133,11 +133,11 @@
 
   .twoColumns .row {
     border-top: 0;
-    background-color: var(--vw-white);
+    background-color: var(--vw-surface);
   }
 
   .twoColumns .row:hover {
-    background-color: var(--vw-color-ink-0);
+    background-color: var(--vw-hover);
   }
 
   /* an odd one out takes the whole line, or the gap would show as a block */

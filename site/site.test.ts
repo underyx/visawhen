@@ -74,6 +74,56 @@ describe("a page", () => {
   });
 });
 
+describe("the theme", () => {
+  /** The data-theme that a page's first script sets */
+  function themeOf(html: string, stored: string | null, dark: boolean) {
+    const [, script] = /<script>(.*?)<\/script>/.exec(html) ?? [];
+    const dataset: { theme?: string } = {};
+    // the script's own globals, as a browser would have them
+    new Function("document", "localStorage", "matchMedia", script)(
+      { documentElement: { dataset } },
+      {
+        getItem() {
+          if (stored === "blocked") throw new Error("The storage is off");
+          return stored;
+        },
+      },
+      () => ({ matches: dark }),
+    );
+    return dataset.theme;
+  }
+
+  it("is the visitor's pick, or else the device's, before the styles", async () => {
+    const { h, Head } = built.renderer.testing;
+    const html = await render(() => h(Head, { title: "Theme" }));
+    assert.ok(html.indexOf("<script>") < html.indexOf("<style>"));
+    assert.equal(themeOf(html, null, false), "light");
+    assert.equal(themeOf(html, null, true), "dark");
+    assert.equal(themeOf(html, "light", true), "light");
+    assert.equal(themeOf(html, "dark", false), "dark");
+    assert.equal(themeOf(html, "blocked", true), "dark");
+  });
+
+  it("has a colour in the dark for each one that the light theme has", () => {
+    const { css } = built.shell;
+    const tokens = (block: string | undefined) =>
+      [...(block ?? "").matchAll(/(--vw-[\w-]+):\s*#/g)].map(
+        ([, name]) => name,
+      );
+    const light = tokens(/:root\s*\{([^}]*)\}/.exec(css)?.[1]);
+    const dark = tokens(
+      /:root\[data-theme="?dark"?\]\s*\{([^}]*)\}/.exec(css)?.[1],
+    );
+    // the header's, which stays navy
+    const fixed = /^--vw-(navy|color-)/;
+    assert.ok(light.length > 20);
+    assert.deepEqual(
+      dark.toSorted(),
+      light.filter((name) => !fixed.test(name)).toSorted(),
+    );
+  });
+});
+
 describe("the bundle", () => {
   it("has the styles, the fonts they name and the page's script", () => {
     const { css, script, font } = built.shell;

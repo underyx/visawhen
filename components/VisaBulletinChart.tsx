@@ -34,13 +34,17 @@ interface Props {
 
 const KEYS = Object.keys(CHARTS) as ChartKey[];
 
-/** The two charts' lines: the site's stamp violet and a lighter ink (ink.4,
- * 4.2:1 on white), the second one dashed as well */
+/** The two charts' lines: the site's stamp violet and a lighter ink, the
+ * second one dashed as well */
 const LINES: Record<ChartKey, ChartSeries> = {
-  finalAction: { name: CHARTS.finalAction, color: "#5b3a94", mark: "line" },
+  finalAction: {
+    name: CHARTS.finalAction,
+    color: "var(--vw-chart-final)",
+    mark: "line",
+  },
   datesForFiling: {
     name: CHARTS.datesForFiling,
-    color: "#677da6",
+    color: "var(--vw-chart-filing)",
     mark: "dashed",
   },
 };

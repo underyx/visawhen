@@ -42,9 +42,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-/** The blue is 4.2:1 against the white of the chart, where lines need
- * 3:1 */
-const LINE_COLOR = "#1c7ed6";
+const LINE_COLOR = "var(--vw-chart-blue)";
 
 /** How far back the chart goes at first: a year of weekly readings */
 const FIRST_DAYS = 365;

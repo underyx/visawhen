@@ -87,11 +87,11 @@ describe("signedChange", () => {
   it("signs forward teal and back red, with a real minus sign", () => {
     assert.deepEqual(signedChange(2, "2 months"), {
       text: "+2 months",
-      color: "teal.9",
+      color: "good",
     });
     assert.deepEqual(signedChange(-3, "3 months"), {
       text: "\u22123 months",
-      color: "red.9",
+      color: "bad",
     });
     assert.deepEqual(signedChange(0, "0 months"), {
       text: "0 months",
