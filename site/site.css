@@ -83,19 +83,28 @@
   size-adjust: 98.7%;
 }
 
-/* From one page of the site to the next, the browser keeps the old page on
- * the screen until the new one can be drawn (HOLD in render.tsx has it wait
- * for all of it), then fades between them. Without this Firefox showed an
- * empty window for a moment, a flash. The fade is on for visitors who ask for
- * less motion too: nothing moves in it, and without it Zen, a browser made
- * from Firefox, showed its own dark background between two pages. */
-@view-transition {
-  navigation: auto;
+/* On the way to another page (client/navigate.ts): a line runs along the
+ * header's lower edge when the page takes a while to arrive. */
+@keyframes loading {
+  from {
+    transform: scaleX(0);
+  }
 }
-::view-transition-group(*),
-::view-transition-old(*),
-::view-transition-new(*) {
-  animation-duration: 80ms;
+[data-loading] body::after {
+  content: "";
+  position: fixed;
+  inset: calc(4rem - 3px) 0 auto;
+  z-index: 101;
+  height: 3px;
+  background: var(--vw-color-stamp-3);
+  transform: scaleX(0.9);
+  transform-origin: left;
+  animation: loading 8s cubic-bezier(0.1, 0.8, 0.2, 1) 0.3s backwards;
+}
+
+/* takes the focus when its page arrives, but is no control */
+h1:focus {
+  outline: none;
 }
 
 html {

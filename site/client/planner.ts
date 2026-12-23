@@ -24,50 +24,53 @@ import { withIds } from "./hydrate";
 // are read on arrival, and when the address is edited, and written on every
 // change, without adding to the browser's history.
 
-const byId = (id: string) => document.getElementById(id) as HTMLElement;
-const form = byId("planner-form");
-const steps = byId("planner-steps");
-const { slug, data, today } = unpackProps<PlannerData>(
-  byId("planner-data").textContent,
-);
-const path = pathBySlug(slug) as PathSpec;
-const allowed = {
-  milestone: pathMilestones(path).map(({ id }) => id),
-  post: (data.posts ?? []).map((post) => post.slug),
-  office: (data.offices ?? []).map((office) => office.slug),
-  category: (data.bulletin?.categories ?? []).map(({ key }) => key),
-  area: (data.bulletin?.areas ?? []).map(({ key }) => key),
-};
-
-let inputs = EMPTY_INPUTS;
-
-function draw(put: typeof render) {
-  const planner = { path, data, today, inputs };
-  put(withIds("form-", PlannerForm, { ...planner, set }), form);
-  put(withIds("steps-", PlannerSteps, planner), steps);
-}
-
-function set(patch: Partial<TimelineInputs>) {
-  inputs = { ...inputs, ...patch };
-  history.replaceState(
-    history.state,
-    "",
-    location.pathname + location.search + inputsToHash(inputs),
+export function start(main: HTMLElement) {
+  const byId = (id: string) => main.querySelector(`#${id}`) as HTMLElement;
+  const form = byId("planner-form");
+  const steps = byId("planner-steps");
+  const { slug, data, today } = unpackProps<PlannerData>(
+    byId("planner-data").textContent,
   );
-  draw(render);
+  const path = pathBySlug(slug) as PathSpec;
+  const allowed = {
+    milestone: pathMilestones(path).map(({ id }) => id),
+    post: (data.posts ?? []).map((post) => post.slug),
+    office: (data.offices ?? []).map((office) => office.slug),
+    category: (data.bulletin?.categories ?? []).map(({ key }) => key),
+    area: (data.bulletin?.areas ?? []).map(({ key }) => key),
+  };
+
+  let inputs = EMPTY_INPUTS;
+
+  function draw(put: typeof render) {
+    const planner = { path, data, today, inputs };
+    put(withIds("form-", PlannerForm, { ...planner, set }), form);
+    put(withIds("steps-", PlannerSteps, planner), steps);
+  }
+
+  function set(patch: Partial<TimelineInputs>) {
+    inputs = { ...inputs, ...patch };
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + location.search + inputsToHash(inputs),
+    );
+    draw(render);
+  }
+
+  function read() {
+    inputs = inputsFromHash(location.hash, allowed);
+    draw(render);
+  }
+
+  // what was picked before this script arrived
+  const picked: Partial<TimelineInputs> = {};
+  for (const { name, value } of form.querySelectorAll("select"))
+    if (name !== "" && value !== "")
+      picked[name as keyof TimelineInputs] = value;
+
+  draw(hydrate);
+  if (location.hash === "" && Object.keys(picked).length > 0) set(picked);
+  else read();
+  main.addEventListener("hashchange", read);
 }
-
-function read() {
-  inputs = inputsFromHash(location.hash, allowed);
-  draw(render);
-}
-
-// what was picked before this script arrived
-const picked: Partial<TimelineInputs> = {};
-for (const { name, value } of form.querySelectorAll("select"))
-  if (name !== "" && value !== "") picked[name as keyof TimelineInputs] = value;
-
-draw(hydrate);
-if (location.hash === "" && Object.keys(picked).length > 0) set(picked);
-else read();
-addEventListener("hashchange", read);
