@@ -1,6 +1,6 @@
 import type { RenderableProps } from "preact";
 import { DiscordFooterLine } from "./DiscordUpdates";
-import { DiscordIcon } from "./icons";
+import { DiscordIcon, Logo } from "./icons";
 import { DISCORD_URL } from "./links";
 import nav from "./Navbar.module.css";
 import classes from "./Layout.module.css";
@@ -28,7 +28,7 @@ function Header({ path }: { path: string }) {
     <header className={classes.header}>
       <div className={classes.bar}>
         <a href="/" className={nav.brand} aria-label="VisaWhen home">
-          <img src="/logo.svg" alt="" width={32} height={32} />
+          <Logo />
           <Text span inherit className={nav.wordmark} visibleFrom="xs">
             VisaWhen
           </Text>

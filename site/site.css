@@ -86,7 +86,9 @@
 /* From one page of the site to the next, the browser keeps the old page on
  * the screen until the new one can be drawn (HOLD in render.tsx has it wait
  * for all of it), then fades between them. Without this Firefox showed an
- * empty window for a moment, a flash. */
+ * empty window for a moment, a flash. The fade is on for visitors who ask for
+ * less motion too: nothing moves in it, and without it Zen, a browser made
+ * from Firefox, showed its own dark background between two pages. */
 @view-transition {
   navigation: auto;
 }
@@ -94,13 +96,6 @@
 ::view-transition-old(*),
 ::view-transition-new(*) {
   animation-duration: 80ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none;
-  }
 }
 
 html {
