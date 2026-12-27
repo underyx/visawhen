@@ -117,8 +117,8 @@ const USCIS_MUCH_SHARE = 0.05;
 const MAX_POSTS = 10;
 // Discord refuses a card with a longer field
 const MAX_FIELD = 1024;
-// The card's colour: the site's stamp violet (pages/_app.tsx)
-const COLOR = 0x6c47aa;
+// The card's colour: the site's violet (site/site.css)
+const COLOR = 0x694d85;
 
 export interface Message {
   // "New NVC numbers", "New N-400 numbers for August 2026"
