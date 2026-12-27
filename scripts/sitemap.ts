@@ -99,6 +99,7 @@ function getPageDates(): {
     // the tool does not cover, see issuancesOnly below
     "/consulates": latest([ivSchedule, issuances]),
     "/visa-bulletin": changedOn("data/visa_bulletin/data.json"),
+    "/visa-wait-times": changedOn("data/consulates/wait_times.json"),
   };
   return {
     sections: {
@@ -118,6 +119,7 @@ function getPageDates(): {
         sections["/nvc"],
         changedOn("data/consulates/iv_schedule.json"),
         sections["/visa-bulletin"],
+        sections["/visa-wait-times"],
       ]),
       // it lists the newest date of every source, and of the notices
       "/about": latest([

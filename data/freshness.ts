@@ -17,6 +17,9 @@
 //   Scheduling Status Tool about monthly; stale once the newest snapshot is
 //   more than 45 days old, when the consulate pages start warning about it
 //   too (IvScheduleCard's MAX_AGE_DAYS).
+// * Visa wait times (data/consulates/wait_times.json): State updates its
+//   Global Visa Wait Times about monthly; stale once the newest snapshot is
+//   more than 45 days old.
 // * USCIS forms (data/uscis/forms.json): USCIS publishes each quarter a few
 //   months after it ends; stale 120 days after the end of the quarter after
 //   the newest one.
@@ -141,6 +144,29 @@ function ivSchedule(): Freshness {
       "has a newer update, the log says why it was not added; the page can also be saved from a browser and " +
       "added with `iv_schedule.ts --from-file`.",
     workflow: "nvc_update_schedule.yml",
+  };
+}
+
+function waitTimes(): Freshness {
+  const data = readJson<{ snapshots: Record<string, unknown> }>(
+    "consulates",
+    "wait_times.json",
+  );
+  const newest = newestOf(Object.keys(data.snapshots));
+  return {
+    source: "visa wait times",
+    newest,
+    staleFrom: addDays(newest, 46),
+    cadence:
+      "State updates its Global Visa Wait Times about monthly, so the data counts as stale once the newest " +
+      "snapshot is more than 45 days old.",
+    where:
+      "The scraper is `data/consulates/wait_times.ts --search`, run by the " +
+      `[Update visa wait times](${REPOSITORY_URL}/actions/workflows/wait_times_update_schedule.yml) workflow. If ` +
+      "[State's page](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/global-visa-wait-times.html) " +
+      "has a newer update, the log says why it was not added; the page can also be saved from a browser and " +
+      "added with `wait_times.ts --from-file`.",
+    workflow: "wait_times_update_schedule.yml",
   };
 }
 
@@ -288,6 +314,7 @@ function policyNotices(today: string): Freshness {
 export const CHECKS: (() => Freshness)[] = [
   nvc,
   ivSchedule,
+  waitTimes,
   uscisForms,
   uscisMonthly,
   visaBulletin,

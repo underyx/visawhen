@@ -1,4 +1,4 @@
-import { DOL_PROCESSING_TIMES_URL, GLOBAL_VISA_WAIT_TIMES_URL } from "../links";
+import { DOL_PROCESSING_TIMES_URL } from "../links";
 
 // The path pages: which steps each route through the process has, in order,
 // and what the visitor can say has happened.
@@ -690,8 +690,8 @@ export const PATHS: PathSpec[] = [
         id: "appointment",
         name: "Outside the US: visa appointment",
         what: "You book the visa interview at a US consulate.",
-        href: GLOBAL_VISA_WAIT_TIMES_URL,
-        hrefText: "Global Visa Wait Times",
+        href: "/visa-wait-times",
+        hrefText: "the appointment wait times",
       },
     ],
     cases: [],

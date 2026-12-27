@@ -7,6 +7,7 @@ import {
 import { getData as getNvcData } from "../../api/nvc";
 import { getData as getUscisData, newestQuarter } from "../../api/uscis";
 import { getData as getVisaBulletinData } from "../../api/visaBulletin";
+import { getWaitTimes } from "../../api/waitTimes";
 import { formatLongMonth } from "../../components/consulates";
 import { formatShortDate } from "../../components/dates";
 import {
@@ -36,6 +37,7 @@ interface Props {
   /** State's newest IV Scheduling Status Tool update, "2026-09-23" */
   ivScheduleAsOf: string;
   ivScheduleSource: string;
+  waitTimesAsOf: string;
   /** The newest month of visa issuances, "2026-02-01T00:00:00.000Z" */
   issuancesTo: string;
   /** When the policy notices were last checked, "2026-09-25" */
@@ -63,6 +65,7 @@ async function getProps(): Promise<Props> {
     nvcDate: nvcDates[nvcDates.length - 1],
     ivScheduleAsOf: await getIvScheduleAsOf(),
     ivScheduleSource: await getIvScheduleSource(),
+    waitTimesAsOf: (await getWaitTimes()).asOf,
     issuancesTo: (await getRecentWindow()).to,
     policyChecked: POLICY_ENTRIES.map(({ lastChecked }) => lastChecked)
       .sort()
@@ -88,6 +91,7 @@ function About({
   nvcDate,
   ivScheduleAsOf,
   ivScheduleSource,
+  waitTimesAsOf,
   issuancesTo,
   policyChecked,
   visaBulletinMonth,
@@ -137,6 +141,17 @@ function About({
       ),
       schedule: "Every month, before it starts",
       newest: `${formatBulletinMonth(visaBulletinMonth)} bulletin`,
+    },
+    {
+      data: "Visitor, student and work visa waits",
+      href: "/visa-wait-times",
+      source: (
+        <Source href={GLOBAL_VISA_WAIT_TIMES_URL}>
+          State Department Global Visa Wait Times
+        </Source>
+      ),
+      schedule: "About every month",
+      newest: formatShortDate(waitTimesAsOf),
     },
     {
       data: "Visas issued per consulate",
@@ -196,11 +211,7 @@ function About({
           <Source href={DOL_PROCESSING_TIMES_URL}>
             PERM and prevailing wage times
           </Source>{" "}
-          from the Department of Labor, and{" "}
-          <Source href={GLOBAL_VISA_WAIT_TIMES_URL}>
-            appointment waits for temporary visas
-          </Source>
-          .
+          from the Department of Labor.
         </Text>
         <Text>
           The data and the code are on{" "}

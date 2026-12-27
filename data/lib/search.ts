@@ -23,7 +23,9 @@ const LOW_CREDITS = 1000;
 const BATCH = 10;
 
 export interface SearchResults {
-  organic?: { link?: string; snippet?: string }[];
+  /** `date` is the page's date as Google shows it, "Dec 18, 2026", when it
+   * shows one */
+  organic?: { link?: string; snippet?: string; date?: string }[];
 }
 
 /** Ask Google; its results, or null when the search failed. */

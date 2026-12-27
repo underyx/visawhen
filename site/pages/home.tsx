@@ -3,10 +3,10 @@ import { getData as getNvcData } from "../../api/nvc";
 import { getPathSummaryData } from "../../api/timeline";
 import { getMonthlyData } from "../../api/uscis";
 import { getData as getBulletinData } from "../../api/visaBulletin";
+import { getWaitTimes } from "../../api/waitTimes";
 import { formatMonthYear, formatShortDate } from "../../components/dates";
 import { ListRow, ListRows, RowFigure } from "../../components/ListRow";
 import { webSite } from "../../components/structuredData";
-import { GLOBAL_VISA_WAIT_TIMES_URL } from "../../components/links";
 import { latest } from "../../components/nvcReview";
 import { pathFigure } from "../../components/timeline/estimateTimeline";
 import { PATHS, type PathSpec } from "../../components/timeline/paths";
@@ -16,7 +16,7 @@ import {
 } from "../../components/visaBulletin";
 import { Head } from "../context";
 import type { Page } from "../render";
-import { Anchor, Stack, Text, Title, WholeCodes } from "../../components/ui";
+import { Stack, Text, Title, WholeCodes } from "../../components/ui";
 
 // The front door: the visitor picks the path that matches their case and
 // gets its timeline. The figure at each path's right is what its steps take
@@ -87,6 +87,11 @@ async function getSections(): Promise<Section[]> {
       href: "/visa-bulletin",
       title: "Visa Bulletin",
       text: `Priority dates for ${formatBulletinMonth(bulletin)}.`,
+    },
+    {
+      href: "/visa-wait-times",
+      title: "Visitor, student and work visas",
+      text: `Appointment waits on ${formatShortDate((await getWaitTimes()).asOf)}.`,
     },
   ];
 }
@@ -165,17 +170,6 @@ function Home({ paths, sections }: Props) {
           ))}
         </ListRows>
       </Stack>
-      <Text>
-        Visitor or student visa? See the State Department&rsquo;s{" "}
-        <Anchor
-          href={GLOBAL_VISA_WAIT_TIMES_URL}
-          target="_blank"
-          rel="noopener"
-        >
-          appointment wait times
-        </Anchor>
-        .
-      </Text>
     </Stack>
   );
 }

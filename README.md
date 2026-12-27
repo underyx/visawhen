@@ -18,6 +18,7 @@ The data lives in this repository and is refreshed by scheduled workflows that c
 | -------------------------- | -------------------------------------------- | ---------------------------------------- | ----------------------------------------- |
 | NVC wait times             | State's NVC timeframes page                  | `data/nvc/main.ts`                       | `data/nvc/data.json`                      |
 | Consulate interview queues | State's IV Scheduling Status Tool            | `data/consulates/iv_schedule.ts --fetch` | `data/consulates/iv_schedule.json`        |
+| Visa wait times            | State's Global Visa Wait Times               | `data/consulates/wait_times.ts`          | `data/consulates/wait_times.json`         |
 | Consulate visa issuances   | the State Department's monthly issuance PDFs | `data/consulates/visa_issuances.ts`      | `data/consulates/dump/` (sqlite-diffable) |
 | USCIS form processing      | USCIS's quarterly reports                    | `data/uscis/forms.ts`                    | `data/uscis/forms.json`                   |
 | USCIS monthly numbers      | USCIS's monthly Application Processing Data  | `data/uscis/monthly.ts`                  | `data/uscis/monthly.json`                 |
@@ -55,6 +56,7 @@ bun data/uscis/forms.ts                          # add --offline to reparse the 
 bun data/uscis/monthly.ts                        # or --from-file report.csv --url https://www.uscis.gov/...
 bun data/consulates/visa_issuances.ts                   # writes dump/; --offline reads the downloaded PDFs only
 bun data/consulates/iv_schedule.ts --fetch   # or --search, or --from-file page.html, for a page saved from a browser
+bun data/consulates/wait_times.ts --search   # or --from-file page.html
 bun data/visa_bulletin/bulletin.ts   # or --search, or --from-file page.html --month 2026-10
 ```
 
@@ -65,7 +67,7 @@ travel.state.gov sits behind Cloudflare, which answers scripts with a 403 challe
 1. the page on travel.state.gov;
 2. the same path on adoption.state.gov, which serves the same pages and PDFs without Cloudflare in front of it. It is not advertised and could go away, which is why it is not the first choice;
 3. the Wayback Machine: the NVC and interview-queue scrapers look for captures of the page on either host, the issuance script for captures of the travel.state.gov listing page only;
-4. Google's search results, through serper.dev (`data/lib/search.ts`), for the NVC timeframes, the interview queues and the Visa Bulletins. Google may read State's site, and the text under a search result quotes the page around the words that were searched for, so enough searches give a whole table. This needs the `SERPER_API_KEY` secret and costs credits, about 150 for an interview-queue update and up to 120 for a bulletin. A table is added only when every row was found and no two results disagree; the last few rows of a bulletin may come from a law firm's copy of it, once State's words bear out the rest of that copy. The issuance PDFs hold too many rows for this.
+4. Google's search results, through serper.dev (`data/lib/search.ts`), for the NVC timeframes, the interview queues, the visa wait times and the Visa Bulletins. Google may read State's site, and the text under a search result quotes the page around the words that were searched for, so enough searches give a whole table. This needs the `SERPER_API_KEY` secret and costs credits, about 150 for an interview-queue update, 250 for the wait times (which are read this way only) and up to 120 for a bulletin. A table is added only when every row was found and no two results disagree (the wait times go on without a few posts after three days, since State may have dropped them); the last few rows of a bulletin may come from a law firm's copy of it, once State's words bear out the rest of that copy. The issuance PDFs hold too many rows for this.
 
 Since November 2026, State blocks the first two and the archive's crawler as well, so the fourth is the one that works.
 

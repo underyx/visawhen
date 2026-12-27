@@ -38,25 +38,31 @@ export function ChoiceButtons({
   );
 }
 
-/** The control as tabs, joined to what they change: all of `children`. Every
- * option is in view, also on a phone, where the tabs take a few rows. With
- * one option there are no tabs, and nothing around the content. */
+/** The control as tabs, joined to what they change: `children` of the chosen
+ * option or, with `around`, one content that has Choices of its own in it, such
+ * as a list whose numbers alone change. Every option is in view, also on a
+ * phone, where the tabs take a few rows. With one option there are no tabs, and
+ * nothing around the content. */
 export function ChoiceTabs<T extends { key: string; name: string }>({
   name,
   label,
   options,
   chosen = options[0].key,
-  children,
+  ...props
 }: {
   name: string;
   label: string;
   options: readonly T[];
   chosen?: string;
-  children: (option: T) => ComponentChildren;
-}) {
-  const content = (
+} & (
+  | { around?: false; children: (option: T) => ComponentChildren }
+  | { around: true; children: ComponentChildren }
+)) {
+  const content = props.around ? (
+    <>{props.children}</>
+  ) : (
     <Choices name={name} options={options} chosen={chosen}>
-      {children}
+      {props.children}
     </Choices>
   );
   if (options.length === 1) return content;
