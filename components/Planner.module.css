@@ -13,7 +13,7 @@
   }
 }
 
-/* A field that takes the whole row: the "Where is your case?" list */
+/* A field that takes the whole row: the "Where is your case?" question */
 .wide {
   grid-column: 1 / -1;
 }
