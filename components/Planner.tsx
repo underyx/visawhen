@@ -604,11 +604,6 @@ export function PlannerForm({
             }
           />
         )}
-        {/* The answers live in the page's address (Bence's ask in PR
-            #444): one line keeps that findable. */}
-        <Text size="sm" c="dimmed" className={classes.wide}>
-          Bookmark this page to keep your answers.
-        </Text>
       </form>
     </Stack>
   );
