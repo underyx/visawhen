@@ -459,11 +459,14 @@ export function InputLabel(props: Props) {
   return <div {...styled(props, classes.selectLabel)} />;
 }
 
-/** A drop-down list with its label, or an aria-label, over it, and a
- * `description` under it */
+/** A drop-down list with its label, or an aria-label, over it, a `button`
+ * at its right, and a `status`, which screen readers read when it changes,
+ * and a `description` under it */
 export function NativeSelect({
   label,
   description,
+  button,
+  status,
   data,
   className,
   visibleFrom,
@@ -472,10 +475,29 @@ export function NativeSelect({
 }: Props<{
   label?: string;
   description?: ComponentChildren;
+  button?: ComponentChildren;
+  status?: string;
   data: { value: string; label: string; disabled?: boolean }[];
   onChange?: GenericEventHandler<HTMLSelectElement>;
 }>) {
   const id = useId();
+  const select = (
+    <select
+      id={id}
+      aria-describedby={description ? `${id}d` : undefined}
+      {...styled(props, classes.select)}
+    >
+      {data.map((option) => (
+        <option
+          key={option.value}
+          value={option.value}
+          disabled={option.disabled}
+        >
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
   return (
     <Box
       visibleFrom={visibleFrom}
@@ -487,21 +509,19 @@ export function NativeSelect({
           {label}
         </label>
       )}
-      <select
-        id={id}
-        aria-describedby={description ? `${id}d` : undefined}
-        {...styled(props, classes.select)}
-      >
-        {data.map((option) => (
-          <option
-            key={option.value}
-            value={option.value}
-            disabled={option.disabled}
-          >
-            {option.label}
-          </option>
-        ))}
-      </select>
+      {button === undefined ? (
+        select
+      ) : (
+        <div className={classes.withButton}>
+          {select}
+          {button}
+        </div>
+      )}
+      {status !== undefined && (
+        <div role="status" className={classes.description}>
+          {status}
+        </div>
+      )}
       {description && (
         <div id={`${id}d`} className={classes.description}>
           {description}
@@ -564,6 +584,32 @@ export function OneOf({
         ))}
       </div>
     </div>
+  );
+}
+
+/** A square button with only an icon, the `button` of a NativeSelect. Its
+ * `label` says what it does. */
+export function IconButton({
+  label,
+  busy = false,
+  onClick,
+  children,
+}: RenderableProps<{
+  label: string;
+  busy?: boolean;
+  onClick?: () => void;
+}>) {
+  return (
+    <button
+      type="button"
+      className={classes.iconButton}
+      aria-label={label}
+      title={label}
+      aria-busy={busy}
+      onClick={onClick}
+    >
+      {children}
+    </button>
   );
 }
 

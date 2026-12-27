@@ -1,12 +1,23 @@
-import type { RenderableProps } from "preact";
+import type { ComponentProps, RenderableProps } from "preact";
+import { useState } from "preact/hooks";
 import { daysBetween, formatDateRange, formatShortDate } from "./dates";
+import { LocateIcon } from "./icons";
 import MoreDetails from "./MoreDetails";
 import { Sign, SignAnswer } from "./Sign";
 import { Stat, Stats } from "./Stats";
 import TemporaryNotice from "./TemporaryNotice";
+import type { AreaMap, Position } from "./timeline/areas";
 import type { BulletinCell, TimelineData } from "./timeline/data";
 import { estimateTimeline } from "./timeline/estimateTimeline";
 import type { TimelineInputs } from "./timeline/inputs";
+import {
+  loadCountries,
+  loadOffices,
+  locate,
+  type Located,
+  locateOffice,
+  locatePost,
+} from "./timeline/locate";
 import { type PathSpec, pathMilestones } from "./timeline/paths";
 import { movementStat } from "./timeline/priorityDate";
 import { type DateRange, formatDuration } from "./timeline/ranges";
@@ -14,7 +25,16 @@ import type { StageResult, TimelineResult } from "./timeline/stage";
 import { formatBulletinMonth, formatCutoff } from "./visaBulletin";
 import MonthInput from "./MonthInput";
 import classes from "./Planner.module.css";
-import { Alert, Anchor, NativeSelect, OneOf, Stack, Text, Title } from "./ui";
+import {
+  Alert,
+  Anchor,
+  IconButton,
+  NativeSelect,
+  OneOf,
+  Stack,
+  Text,
+  Title,
+} from "./ui";
 
 // The two parts of a timeline page that depend on where the visitor says
 // their case is: the form with its result over it, and the path's steps, in
@@ -355,6 +375,58 @@ function Step({
   );
 }
 
+/** A list with a button that picks its option from where the visitor is, and
+ * says under the list what it found */
+function LocatedSelect({
+  what,
+  loadMap,
+  find,
+  onPick,
+  ...props
+}: Omit<
+  ComponentProps<typeof NativeSelect>,
+  "button" | "status" | "onChange"
+> & {
+  /** What the list is of, "field office" */
+  what: string;
+  loadMap: () => Promise<AreaMap>;
+  find: (map: AreaMap, position: Position) => Located;
+  /** Missing in the page as built, where the button does nothing yet */
+  onPick?: (value: string) => void;
+}) {
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const onLocate = async () => {
+    if (busy || onPick === undefined) return;
+    setBusy(true);
+    setNote("Finding your location. We do not save it or send it anywhere.");
+    const located = await locate(loadMap, find);
+    setBusy(false);
+    setNote(located.note);
+    if (located.value !== null) onPick(located.value);
+  };
+  return (
+    <NativeSelect
+      {...props}
+      onChange={(event) => {
+        // the note is about what the button picked
+        if (!busy) setNote("");
+        onPick?.(event.currentTarget.value);
+      }}
+      button={
+        <IconButton
+          label={`Find my ${what} from my location`}
+          busy={busy}
+          onClick={() => void onLocate()}
+        >
+          <LocateIcon />
+        </IconButton>
+      }
+      status={note}
+    />
+  );
+}
+
 /** The office page's verdict on the chosen office, as one claim under the
  * office list: the method and the reasons for no verdict are on the
  * office's page, one tap away */
@@ -441,11 +513,16 @@ export function PlannerForm({
           />
         )}
         {path.inputs.includes("consulate") && data.posts !== null && (
-          <NativeSelect
+          <LocatedSelect
+            what="consulate"
+            loadMap={loadCountries}
+            find={(map, position) =>
+              locatePost(map, position, data.posts ?? [])
+            }
             name="post"
             label="Your consulate"
             value={inputs.post}
-            onChange={(event) => set?.({ post: event.currentTarget.value })}
+            onPick={set && ((post) => set({ post }))}
             data={[
               { value: "", label: "Choose your consulate" },
               ...data.posts.map(({ slug: postSlug, name, country }) => ({
@@ -496,11 +573,16 @@ export function PlannerForm({
         {path.inputs.includes("office") && data.offices !== null && (
           // the office page's verdict on the chosen office sits under the
           // list, as its description
-          <NativeSelect
+          <LocatedSelect
+            what="field office"
+            loadMap={loadOffices}
+            find={(map, position) =>
+              locateOffice(map, position, data.offices ?? [])
+            }
             name="office"
             label="Your USCIS field office"
             value={inputs.office}
-            onChange={(event) => set?.({ office: event.currentTarget.value })}
+            onPick={set && ((office) => set({ office }))}
             data={[
               { value: "", label: "Not sure" },
               ...data.offices.map(({ slug: officeSlug, name }) => ({

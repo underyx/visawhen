@@ -76,4 +76,6 @@ linker = "hoisted"
 ignorePatterns = [
   # written by data/consulates/visa_issuances.ts in the format of sqlite-diffable
   "data/*/dump/",
+  # maps, written by data/areas/main.ts: hundreds of thousands of numbers
+  "data/areas/*.json",
 ]
