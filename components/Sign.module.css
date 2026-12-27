@@ -32,8 +32,8 @@
   letter-spacing: -0.025em;
 }
 
-/* it breaks between the two dates, when it has to */
-.answer span {
+/* it breaks between the two dates, when it has to, also while its words turn */
+.unbroken {
   white-space: nowrap;
 }
 

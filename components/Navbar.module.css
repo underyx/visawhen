@@ -6,11 +6,22 @@
   text-decoration: none;
 }
 
-.wordmark {
-  font-weight: 800;
-  font-size: 1.375rem;
-  letter-spacing: -0.025em;
-  line-height: 1;
+/* the logo's line is drawn again under the mouse: the V, then the W */
+@media (prefers-reduced-motion: no-preference) {
+  .brand:hover path[stroke="#fff"] {
+    stroke-dasharray: 110;
+    animation: draw 700ms ease-out backwards;
+  }
+
+  .brand:hover path[stroke="#fff"]:last-child {
+    animation-delay: 180ms;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 110;
+  }
 }
 
 .links {

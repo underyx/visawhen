@@ -1,7 +1,7 @@
 /* The header scrolls away with the page: on a phone it takes two lines, the
  * name over the sections, so that nothing in it is small or hidden. */
 .header {
-  border-bottom: 1px solid var(--vw-rule);
+  background: var(--vw-header);
 }
 
 .bar {
@@ -31,9 +31,42 @@
 .footer {
   max-width: 53rem;
   margin: 3rem auto 0;
-  padding: 1.75rem 1rem 2.5rem;
-  border-top: 1px solid var(--vw-rule);
+  padding: 0 1rem 2.5rem;
   font-size: var(--vw-font-size-sm);
+}
+
+/* The footer's edge: the waves, with a plane that crosses them the first time
+ * the visitor gets to the end of a page (client/motion.ts) */
+.crossing {
+  position: relative;
+  margin-bottom: 1.75rem;
+  /* holds what is left of the plane's way, for the screen's edge */
+  overflow: clip;
+  overflow-clip-margin: 2px;
+  padding-top: 1.75rem;
+}
+
+.plane {
+  position: absolute;
+  top: 0;
+  right: 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--vw-accent);
+}
+
+.plane[data-moving] {
+  animation: cross 3.2s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+@keyframes cross {
+  from {
+    right: 100%;
+    transform: translateY(0.5rem) rotate(-6deg);
+  }
+  55% {
+    transform: translateY(0) rotate(-2deg);
+  }
 }
 
 /* The theme switch, at the footer's end, for the few who look for it. It

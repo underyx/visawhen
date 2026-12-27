@@ -115,9 +115,9 @@ function headHtml(
     meta("twitter:card", "summary"),
     meta("twitter:creator", "@underyx"),
     meta("twitter:creator:id", "222041531"),
-    // the page's own colour (--vw-paper), so a phone's browser bar runs into it
-    '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">',
-    '<meta name="theme-color" content="#15111d" media="(prefers-color-scheme: dark)">',
+    // the header's colour (--vw-header), so a phone's browser bar runs into it
+    '<meta name="theme-color" content="#ebe4f7" media="(prefers-color-scheme: light)">',
+    '<meta name="theme-color" content="#281e3a" media="(prefers-color-scheme: dark)">',
     '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
     '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">',
     '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">',

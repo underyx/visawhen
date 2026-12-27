@@ -76,6 +76,20 @@
     center / 1.125rem no-repeat;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .done::before {
+    animation: stamp 260ms ease-out;
+  }
+}
+
+/* the tick lands like a stamp */
+@keyframes stamp {
+  from {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
 .done::after {
   background: var(--vw-ink);
 }
@@ -119,6 +133,10 @@
 .likely {
   position: absolute;
   inset-block: 0;
+  /* they slide to their new dates when an answer changes */
+  transition:
+    left 500ms cubic-bezier(0.3, 0, 0.2, 1),
+    width 500ms cubic-bezier(0.3, 0, 0.2, 1);
 }
 
 .wait {

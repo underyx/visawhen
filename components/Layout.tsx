@@ -1,6 +1,6 @@
 import type { RenderableProps } from "preact";
 import { DiscordFooterLine } from "./DiscordUpdates";
-import { DiscordIcon, Logo } from "./icons";
+import { DiscordIcon, Logo, PlaneIcon, Wordmark } from "./icons";
 import { DISCORD_URL } from "./links";
 import nav from "./Navbar.module.css";
 import classes from "./Layout.module.css";
@@ -25,7 +25,7 @@ function Header({ path }: { path: string }) {
       <div className={classes.bar}>
         <a href="/" className={nav.brand} aria-label="VisaWhen home">
           <Logo />
-          <span className={nav.wordmark}>VisaWhen</span>
+          <Wordmark />
         </a>
         <a
           href="/"
@@ -62,6 +62,7 @@ function Header({ path }: { path: string }) {
           Discord
         </a>
       </div>
+      <div className="vw-waves" />
     </header>
   );
 }
@@ -91,6 +92,10 @@ function ThemeSwitch() {
 function Footer() {
   return (
     <footer className={classes.footer}>
+      <div className={classes.crossing} aria-hidden="true">
+        <PlaneIcon className={classes.plane} data-moves="once" />
+        <div className="vw-waves" />
+      </div>
       <Stack gap="sm">
         <Text size="sm">
           VisaWhen is not a government website, and this is not legal advice.{" "}

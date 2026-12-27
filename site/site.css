@@ -2,7 +2,14 @@
  * airport, which are made for tired people who read them in a second
  * language: a plain white page, dark text in one typeface, and one violet
  * sign with the answer (Sign.tsx). Violet is the logo's colour. No other
- * box is filled with it, and violet text is what can be tapped.
+ * box is filled with it, and violet text is what can be tapped. The header
+ * is a pale violet band. Its edge, and the footer's, is a ribbon of woven
+ * waves (.vw-waves), like the fine lines printed in passports and visas.
+ *
+ * What moves is small and says something: an answer that changes turns over
+ * like the words of a departure board (client/motion.ts), and a timeline's
+ * bars slide to their new dates. Nothing moves for visitors who ask their
+ * device for less motion.
  *
  * Contrast (WCAG), light and dark: text on the page 17:1 and 16:1, dimmed
  * text 8:1 and 9:1, links 8.5:1 and 9:1, the sign's text 8.5:1 and 6.5:1. */
@@ -10,6 +17,9 @@
   color-scheme: light;
   --vw-paper: #fff;
   --vw-ink: #211a2e;
+  /* the header, also in render.tsx (theme-color) */
+  --vw-header: #ebe4f7;
+  --vw-waves: #a48ccb;
   --vw-dimmed: #574f66;
   --vw-accent: #5b3a94;
   /* the sign: white on violet, in both themes */
@@ -72,6 +82,8 @@
     color-scheme: dark;
     --vw-paper: #15111d;
     --vw-ink: #f1eef6;
+    --vw-header: #281e3a;
+    --vw-waves: #7a62a6;
     --vw-dimmed: #b9b1c8;
     --vw-accent: #c3aaf0;
     --vw-sign: #6b47ab;
@@ -167,6 +179,29 @@
   transform: scaleX(0.9);
   transform-origin: left;
   animation: loading 8s cubic-bezier(0.1, 0.8, 0.2, 1) 0.3s backwards;
+}
+
+/* The ribbon of waves: three strands, a third of a wave apart */
+.vw-waves {
+  height: 0.75rem;
+  background: var(--vw-waves);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12' fill='none' stroke='%23000' stroke-width='1.25'%3E%3Cpath d='M-48 6q12-10 24 0t24 0 24 0 24 0 24 0M-32 6q12-10 24 0t24 0 24 0 24 0 24 0M-64 6q12-10 24 0t24 0 24 0 24 0 24 0 24 0'/%3E%3C/svg%3E")
+    0 0 / 48px 12px repeat-x;
+}
+
+/* An answer's words when they change (client/motion.ts): each turns over,
+ * one after the other. They are plain text again once they have. */
+@keyframes flap {
+  from {
+    transform: perspective(12em) rotateX(-90deg);
+  }
+  65% {
+    transform: perspective(12em) rotateX(14deg);
+  }
+}
+[data-flaps] [data-moving] {
+  display: inline-block;
+  animation: flap 380ms ease-out calc(var(--turn) * 60ms) backwards;
 }
 
 /* takes the focus when its page arrives, but is no control */
@@ -329,8 +364,10 @@ details > summary:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  details > summary::before {
-    transition: none;
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
   }
 }
 
