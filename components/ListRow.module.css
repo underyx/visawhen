@@ -1,29 +1,54 @@
-/* Full-width, wrapping list entries for the form and office pickers: unlike
- * a Button, a NavLink lets its label wrap, so nothing gets clipped on narrow
- * screens. */
 .list {
-  border: 1px solid var(--vw-rule);
-  border-radius: var(--vw-radius-sm);
-  background-color: var(--vw-surface);
-  overflow: hidden;
-}
-
-.row {
-  padding: var(--vw-spacing-sm) var(--vw-spacing-md);
   border-top: 1px solid var(--vw-rule);
 }
 
-.row:first-child {
-  border-top: 0;
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.75rem;
+  padding-block: 0.6875rem;
+  border-bottom: 1px solid var(--vw-rule);
+  color: inherit;
+  line-height: 1.35;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the colour runs past the text on both sides, into the page's margin */
+a.row:hover,
+a.row:active {
+  background: var(--vw-hover);
+  box-shadow:
+    -0.75rem 0 var(--vw-hover),
+    0.75rem 0 var(--vw-hover);
 }
 
 .label {
-  font-size: var(--vw-font-size-md);
-  line-height: 1.45;
+  flex: 1;
+  min-width: 0;
   text-wrap: pretty;
 }
 
-/* A plain figure, not a box: in a box it looked like a button. */
+.code {
+  font-weight: 700;
+}
+
+/* A code and what it stands for: under each other on a phone, in two columns
+ * from sm up */
+.coded {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A place's state or country: under its name on a phone, where the figure
+ * leaves little room beside it */
+.region {
+  display: block;
+  color: var(--vw-dimmed);
+  font-size: var(--vw-font-size-sm);
+}
+
 .figure {
   display: flex;
   flex-direction: column;
@@ -32,116 +57,47 @@
 }
 
 .value {
-  font-size: var(--vw-font-size-sm);
-  font-weight: 600;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-
-.figureNote {
-  font-size: var(--vw-font-size-xs);
-  line-height: var(--vw-line-height-xs);
-  color: var(--vw-dimmed);
-}
-
-.code {
   font-weight: 700;
   white-space: nowrap;
 }
 
 .note {
-  display: block;
-  margin-top: 2px;
+  margin-top: 0.125rem;
+  color: var(--vw-dimmed);
   font-size: var(--vw-font-size-sm);
-  color: var(--vw-dimmed);
+  font-weight: 400;
 }
 
-.unknown {
-  color: var(--vw-dimmed);
+.figure .note {
+  max-width: 9.5rem;
 }
 
-/* A list with codes is a table without the lines: the codes, the names and
- * the figures each have a column, as wide as the list's longest code and
- * figure, which the rows share (subgrid). */
-.codes {
-  display: grid;
-  /* at least "I-601A", so that a page's lists line up with each other */
-  grid-template-columns: minmax(4rem, max-content) 1fr max-content;
+.chevron {
+  flex-shrink: 0;
+  color: var(--vw-accent);
 }
 
-.codes .row {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  column-gap: var(--vw-spacing-lg);
-  align-items: baseline;
+.more {
+  min-height: 3.75rem !important;
+  padding-block: 0.6875rem;
 }
 
-.codes .label {
-  display: contents;
-}
-
-.codes :global(.row-badge) {
-  margin-left: 0;
-}
-
-/* On a phone three columns leave the name four or five short lines. The code
- * and the figure share the row's first line there, and the name gets the
- * whole width under them. */
-@media (max-width: 47.99em) {
-  /* under the sm breakpoint */
-  .codes {
-    grid-template-columns: 1fr max-content;
+@media (min-width: 48em) {
+  .coded {
+    flex-direction: row;
+    gap: 0.75rem;
   }
 
-  .codes .row {
-    row-gap: 2px;
+  .coded .code {
+    flex: 0 0 5.75rem;
   }
 
-  .codes .name {
-    grid-area: 2 / 1 / auto / -1;
+  .figure .note {
+    max-width: 16rem;
   }
 
-  .codes :global(.row-badge) {
-    grid-area: 1 / 2;
-  }
-
-  .codes .figure {
-    flex-direction: row-reverse;
-    align-items: baseline;
-    gap: 8px;
-  }
-}
-
-.item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--vw-spacing-xs);
-}
-
-/* Two rows side by side: the box's own colour shows through the gaps as the
- * rules between the rows, so the rows drop theirs. */
-@media (min-width: 62em) {
-  /* the md breakpoint */
-  .twoColumns {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1px;
-    background-color: var(--vw-rule);
-  }
-
-  .twoColumns .row {
-    border-top: 0;
-    background-color: var(--vw-surface);
-  }
-
-  .twoColumns .row:hover {
-    background-color: var(--vw-hover);
-  }
-
-  /* an odd one out takes the whole line, or the gap would show as a block */
-  .twoColumns .row:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  .region {
+    display: inline;
+    margin-left: 0.5rem;
   }
 }

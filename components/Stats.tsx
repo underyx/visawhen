@@ -1,37 +1,17 @@
-import { Text } from "./ui";
-import type { CSSProperties, ComponentChildren, RenderableProps } from "preact";
+import type { ComponentChildren, RenderableProps } from "preact";
 import classes from "./Stats.module.css";
 
-// The headline figures of a page, as a strip of boxes (UscisStats, the
-// interview-scheduling card): a caption, a big value and a line under it.
-
-// a non-breaking space keeps the boxes the same height when one has no
-// line to show under its value
-const NO_LINE = " ";
-
-/** A box's big figure. Not a heading: screen readers' heading lists would
- * read "5.2 years" and "78%" as section titles. */
-function StatValue({ children }: RenderableProps<object>) {
-  return <Text className={classes.boxValue}>{children}</Text>;
-}
-
-/** A box's value when there is none to show, with why. */
-export function NotShown({ children }: RenderableProps<object>) {
-  return (
-    <Text fw={700} lh={1.3} mt={2}>
-      {children}
-    </Text>
-  );
-}
+// A few figures: on a phone a row each, with what it is on the left and the
+// figure on the right; side by side from sm up. In a Sign they are the
+// page's answer; elsewhere they sit in a quiet box.
 
 export interface StatProps {
   label: string;
   /** A quieter line under the label: what or whom it covers */
   detail?: string;
-  /** A string is set big (StatValue); anything else is placed as it is */
-  value: ComponentChildren;
-  /** The line under the value: text, or text with a chip after it
-   * (NoteChip), such as a change with a note on what it means */
+  /** Text set big, or null when there is no figure: the line says why */
+  value: string | null;
+  /** The line that goes with the value, such as how it changed */
   line: ComponentChildren;
   /** A colour for the line: "dimmed", "good", "bad" */
   lineColor?: string;
@@ -45,48 +25,36 @@ export function Stat({
   lineColor = "dimmed",
 }: StatProps) {
   return (
-    <div className={classes.box}>
-      <Text className={classes.boxLabel}>
+    <div className={classes.stat}>
+      <dt className={classes.label}>
         {label}
         {detail !== undefined && (
           <span className={classes.detail}>{detail}</span>
         )}
-      </Text>
-      {/* one element, whatever the value is: the box's three parts take
-          the strip's three rows (Stats.module.css) */}
-      {typeof value === "string" ? (
-        <StatValue>{value}</StatValue>
-      ) : (
-        <div>{value}</div>
+      </dt>
+      {value !== null && <dd className={classes.value}>{value}</dd>}
+      {line !== null && line !== undefined && (
+        <dd
+          className={
+            value === null ? `${classes.line} ${classes.alone}` : classes.line
+          }
+          style={{ color: `var(--vw-${lineColor})` }}
+        >
+          {line}
+        </dd>
       )}
-      {/* a div: a chip's note opens inside the line. The line's size is
-          xs, which Stats.module.css counts on to centre a chip on it. */}
-      <Text size="xs" c={lineColor} component="div" className={classes.line}>
-        {line ?? NO_LINE}
-      </Text>
     </div>
   );
 }
 
-interface StatsProps {
-  /** How many boxes go in a row from sm up (4), and on a phone (2) */
-  columns?: number;
-  phoneColumns?: number;
-}
-
-/** The strip the boxes sit in. */
+/** What the figures sit in. `plain`: in a Sign, which is the box already. */
 export function Stats({
-  columns,
-  phoneColumns,
+  plain = false,
   children,
-}: RenderableProps<StatsProps>) {
-  const style = {
-    "--stat-columns": columns,
-    "--stat-columns-phone": phoneColumns,
-  } as CSSProperties;
+}: RenderableProps<{ plain?: boolean }>) {
   return (
-    <div className={classes.boxes} style={style}>
+    <dl className={plain ? classes.stats : `${classes.stats} ${classes.box}`}>
       {children}
-    </div>
+    </dl>
   );
 }

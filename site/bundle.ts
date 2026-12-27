@@ -100,7 +100,7 @@ export async function bundle(): Promise<Bundle> {
       const name = `${path.basename(file, ".woff2")}-${hash}.woff2`;
       files.set(name, data);
       css = css.replace(`../components/fonts/${file}`, STATIC + name);
-      if (file === "archivo.woff2") font = STATIC + name;
+      if (file === "atkinson.woff2") font = STATIC + name;
     }
     // read into memory, since the folder goes
     for (const [name, file] of files)

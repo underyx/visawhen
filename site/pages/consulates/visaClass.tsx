@@ -41,12 +41,12 @@ import {
   scheduleOverrideFor,
 } from "../../../components/policy";
 import { POST_COUNTRIES } from "../../../api/searchTerms";
-import { ChevronLeftIcon } from "../../../components/icons";
+import { Sign, SignAnswer } from "../../../components/Sign";
+import { formatMonthRange } from "../../../components/dates";
 import {
   Alert,
   Anchor,
-  Button,
-  Group,
+  BackLink,
   Stack,
   Text,
   Title,
@@ -404,6 +404,7 @@ function ConsulateStats({
     recent.last12 > 0
       ? comparison(recent.last12, recent.prev12)
       : noneLine(recent.prev12, lastIssuedMonth);
+  const issuedWindow = formatMonthRange(recent.from, recent.to);
   const drop = recent.last12 > 0 ? describeDrop(postName, recent) : null;
   const title = `${postName} ${visaClassName} visas issued, through ${formatMonth(
     recent.to,
@@ -449,7 +450,7 @@ function ConsulateStats({
         };
 
   return (
-    <Stack>
+    <Stack gap="xl">
       <Head
         title={title}
         description={description}
@@ -466,130 +467,134 @@ function ConsulateStats({
           ]),
         ]}
       />
-      <Group gap="xs" style={{ alignSelf: "flex-start" }}>
-        <Button href="/consulates" leftSection={<ChevronLeftIcon />}>
-          Change consulate
-        </Button>
-        <Button
-          href={`/consulates/${postSlug}`}
-          leftSection={<ChevronLeftIcon />}
-        >
-          Change visa class
-        </Button>
-      </Group>
-
-      <Stack gap="xs">
-        <Title order={1}>
-          {postName}: {visaClassName} visas issued
-        </Title>
-        <Text size="lg">
-          {visaType === "IV" ? "Immigrant" : "Nonimmigrant"} visa
-          {visaClassDescription !== null && `: ${visaClassDescription}`}
-        </Text>
-      </Stack>
-      {immigrantCounterpart !== null && (
-        <Text>
-          Looking for {immigrantCounterpart.name} immigrant visas? See{" "}
-          <Anchor href={`/consulates/${postSlug}/${immigrantCounterpart.slug}`}>
-            {postName}&rsquo;s {immigrantCounterpart.name} page
-          </Anchor>
-          .
-        </Text>
-      )}
-      {inactivity !== null && (
-        // role="note": a standing statement, which screen readers should not
-        // announce on load as they would a role="alert"
-        <Alert role="note" color="gray">
-          {inactivity}
-        </Alert>
-      )}
-      <PolicyNotices
-        consulate={consulate}
-        immigrant={
-          visaType === "IV" || NVC_NONIMMIGRANT_CLASSES.includes(visaClassSlug)
-        }
-      />
-      {ivCategory !== undefined && (
-        <IvScheduleCard
-          postName={postName}
-          asOf={ivScheduleAsOf}
-          schedule={ivSchedule}
-          source={ivScheduleSource}
-          first={ivCategory}
-          visaClassName={visaClassName}
-          scheduleOverride={
-            scheduleOverrideFor(postSlug, ivScheduleAsOf, today) ?? undefined
+      <Stack gap="lg">
+        <Stack gap="xs">
+          <BackLink href={`/consulates/${postSlug}`}>
+            All visas at {postName}
+          </BackLink>
+          <Title order={1}>
+            {postName}: {visaClassName} visas
+          </Title>
+          {visaClassDescription !== null && (
+            <Text size="lg">{visaClassDescription}</Text>
+          )}
+          {immigrantCounterpart !== null && (
+            <Text>
+              This is a temporary visa. For the immigrant visa, see{" "}
+              <Anchor
+                href={`/consulates/${postSlug}/${immigrantCounterpart.slug}`}
+              >
+                {postName}&rsquo;s {immigrantCounterpart.name} page
+              </Anchor>
+              .
+            </Text>
+          )}
+        </Stack>
+        {inactivity !== null && (
+          // role="note": a standing statement, which screen readers should not
+          // announce on load as they would a role="alert"
+          <Alert role="note">{inactivity}</Alert>
+        )}
+        <PolicyNotices
+          consulate={consulate}
+          immigrant={
+            visaType === "IV" ||
+            NVC_NONIMMIGRANT_CLASSES.includes(visaClassSlug)
           }
-          recentIssued={{
-            count: recentToolIssued,
-            from: recent.from,
-            to: recent.to,
-          }}
-          elsewhere={elsewhere}
-          inactive={inactivity !== null}
-          suspension={suspensionProps}
         />
-      )}
-      {/* The class's own figures as boxes (Bence: numbers first; on a K
-          page this is the first number), with a month's rate beside the
-          year's count while there is one */}
-      <Stats
-        columns={recent.last12 > 0 ? 2 : 1}
-        phoneColumns={recent.last12 > 0 ? 2 : 1}
-      >
-        <Stat
-          label={`Visas issued, ${formatMonth(recent.from)} – ${formatMonth(
-            recent.to,
-          )}`}
-          value={formatCount(recent.last12)}
-          line={issuedLine.text}
-          lineColor={issuedLine.color}
+        {ivCategory !== undefined ? (
+          <>
+            <IvScheduleCard
+              postName={postName}
+              asOf={ivScheduleAsOf}
+              schedule={ivSchedule}
+              source={ivScheduleSource}
+              first={ivCategory}
+              visaClassName={visaClassName}
+              scheduleOverride={
+                scheduleOverrideFor(postSlug, ivScheduleAsOf, today) ??
+                undefined
+              }
+              recentIssued={{
+                count: recentToolIssued,
+                from: recent.from,
+                to: recent.to,
+              }}
+              elsewhere={elsewhere}
+              inactive={inactivity !== null}
+              suspension={suspensionProps}
+            />
+            <Stats>
+              <Stat
+                label="Visas issued"
+                detail={issuedWindow}
+                value={formatCount(recent.last12)}
+                line={issuedLine.text}
+                lineColor={issuedLine.color}
+              />
+              {recent.last12 > 0 && (
+                <Stat
+                  label="Per month"
+                  value={formatRate(recent.last12 / 12)}
+                  line={null}
+                />
+              )}
+            </Stats>
+          </>
+        ) : (
+          // no interview month for these: what the post issued is the page's
+          // answer
+          <Sign
+            lead={`Visas issued, ${issuedWindow}`}
+            foot={`${
+              recent.last12 > 0
+                ? `About ${formatRate(recent.last12 / 12)} a month. `
+                : ""
+            }${issuedLine.text[0].toUpperCase()}${issuedLine.text.slice(1)}.`}
+          >
+            <SignAnswer>{formatCount(recent.last12)}</SignAnswer>
+          </Sign>
+        )}
+        {drop !== null && <TemporaryNotice>{drop.sentence}</TemporaryNotice>}
+        {/* A class the tool does not cover says so in one line, with the
+            slips the card would have shown */}
+        {classNote !== undefined && <Text>{classNote}</Text>}
+        {classNote !== undefined && elsewhere !== undefined && (
+          <ElsewhereNote postName={postName} elsewhere={elsewhere} />
+        )}
+        {classNote !== undefined &&
+          suspensionProps !== undefined &&
+          showsSuspension({
+            schedule: ivSchedule,
+            inactive: inactivity !== null,
+            elsewhere,
+          }) && (
+            <SuspensionNote
+              postName={postName}
+              suspension={suspensionProps}
+              classPage
+            />
+          )}
+        <PolicyNews
+          consulate={consulate}
+          immigrant={
+            visaType === "IV" ||
+            NVC_NONIMMIGRANT_CLASSES.includes(visaClassSlug)
+          }
         />
-        {recent.last12 > 0 && (
-          <Stat
-            label="Per month"
-            value={formatRate(recent.last12 / 12)}
-            line={null}
-          />
-        )}
-      </Stats>
-      {drop !== null && <TemporaryNotice>{drop.sentence}</TemporaryNotice>}
-      {/* A class the tool does not cover says so in one line, with the
-          slips the card would have shown (Bence: the figures first, no card
-          for a note that the months do not apply) */}
-      {classNote !== undefined && <Text size="sm">{classNote}</Text>}
-      <Text size="xs" c="dimmed">
-        Visas issued show how busy the post is, not how long you will wait.
-      </Text>
-      {classNote !== undefined && elsewhere !== undefined && (
-        <ElsewhereNote postName={postName} elsewhere={elsewhere} />
-      )}
-      {classNote !== undefined &&
-        suspensionProps !== undefined &&
-        showsSuspension({
-          schedule: ivSchedule,
-          inactive: inactivity !== null,
-          elsewhere,
-        }) && (
-          <SuspensionNote
-            postName={postName}
-            suspension={suspensionProps}
-            classPage
-          />
-        )}
-      {/* The news comes after the figures, as on /nvc (Bence) */}
-      <PolicyNews
-        consulate={consulate}
-        immigrant={
-          visaType === "IV" || NVC_NONIMMIGRANT_CLASSES.includes(visaClassSlug)
-        }
-      />
-      <ConsulateChart
-        from={firstMonth}
-        counts={issuances.map((row) => row.issuances)}
-        visaType={visaType}
-        subject={`${postName} ${visaClassName}`}
-      />
+      </Stack>
+      <Stack gap="sm">
+        <Title order={2}>Visas issued each month</Title>
+        <Text>
+          These show how busy {postName} is, not how long you will wait.
+        </Text>
+        <ConsulateChart
+          from={firstMonth}
+          counts={issuances.map((row) => row.issuances)}
+          visaType={visaType}
+          subject={`${postName} ${visaClassName}`}
+        />
+      </Stack>
     </Stack>
   );
 }

@@ -72,26 +72,22 @@ function EntryDetails({
   today: string;
   open?: boolean;
 }) {
-  // Everything here is in the body colour, not dimmed. Links keep the site's
-  // violet, which is 7.1:1 on the highlighter yellow of an official notice.
   return (
     <Stack gap="xs">
       {(entry.status === "reported" || entry.end !== null) && (
         <Group gap="xs">
           {entry.status === "reported" && (
-            <Badge maw="100%" variant="filled" color="ink">
-              News reports only; no State Department notice
-            </Badge>
+            <Badge>From news reports, not an official notice</Badge>
           )}
           {entry.end !== null && (
-            <Badge maw="100%" variant="default">
+            <Badge variant="default">
               {hasEnded(entry, today) ? "Ended" : "Ends"}{" "}
               {formatShortDate(entry.end)}
             </Badge>
           )}
         </Group>
       )}
-      <Text size="sm">{entry.summary}</Text>
+      <Text>{entry.summary}</Text>
       {open ? (
         <>
           <Divider />

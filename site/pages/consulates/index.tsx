@@ -18,14 +18,19 @@ import {
   postListBadge,
 } from "../../../components/consulates";
 import { formatMonthRange, formatShortDate } from "../../../components/dates";
-import { ListRow, ListRows, RowFigure } from "../../../components/ListRow";
+import {
+  ListRow,
+  ListRows,
+  PlaceLabel,
+  RowFigure,
+} from "../../../components/ListRow";
 import { scheduleOverrideFor } from "../../../components/policy";
 import { normalize } from "../../../components/search";
 import { checkPostCountries, POST_COUNTRIES } from "../../../api/searchTerms";
 import { Head, useToday } from "../../context";
 import type { Page } from "../../render";
 import { SearchBox } from "../../../components/SearchBox";
-import { Highlight, Stack, Text, Title } from "../../../components/ui";
+import { Stack, Text, Title } from "../../../components/ui";
 
 interface Post extends PostRow {
   /** "Mexico", "Turkey (Türkiye)" */
@@ -142,7 +147,7 @@ function PostBadge({
         line === "few"
           ? "few immigrant visas"
           : issuances > 0
-            ? formatMonthlyRate(issuances / 12)
+            ? `${formatMonthlyRate(issuances / 12).replace("/mo", "")} visas a month`
             : lastIssued === undefined
               ? "none issued"
               : `none since ${formatMonth(lastIssued)}`
@@ -177,8 +182,8 @@ function Consulates({
       <Stack gap="xs">
         <Title order={1}>US embassies and consulates</Title>
         <Text size="lg">
-          Each one&rsquo;s interview month, and how many visas it issues per
-          month.
+          The interview month at each one, for spouses, children and parents of
+          US citizens
         </Text>
       </Stack>
       <SearchBox
@@ -187,14 +192,14 @@ function Consulates({
         noun={["embassy or consulate", "embassies or consulates"]}
         hint="Try the city or the country, such as Manila or Philippines."
       />
-      <ListRows twoColumns>
+      <ListRows limit={`Show all ${posts.length} places`}>
         {sortItems(posts, recentMap, ivMonths).map(
           ({ post, postSlug, country }) => (
             <ListRow
               key={postSlug}
               href={`/consulates/${postSlug}`}
               find={`${normalize(post)}|${normalize(country)}`}
-              rightSection={
+              figure={
                 <PostBadge
                   asOf={ivScheduleAsOf}
                   month={ivMonths[postSlug]}
@@ -207,39 +212,25 @@ function Consulates({
                   lastIssued={lastIssued[postSlug]}
                 />
               }
-              label={
-                <>
-                  <Highlight span>{post}</Highlight>{" "}
-                  <Highlight span size="sm" c="dimmed">
-                    {country}
-                  </Highlight>
-                </>
-              }
+              label={<PlaceLabel name={post} region={country} />}
             />
           ),
         )}
       </ListRows>
-      {/* In the order a row reads, badge then line, with the badge's other
-          states last: "those 12 months" points back to the visas' line.
-          "most" is State's own word, which the month can move back on. */}
       <Stack gap="xs">
-        <Text size="xs" c="dimmed">
-          Interview month: the National Visa Center (NVC) is now scheduling most
-          interviews for cases where it accepted all the documents in that
-          month, for spouses, children and parents of US citizens. From the
-          State Department&rsquo;s update of {formatShortDate(ivScheduleAsOf)}.
+        <Text size="sm" c="dimmed">
+          The National Visa Center (NVC) is now scheduling most interviews for
+          cases that became complete in that month. From the State
+          Department&rsquo;s update of {formatShortDate(ivScheduleAsOf)}.
         </Text>
-        <Text size="xs" c="dimmed">
-          Visas: the average issued per month,{" "}
-          {formatMonthRange(recentWindow.from, recentWindow.to)}, in the State
-          Department&rsquo;s own figures.
+        <Text size="sm" c="dimmed">
+          Visas a month: the average for{" "}
+          {formatMonthRange(recentWindow.from, recentWindow.to)}.
         </Text>
-        <Text size="xs" c="dimmed">
-          Not listed: the post is not in that update. Notice: visa services
-          there are paused, limited or moved; its page says more. Few immigrant
-          visas: the State Department lists it as current, but it issued fewer
-          than {FEW_IMMIGRANT_VISAS} family or employment immigrant visas in
-          those 12 months.
+        <Text size="sm" c="dimmed">
+          Not listed: not in the State Department&rsquo;s update. Notice: visa
+          services are paused, limited or moved. Few immigrant visas: fewer than{" "}
+          {FEW_IMMIGRANT_VISAS} family or employment visas in those 12 months.
         </Text>
       </Stack>
     </Stack>

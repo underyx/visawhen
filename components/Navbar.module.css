@@ -1,29 +1,23 @@
-.bar {
-  height: 100%;
-}
-
 .brand {
-  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  color: #fff;
+  gap: 0.625rem;
+  color: var(--vw-ink);
   text-decoration: none;
 }
 
 .wordmark {
-  font-stretch: 72%;
   font-weight: 800;
-  font-size: 1.5rem;
-  letter-spacing: -0.01em;
+  font-size: 1.375rem;
+  letter-spacing: -0.025em;
   line-height: 1;
 }
 
 .links {
-  /* the links' offsetLeft is from here (useHiddenLinks) */
+  /* the links' offsetLeft is from here (client/page.ts) */
   position: relative;
   display: flex;
-  gap: var(--vw-spacing-md);
+  gap: 1.5rem;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -53,63 +47,38 @@
 }
 
 .link {
+  display: flex;
+  align-items: center;
   flex-shrink: 0;
-  white-space: nowrap;
-  color: var(--vw-color-ink-1);
+  min-height: 2.75rem;
+  color: var(--vw-ink);
   font-weight: 600;
   font-size: var(--vw-font-size-sm);
+  white-space: nowrap;
   text-decoration: none;
-  /* a tap target the height of most of the header */
-  padding-block: 14px 12px;
-  border-bottom: 2px solid transparent;
+  /* the current page's bar is on the header's own lower edge */
+  box-shadow: inset 0 0 0 var(--vw-sign);
 }
 
 .link:hover {
-  color: #fff;
+  color: var(--vw-accent);
 }
 
 .link[aria-current="page"] {
-  color: #fff;
-  border-bottom-color: var(--vw-color-stamp-3);
+  box-shadow: inset 0 -4px 0 var(--vw-sign);
 }
 
 .discord {
-  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: #fff;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--vw-ink);
   font-weight: 600;
   font-size: var(--vw-font-size-sm);
   text-decoration: none;
-  padding: 6px 12px;
-  min-height: 40px;
-  border: 1px solid var(--vw-color-ink-4);
-  border-radius: var(--vw-radius-sm);
 }
 
 .discord:hover {
-  border-color: var(--vw-color-ink-2);
-}
-
-/* Below the sm breakpoint the five links need the Discord button's
- * room; every page's footer links to the server too. This and the next rule
- * come after the .discord rule above, which they override. */
-@media (max-width: 48em) {
-  .discord {
-    display: none;
-  }
-}
-
-/* On a phone the four links just fit beside the logo (322px at 360px wide)
- * once the Timelines link is gone; narrower phones scroll the strip. */
-@media (max-width: 36em) {
-  /* the xs breakpoint */
-  .links {
-    gap: 10px;
-  }
-
-  .timelines {
-    display: none;
-  }
+  color: var(--vw-accent);
 }

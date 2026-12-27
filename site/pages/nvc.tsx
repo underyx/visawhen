@@ -11,10 +11,9 @@ import {
 } from "../../components/dates";
 import MoreDetails from "../../components/MoreDetails";
 import DiscordUpdates from "../../components/DiscordUpdates";
-import { NoteChip } from "../../components/NoteChip";
 import NvcAudience from "../../components/NvcAudience";
 import { PolicyNews } from "../../components/PolicyBanner";
-import { WarningIcon } from "../../components/icons";
+import { Sign } from "../../components/Sign";
 import { Stat, Stats } from "../../components/Stats";
 import TimelineLink from "../../components/TimelineLink";
 import TemporaryNotice from "../../components/TemporaryNotice";
@@ -28,16 +27,14 @@ import {
 } from "../../components/nvcReview";
 import { NVC_TIMEFRAMES_URL } from "../../components/links";
 import { CREATOR, LICENSE_URL } from "../../components/structuredData";
-import stampClasses from "../../components/UscisStats.module.css";
 import { Head, useToday } from "../context";
 import { NvcChart } from "../islands";
 import type { Page } from "../render";
-import { Anchor, NoWrap, Stack, Text, Title } from "../../components/ui";
+import { Anchor, Stack, Text, Title } from "../../components/ui";
 
-// The page leads with NVC's three times as figures, then the stamp: when
-// NVC will most likely review documents submitted today. The notices and
-// who the times are for come after the numbers, and each queue's chart
-// after those.
+// The page's sign has NVC's three times, and when NVC will most likely review
+// documents submitted today. The notices and who the times are for come after
+// it, and each queue's chart after those.
 
 interface Props {
   data: NvcData;
@@ -83,11 +80,9 @@ function CeacLink() {
   );
 }
 
-interface QueueStatProps {
-  label: string;
+interface Queue {
   series: NvcSeries;
-  /** The newest date of any series: a box whose own is older says so */
-  latestDate: string;
+  label: string;
   /** The queue's submissions, for the note on a stall, as what NVC stays
    * at, "documents submitted", and as the subject of what the ones made
    * now will take, "Documents submitted now" */
@@ -95,63 +90,47 @@ interface QueueStatProps {
   now: string;
 }
 
-/** One queue's newest time, as a box, with how it changed since the reading
- * before under it, "vs. previous week" as the USCIS boxes' "vs. previous
- * quarter" (Bence: a week, not the date; the date only when readings are
- * missing in between, when the week before is not the reading before): a
- * longer time is bad news for those waiting, so it is in red, and a
- * shorter one in green. While the queue has stalled (getStall), a chip in
- * warning colours after the change opens a note on what the stall means
- * (Bence's design: the notice it replaced restated the change, which
- * itself stays plain text). */
-function QueueStat({ label, series, latestDate, at, now }: QueueStatProps) {
+/** One queue's newest time, with how it changed since the reading before
+ * under it, "than last week" (Bence: a week, not the date; the date only when
+ * readings are missing in between, when the week before is not the reading
+ * before). */
+function QueueStat({
+  queue: { label, series },
+  latestDate,
+}: {
+  queue: Queue;
+  /** The newest date of any series: a figure whose own is older says so */
+  latestDate: string;
+}) {
   const [date, days] = latest(series);
   const change = latestChange(series);
-  const stall = getStall(series);
-  let line: ComponentChildren = null;
-  let lineColor = "dimmed";
-  if (date !== latestDate) line = `as of ${formatShortDate(date)}`;
+  let line: string | null = null;
+  if (date !== latestDate) line = `on ${formatShortDate(date)}`;
   else if (change !== null) {
-    const since = formatMonthDay(change.previous[0]);
-    if (change.days === 0)
-      line = change.weekly ? "same as previous week" : `same as on ${since}`;
-    else {
-      const changed = `${change.days > 0 ? "+" : "−"}${formatDays(
-        Math.abs(change.days),
-      )} ${change.weekly ? "vs. previous week" : `since ${since}`}`;
-      lineColor = change.days > 0 ? "bad" : "good";
-      // While the queue has stalled, the change is only how much older the
-      // queue got: a chip after it opens a note on what that means.
-      line =
-        stall === null ? (
-          changed
-        ) : (
-          <>
-            {changed}{" "}
-            <NoteChip
-              label="stalled"
-              icon={<WarningIcon />}
-              title={`${label} has stalled`}
-              tone="warning"
-            >
-              <Text size="sm">
-                Since {formatMonthDay(stall.from[0])}, NVC has not moved past{" "}
-                {at} around {formatMonthDay(front(stall.to))}. {now} will take
-                longer than {formatDays(days)}, and the wait grows every week
-                this goes on.
-              </Text>
-            </NoteChip>
-          </>
-        );
-    }
+    const before = change.weekly
+      ? "last week"
+      : `on ${formatMonthDay(change.previous[0])}`;
+    line =
+      change.days === 0
+        ? `same as ${before}`
+        : `${formatDays(Math.abs(change.days))} ${
+            change.days > 0 ? "longer" : "shorter"
+          } than ${before}`;
   }
+  return <Stat label={label} value={formatDays(days)} line={line} />;
+}
+
+/** What it means that a queue has stalled (getStall): the time it shows is
+ * only how much older the queue got, and goes on growing */
+function StallNotice({ queue: { label, series, at, now } }: { queue: Queue }) {
+  const stall = getStall(series);
+  if (stall === null) return null;
   return (
-    <Stat
-      label={label}
-      value={formatDays(days)}
-      line={line}
-      lineColor={lineColor}
-    />
+    <TemporaryNotice title={`${label} has stopped moving`}>
+      Since {formatMonthDay(stall.from[0])}, NVC has not moved past {at} around{" "}
+      {formatMonthDay(front(stall.to))}. {now} will take longer than{" "}
+      {formatDays(latest(series)[1])}.
+    </TemporaryNotice>
   );
 }
 
@@ -258,83 +237,43 @@ function FrontDate({ reading }: { reading: ReturnType<typeof latest> }) {
   );
 }
 
-interface ReviewEstimateProps {
-  today: string;
-  /** NVC's document review times */
-  series: NvcSeries;
-}
-
-/** The stamp: when NVC will most likely review documents submitted today,
- * as a range (reviewRange), with what the range rests on beside it. While
- * the queue has stalled there is no pace to go by, so the stamp gives only
- * the day the current wait would end, "or later"; the chip in the box
- * above says what the stall means. */
-function ReviewEstimate({ today, series }: ReviewEstimateProps) {
-  const newest = latest(series);
-  const [reviewDate, reviewDays] = newest;
+/** When NVC will most likely review documents submitted today (reviewRange),
+ * and what that rests on. While the queue has stalled there is no pace to go
+ * by, so it is only the day the current wait would end, "or later". */
+function reviewEstimate(
+  series: NvcSeries,
+  today: string,
+): { when: string; basis: ComponentChildren; gap: boolean } | null {
+  const [reviewDate, reviewDays] = latest(series);
   const stall = getStall(series);
-
-  // the stamp's big line, or null for no stamp
-  let value: string | null = null;
-  // what the stamp rests on, under "How we worked this out"
-  let basis: ComponentChildren = null;
-  // a gap in the range's data is said beside the stamp
-  let range: ReviewRange | null = null;
-  if (stall !== null) {
+  if (stall !== null)
     // The current wait is the least the documents can take while NVC stays
     // put, and it grows every week NVC does.
-    value = `${formatShortDate(addDays(today, reviewDays))} or later`;
-    basis = (
-      <>
-        NVC&rsquo;s newest review time was {reviewDays} days, on{" "}
-        {formatDate(reviewDate)}. But since {formatDate(stall.from[0])} it has
-        not moved past documents submitted around {formatDate(front(stall.to))},
-        so there is no pace to go by. Documents submitted today will take at
-        least those {reviewDays} days.
-      </>
-    );
-  } else {
-    // never null while the front moves
-    range = reviewRange(series, today);
-    if (range !== null) {
-      basis = <RangeBasis range={range} />;
-      // The range can start before today, by when NVC may or may not have
-      // reached documents submitted a while ago: no bound shown is before
-      // today.
-      value =
-        range.lower < today
-          ? `by ${formatShortDate(range.upper)}`
-          : formatDateRange({ low: range.lower, high: range.upper });
-    }
-  }
-
-  return (
-    <div className={stampClasses.estimate}>
-      {value !== null && (
-        <div className={stampClasses.stamp}>
-          <div className={stampClasses.stampLabel}>
-            NVC review done most likely:
-          </div>
-          <div className={stampClasses.stampRange}>{value}</div>
-          <div className={stampClasses.stampFoot}>
-            for documents submitted today
-          </div>
-        </div>
-      )}
-      {basis !== null && (
-        <Stack gap="xs" className={stampClasses.aside}>
-          {range !== null && range.gap !== null && (
-            <Text size="sm">
-              This range is less exact than usual, because some data is missing.
-            </Text>
-          )}
-          <MoreDetails label="How we worked this out">
-            <Text size="sm">{basis}</Text>
-          </MoreDetails>
-        </Stack>
-      )}
-    </div>
-  );
+    return {
+      when: `${formatShortDate(addDays(today, reviewDays))} or later`,
+      basis: (
+        <>
+          NVC&rsquo;s newest review time was {reviewDays} days, on{" "}
+          {formatDate(reviewDate)}. But since {formatDate(stall.from[0])} it has
+          not moved past documents submitted around{" "}
+          {formatDate(front(stall.to))}. So documents submitted today will take
+          at least {reviewDays} days.
+        </>
+      ),
+      gap: false,
+    };
+  const range = reviewRange(series, today);
+  if (range === null) return null;
+  return {
+    // The range can start before today, by when NVC may or may not have
+    // reached documents submitted a while ago: no bound shown is before today.
+    when:
+      range.lower < today
+        ? `by ${formatShortDate(range.upper)}`
+        : formatDateRange({ low: range.lower, high: range.upper }),
+    basis: <RangeBasis range={range} />,
+    gap: range.gap !== null,
+  };
 }
 
 /** In the words people search with: "NVC timeframes" (State's own name for
@@ -356,6 +295,27 @@ function Nvc({ data }: Props) {
   const [reviewDate, reviewDays] = review;
   const [creationDate, creationDays] = creation;
   const [inquiryDate, inquiryDays] = inquiry;
+  const estimate = reviewStale ? null : reviewEstimate(data.review, today);
+  const queues: Queue[] = [
+    {
+      label: "Document review",
+      series: data.review,
+      at: "documents submitted",
+      now: "Documents submitted now",
+    },
+    {
+      label: "Case creation",
+      series: data.creation,
+      at: "cases that USCIS sent",
+      now: "Cases that USCIS sends now",
+    },
+    {
+      label: "Answer to a question",
+      series: data.inquiry,
+      at: "questions sent",
+      now: "Questions sent now",
+    },
+  ];
   const description =
     reviewDate === creationDate && reviewDate === inquiryDate
       ? `On ${formatDate(
@@ -402,12 +362,11 @@ function Nvc({ data }: Props) {
           } satisfies WithContext<Dataset>,
         ]}
       />
-      <Stack gap="sm">
+      <Stack gap="lg">
         <Stack gap="xs">
           <Title order={1}>NVC timeframes</Title>
           <Text size="lg">
-            The National Visa Center&rsquo;s own processing times, updated
-            weekly. Newest: <NoWrap>{formatDate(latestDate)}</NoWrap>.
+            How long the National Visa Center takes, on {formatDate(latestDate)}
           </Text>
         </Stack>
         {stale && (
@@ -425,43 +384,57 @@ function Nvc({ data }: Props) {
             .
           </TemporaryNotice>
         )}
-        <Stats columns={3} phoneColumns={3}>
-          <QueueStat
-            label="Document review"
-            series={data.review}
-            latestDate={latestDate}
-            at="documents submitted"
-            now="Documents submitted now"
-          />
-          <QueueStat
-            label="Case creation"
-            series={data.creation}
-            latestDate={latestDate}
-            at="cases that USCIS sent"
-            now="Cases that USCIS sends now"
-          />
-          <QueueStat
-            label="Inquiry response"
-            series={data.inquiry}
-            latestDate={latestDate}
-            at="inquiries sent"
-            now="Inquiries sent now"
-          />
-        </Stats>
-        {!reviewStale && <ReviewEstimate today={today} series={data.review} />}
-        <DiscordUpdates when="when NVC posts new times" />
-        <TimelineLink />
+        <Stack gap="sm">
+          <Sign
+            foot={
+              estimate !== null && (
+                <>
+                  If you submit documents today, NVC will most likely review
+                  them <strong>{estimate.when}</strong>.
+                </>
+              )
+            }
+          >
+            <Stats plain>
+              {queues.map((queue) => (
+                <QueueStat
+                  key={queue.label}
+                  queue={queue}
+                  latestDate={latestDate}
+                />
+              ))}
+            </Stats>
+          </Sign>
+          {queues.map((queue) => (
+            <StallNotice key={queue.label} queue={queue} />
+          ))}
+          {estimate !== null && (
+            <MoreDetails label="How we worked this out">
+              {estimate.gap && (
+                <Text size="sm">
+                  This range is less exact than usual, because some data is
+                  missing.
+                </Text>
+              )}
+              <Text size="sm">{estimate.basis}</Text>
+            </MoreDetails>
+          )}
+        </Stack>
+        <Stack gap="xs" className="vw-rows">
+          <PolicyNews page="/nvc" />
+          <NvcAudience />
+        </Stack>
       </Stack>
-      <Stack gap="xs">
-        <PolicyNews page="/nvc" />
-        <NvcAudience />
+      <Stack gap="sm">
+        <TimelineLink />
+        <DiscordUpdates when="when NVC posts new times" />
       </Stack>
       <Stack gap="sm">
         <Title order={2}>Document review</Title>
         <Text>
-          On {formatDate(reviewDate)}, NVC was reviewing documents submitted on{" "}
-          <FrontDate reading={review} />. Your wait starts on the day you last
-          submitted documents on <CeacLink />.
+          NVC is now reviewing documents submitted on{" "}
+          <FrontDate reading={review} />. Your wait starts when you last submit
+          documents on <CeacLink />.
         </Text>
         <SeriesAgeNotice
           series={data.review}
@@ -474,12 +447,8 @@ function Nvc({ data }: Props) {
       <Stack gap="sm">
         <Title order={2}>Case creation</Title>
         <Text>
-          On {formatDate(creationDate)}, NVC was creating cases that USCIS sent
-          on <FrontDate reading={creation} />
-          . After that, you can see your case on <CeacLink />.
-        </Text>
-        <Text>
-          Your wait starts on the day{" "}
+          NVC is now creating cases that USCIS sent on{" "}
+          <FrontDate reading={creation} />. Your wait starts when{" "}
           <Anchor
             href="https://egov.uscis.gov/casestatus/landing.do"
             target="_blank"
@@ -491,11 +460,7 @@ function Nvc({ data }: Props) {
           <Text span fs="italic">
             &lsquo;Case Was Sent To The Department of State&rsquo;
           </Text>
-          . If it still says{" "}
-          <Text span fs="italic">
-            &lsquo;Case Was Approved&rsquo;
-          </Text>
-          , USCIS has not sent the case yet. That can take a few weeks.
+          . This can be a few weeks after USCIS approves the case.
         </Text>
         <SeriesAgeNotice
           series={data.creation}
@@ -506,10 +471,10 @@ function Nvc({ data }: Props) {
         <NvcChart id="creation" series={data.creation} />
       </Stack>
       <Stack gap="sm">
-        <Title order={2}>Inquiry response</Title>
+        <Title order={2}>Answer to a question</Title>
         <Text>
-          On {formatDate(inquiryDate)}, NVC was answering questions sent on{" "}
-          <FrontDate reading={inquiry} /> through{" "}
+          NVC is now answering questions sent on <FrontDate reading={inquiry} />{" "}
+          through{" "}
           <Anchor
             target="_blank"
             rel="noopener noreferrer"

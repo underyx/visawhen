@@ -161,7 +161,7 @@ export function uscisStage(
       warning,
       news,
       warningLabel,
-      headline: `Most likely ${formatDuration(days)} ${afterText(spec)}`,
+      headline: `${formatDuration(days)} ${afterText(spec)}`,
     };
   let end = shiftMonths(start, q[1], q[3]);
   let outer = shiftMonths(start, q[0], q[4]);
@@ -235,6 +235,6 @@ export function uscisStage(
     warning,
     news,
     warningLabel,
-    headline: `Most likely ${formatDateRange(end)}`,
+    headline: `${formatDateRange(end)}`,
   };
 }

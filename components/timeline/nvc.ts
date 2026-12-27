@@ -102,7 +102,7 @@ export function nvcCreationStage(
       warning,
       news,
       warningLabel,
-      headline: `Most likely ${formatDuration(duration)} ${afterText(spec)}`,
+      headline: `${formatDuration(duration)} ${afterText(spec)}`,
     };
   let end = shift(start, duration);
   let headline = dateHeadline(end, status, today);
@@ -197,7 +197,7 @@ export function nvcReviewStage(
       warning,
       news,
       warningLabel,
-      headline: `Most likely ${formatDuration(duration)} ${afterText(spec)}`,
+      headline: `${formatDuration(duration)} ${afterText(spec)}`,
     };
   // the visitor's own submission month: the /nvc page's range for its
   // first and last days, which reads NVC's pace too, unless the readings
@@ -269,8 +269,8 @@ export function nvcReviewStage(
           today > end.high
             ? "Most likely reviewed already"
             : today >= end.low
-              ? `Most likely by ${formatShortDate(end.high)}`
-              : `Most likely ${formatDateRange(end)}`,
+              ? `By ${formatShortDate(end.high)}`
+              : `${formatDateRange(end)}`,
       };
     }
   }

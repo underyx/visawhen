@@ -4,13 +4,12 @@ import { getPathSummaryData } from "../../api/timeline";
 import { getMonthlyData } from "../../api/uscis";
 import { getData as getBulletinData } from "../../api/visaBulletin";
 import { formatMonthYear, formatShortDate } from "../../components/dates";
-import classes from "./home.module.css";
-import { ListRow, ListRows } from "../../components/ListRow";
+import { ListRow, ListRows, RowFigure } from "../../components/ListRow";
 import { webSite } from "../../components/structuredData";
 import { GLOBAL_VISA_WAIT_TIMES_URL } from "../../components/links";
 import { latest } from "../../components/nvcReview";
-import { pathSummary } from "../../components/timeline/estimateTimeline";
-import { PATHS } from "../../components/timeline/paths";
+import { pathFigure } from "../../components/timeline/estimateTimeline";
+import { PATHS, type PathSpec } from "../../components/timeline/paths";
 import {
   formatBulletinMonth,
   newestMonth,
@@ -20,36 +19,36 @@ import type { Page } from "../render";
 import { Anchor, Stack, Text, Title, WholeCodes } from "../../components/ui";
 
 // The front door: the visitor picks the path that matches their case and
-// gets its timeline. Each path's line here is what its first steps take
+// gets its timeline. The figure at each path's right is what its steps take
 // right now, from the same numbers its timeline page shows.
 
-interface PathCard {
-  slug: string;
-  title: string;
-  who: string;
-  /** "I-130 most likely 11–22 months, NVC 24–54 days, then the interview
-   * queue at your consulate." */
-  summary: string;
+interface PathRow extends Pick<PathSpec, "slug" | "home" | "who"> {
+  figure: ReturnType<typeof pathFigure>;
 }
 
 interface Section {
   href: string;
   title: string;
+  /** What is newest there, so that a visitor who comes back sees from here
+   * whether anything has changed */
   text: string;
 }
 
 interface Props {
-  paths: PathCard[];
+  paths: PathRow[];
   sections: Section[];
 }
 
-/** The section pages, for people who want the numbers without a path. Each
- * line says what is newest there, so that a visitor who comes back sees from
- * here whether anything has changed. */
+const GROUPS: { key: PathSpec["home"]["group"]; title: string }[] = [
+  { key: "citizen", title: "Family of a US citizen" },
+  { key: "other", title: "Other family and work" },
+  { key: "after", title: "After your green card" },
+];
+
+/** The section pages, for people who want the numbers without a path */
 async function getSections(): Promise<Section[]> {
   const nvc = await getNvcData();
-  const [, review] = latest(nvc.review);
-  const [readOn, creation] = latest(nvc.creation);
+  const [readOn, review] = latest(nvc.review);
   const asOf = await getIvScheduleAsOf();
   // the posts whose month for spouses, children and parents of US citizens
   // moved forward in the newest update
@@ -67,27 +66,27 @@ async function getSections(): Promise<Section[]> {
   return [
     {
       href: "/uscis",
-      title: "USCIS processing times",
+      title: "USCIS",
       text: `Every form and field office.${
-        month === undefined ? "" : ` Newest: ${formatMonthYear(`${month}-01`)}.`
+        month === undefined
+          ? ""
+          : ` New: ${formatMonthYear(`${month}-01`)} numbers.`
       }`,
     },
     {
       href: "/nvc",
-      title: "National Visa Center wait times",
-      text: `Document review ${review} days, case creation ${creation} days on ${formatShortDate(
-        readOn,
-      )}.`,
+      title: "National Visa Center (NVC)",
+      text: `Document review took ${review} days on ${formatShortDate(readOn)}.`,
     },
     {
       href: "/consulates",
-      title: "Consulate interview queues",
-      text: `${moved} consulates moved forward on ${formatShortDate(asOf)}.`,
+      title: "Consulates",
+      text: `Interview dates moved forward at ${moved} on ${formatShortDate(asOf)}.`,
     },
     {
       href: "/visa-bulletin",
-      title: "Visa Bulletin dates",
-      text: `Priority date cutoffs. Newest: ${formatBulletinMonth(bulletin)}.`,
+      title: "Visa Bulletin",
+      text: `Priority dates for ${formatBulletinMonth(bulletin)}.`,
     },
   ];
 }
@@ -101,9 +100,9 @@ async function getProps(): Promise<Props> {
     paths: await Promise.all(
       PATHS.map(async (path) => ({
         slug: path.slug,
-        title: path.title,
+        home: path.home,
         who: path.who,
-        summary: pathSummary(path, await getPathSummaryData(path)),
+        figure: pathFigure(path, await getPathSummaryData(path)),
       })),
     ),
     sections: await getSections(),
@@ -117,68 +116,66 @@ const DESCRIPTION =
 
 function Home({ paths, sections }: Props) {
   return (
-    <>
+    <Stack gap="xl">
       <Head
         title={TITLE}
         description={DESCRIPTION}
         path="/"
         jsonLd={[webSite()]}
       />
-      <header className={classes.hero}>
-        <Title order={1} className={classes.title}>
-          When will your case move?
-        </Title>
-        <Text className={classes.lead}>Pick your path.</Text>
-      </header>
-      <ListRows>
-        {paths.map(({ slug, title, who, summary }) => (
-          <ListRow
-            key={slug}
-            href={`/timeline/${slug}`}
-            label={
-              // the figures are the row's reward, so they come right
-              // under the title; the visa codes identify the path under them
-              <Stack gap={4}>
-                <Text fw={600}>{title}</Text>
-                <Text>
-                  <WholeCodes>{summary}</WholeCodes>
-                </Text>
-                <Text size="sm" c="dimmed">
-                  <WholeCodes>{who}</WholeCodes>
-                </Text>
-              </Stack>
-            }
-          />
-        ))}
-      </ListRows>
-      <Stack gap="sm" className={classes.sections}>
-        <Title order={2}>Or look up the numbers</Title>
-        <ul className={classes.sectionList}>
-          {sections.map(({ href, title, text }) => (
-            <li key={href}>
-              <Anchor href={href} fw={600}>
-                {title}
-              </Anchor>
-              <Text size="sm" c="dimmed">
-                {text}
-              </Text>
-            </li>
-          ))}
-        </ul>
+      <Stack gap="xs">
+        <Title order={1}>How long will your case take?</Title>
+        <Text size="lg">
+          Choose your case to see your dates. These are the most likely times if
+          you start today.
+        </Text>
       </Stack>
-      <Text size="xs" c="dimmed" className={classes.footnote}>
-        Visitor or student visa? There is no petition to wait for: see the State
-        Department&rsquo;s{" "}
+      {GROUPS.map(({ key, title }) => (
+        <Stack key={key} gap="sm">
+          <Title order={2}>{title}</Title>
+          <ListRows>
+            {paths
+              .filter(({ home }) => home.group === key)
+              .map(({ slug, home, who, figure }) => (
+                <ListRow
+                  key={slug}
+                  href={`/timeline/${slug}`}
+                  label={
+                    <strong>
+                      <WholeCodes>{home.title}</WholeCodes>
+                    </strong>
+                  }
+                  detail={<WholeCodes>{who}</WholeCodes>}
+                  figure={figure !== null && <RowFigure {...figure} />}
+                />
+              ))}
+          </ListRows>
+        </Stack>
+      ))}
+      <Stack gap="sm">
+        <Title order={2}>Look up a number</Title>
+        <ListRows>
+          {sections.map(({ href, title, text }) => (
+            <ListRow
+              key={href}
+              href={href}
+              label={<strong>{title}</strong>}
+              detail={text}
+            />
+          ))}
+        </ListRows>
+      </Stack>
+      <Text>
+        Visitor or student visa? See the State Department&rsquo;s{" "}
         <Anchor
           href={GLOBAL_VISA_WAIT_TIMES_URL}
           target="_blank"
           rel="noopener"
         >
-          Global Visa Wait Times
-        </Anchor>{" "}
-        for appointments. Not sure which path is yours? Ask an immigration
-        lawyer.
+          appointment wait times
+        </Anchor>
+        .
       </Text>
-    </>
+    </Stack>
   );
 }

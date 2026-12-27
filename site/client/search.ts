@@ -10,6 +10,8 @@ import { normalize, rankPlace } from "../../components/search";
 // - A [data-group] around a list, such as its heading, goes when the list is
 //   empty.
 // - A <details> around a list is open during a search.
+// - A list has data-searching during a search: one that shows only its first
+//   rows then shows all it found (site.css).
 // - A [data-one] text counts the rows of its group during a search: "#
 //   matching visa class", and data-many for other counts.
 // - A [data-search-words] text shows while what was typed is one of its words,
@@ -105,6 +107,7 @@ export function start(main: HTMLElement) {
       group.hidden = found.length === 0;
       group.dataset.count = String(found.length);
       if (details !== null) details.open = typed !== "";
+      list.toggleAttribute("data-searching", typed !== "");
       total += found.length;
     }
     for (const { element, text } of counts) {

@@ -8,6 +8,7 @@ import type {
   Ref,
   RenderableProps,
 } from "preact";
+import { ChevronLeftIcon } from "./icons";
 import { useId } from "./ids";
 import classes from "./ui.module.css";
 
@@ -21,10 +22,10 @@ type Size = "xs" | "sm" | "md" | "lg" | "xl";
 /** The gaps and paddings a size stands for, in rem */
 const SPACING: Record<Size, string> = {
   xs: ".625rem",
-  sm: ".75rem",
-  md: "1rem",
-  lg: "1.25rem",
-  xl: "2rem",
+  sm: ".875rem",
+  md: "1.25rem",
+  lg: "1.5rem",
+  xl: "2.75rem",
 };
 
 type Length = Size | number | string;
@@ -244,13 +245,13 @@ export function NoWrap(props: Props) {
   return <span {...styled(props, classes.noWrap)} />;
 }
 
-/** A text whose form numbers and visa classes stay whole: browsers may
- * otherwise end a line after the hyphen of "I-485". */
+/** A text whose form numbers, visa classes and lengths ("2-year") stay
+ * whole: browsers may otherwise end a line after the hyphen of "I-485". */
 export function WholeCodes({ children }: { children: string }) {
   return (
     <>
       {children
-        .split(/(\b[A-Z]+-\d+[A-Z]?\b)/)
+        .split(/(\b(?:[A-Z]+-\d+[A-Z]?|\d+-year)\b)/)
         .map((part, i) =>
           i % 2 === 1 ? <NoWrap key={i}>{part}</NoWrap> : part,
         )}
@@ -263,7 +264,7 @@ export function VisuallyHidden(props: Props) {
 }
 
 /** A notice: "yellow" and "orange" ones are highlighted, "gray" ones are
- * white slips */
+ * quiet */
 export function Alert({
   color,
   icon,
@@ -300,48 +301,29 @@ export function Alert({
 
 export type AlertProps = ComponentProps<typeof Alert>;
 
-/** A link that looks like a button, with an icon before its text */
-export function Button({
-  component: Component = "a",
-  leftSection,
+/** The link over a page's title to the list the page is from */
+export function BackLink({
+  href,
   children,
-  ...props
-}: Props<{
-  leftSection?: ComponentChildren;
-}>) {
+}: RenderableProps<{ href: string }>) {
   return (
-    <Component {...styled(props, classes.button)}>
-      {leftSection}
-      <span>{children}</span>
-    </Component>
+    <a href={href} className={classes.back}>
+      <ChevronLeftIcon />
+      {children}
+    </a>
   );
 }
 
-/** A code, a figure or a status in a box. `color` "ink" or "gray";
- * "light" and "filled" have a background, "outline" a border. */
+/** A status in a box: "filled" has a background, "default" a border */
 export function Badge({
-  component: Component = "div",
-  size,
   variant = "filled",
-  color = "ink",
   children,
   ...props
-}: Props<{
-  size?: string;
-  variant?: string;
-  color?: string;
-}>) {
+}: Props<{ variant?: "filled" | "default" }>) {
   return (
-    <Component
-      {...styled(
-        props,
-        classes.badge,
-        size === "lg" ? classes.badgeLarge : classes.badgeWrapping,
-        classes[`badge-${variant}-${color}`] ?? classes[`badge-${variant}`],
-      )}
-    >
-      <span>{children}</span>
-    </Component>
+    <span {...styled(props, classes.badge, classes[`badge-${variant}`])}>
+      {children}
+    </span>
   );
 }
 
@@ -357,37 +339,12 @@ export function Highlight({
   return <Text data-hl {...props} />;
 }
 
-/** A row of a list that leads to a page */
-export function NavLink({
-  component: Component = "a",
-  label,
-  rightSection,
-  classNames,
-  ...props
-}: Props<{
-  label?: ComponentChildren;
-  rightSection?: ComponentChildren;
-  classNames?: { label?: string };
-}>) {
-  return (
-    <Component {...styled(props, classes.navLink)}>
-      <div className={cx(classes.navLinkLabel, classNames?.label)}>{label}</div>
-      {rightSection !== undefined && (
-        <div className={cx(classes.navLinkRight, "row-badge")}>
-          {rightSection}
-        </div>
-      )}
-    </Component>
-  );
-}
-
 /** A table, with its rows as plain <tr>s. One with a `minWidth` scrolls
  * sideways where the screen is narrower, with its first column in view
  * (`pinned`). */
 export function Table({
   minWidth,
   pinned = true,
-  striped = false,
   right,
   spacing,
   style,
@@ -395,7 +352,6 @@ export function Table({
 }: Props<{
   minWidth?: number;
   pinned?: boolean;
-  striped?: boolean;
   /** The columns that are set to the right: the "last" one, or all but the
    * first, which are "numbers" */
   right?: "last" | "numbers";
@@ -413,7 +369,6 @@ export function Table({
           } as CSSProperties,
         },
         classes.table,
-        striped && classes.striped,
         right !== undefined && classes[right],
       )}
     />
@@ -444,15 +399,7 @@ export function ChipRadios({
             value={option.value}
             checked={option.value === value}
           />
-          <span>
-            <svg viewBox="0 0 10 7" fill="none" aria-hidden="true">
-              <path
-                d="M4 4.586L1.707 2.293A1 1 0 1 0 .293 3.707l3 3a.997.997 0 0 0 1.414 0l5-5A1 1 0 1 0 8.293.293L4 4.586z"
-                fill="currentColor"
-              />
-            </svg>
-            {option.label}
-          </span>
+          <span>{option.label}</span>
         </label>
       ))}
     </div>
@@ -484,7 +431,7 @@ export function TextInput({
 
 /** The label of a group of controls */
 export function InputLabel(props: Props) {
-  return <div {...styled(props, classes.selectLabel, classes["text-sm"])} />;
+  return <div {...styled(props, classes.selectLabel)} />;
 }
 
 /** A drop-down list with its label, or an aria-label, over it, and a
@@ -494,7 +441,6 @@ export function NativeSelect({
   description,
   data,
   className,
-  size = "sm",
   visibleFrom,
   hiddenFrom,
   ...props
@@ -502,7 +448,6 @@ export function NativeSelect({
   label?: string;
   description?: ComponentChildren;
   data: { value: string; label: string; disabled?: boolean }[];
-  size?: "sm" | "md";
   onChange?: GenericEventHandler<HTMLSelectElement>;
 }>) {
   const id = useId();
@@ -513,20 +458,14 @@ export function NativeSelect({
       className={className}
     >
       {label !== undefined && (
-        <label
-          className={cx(
-            classes.selectLabel,
-            size === "sm" && classes["text-sm"],
-          )}
-          htmlFor={id}
-        >
+        <label className={classes.selectLabel} htmlFor={id}>
           {label}
         </label>
       )}
       <select
         id={id}
         aria-describedby={description ? `${id}d` : undefined}
-        {...styled(props, classes.select, size === "sm" && classes.selectSmall)}
+        {...styled(props, classes.select)}
       >
         {data.map((option) => (
           <option

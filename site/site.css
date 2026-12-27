@@ -1,36 +1,43 @@
-/* Site-wide tokens and base styles. The palette is a passport's: navy ink,
- * the pale page, and the violet of an entry stamp; the dark theme is its cover,
- * light ink on navy. Text and link colours were chosen for WCAG AA contrast
- * (4.5:1), by computation rather than by eye: the stamp's violet is 8.5:1 on
- * white and 7.7:1 on the page's paper, the dimmed text 8.5:1 on white. In the
- * dark theme every text colour is at least 5.7:1 on the page, the boxes and
- * the highlight. */
+/* Site-wide tokens and base styles. The site is set like the signs of an
+ * airport, which are made for tired people who read them in a second
+ * language: a plain white page, dark text in one typeface, and one yellow
+ * sign with the answer (Sign.tsx). No other text sits on yellow. Violet,
+ * the logo's colour, is what can be tapped.
+ *
+ * Contrast (WCAG), light and dark: text on the page 17:1 and 16:1, dimmed
+ * text 8:1 and 9:1, links 8.5:1 and 9:1, the sign's text 11:1. */
 :root {
   color-scheme: light;
-  --vw-paper: #f2f4f1;
-  --vw-ink: #16233f;
-  --vw-dimmed: #354c7a;
-  --vw-stamp: #5b3a94;
+  --vw-paper: #fff;
+  --vw-ink: #211a2e;
+  --vw-dimmed: #574f66;
+  --vw-accent: #5b3a94;
+  /* the sign, the same in both themes, as a sign lit from inside */
+  --vw-sign: #ffcb1f;
+  --vw-sign-ink: #211a2e;
+  --vw-sign-rule: #a8810c;
   /* a figure's change for the better or the worse */
-  --vw-good: #087f5b;
-  --vw-bad: #c92a2a;
-  --vw-rule: #c9d2cd;
-  --vw-highlight: #f7ecb5;
-  /* what lies on the paper: boxes, tables, fields */
+  --vw-good: #0b7253;
+  --vw-bad: #b8232b;
+  --vw-rule: #d9d5e0;
+  /* a warning */
+  --vw-highlight: #ffe9e0;
+  --vw-warning: #a93a10;
+  /* what lies on the page: fields, notes, a chart's tooltip */
   --vw-surface: #fff;
-  --vw-stripe: #f8f9fa;
-  --vw-hover: #eef1f6;
-  --vw-tint: #d9dfea;
-  --vw-tint-gray: #f1f3f5;
-  --vw-badge: #263a63;
-  --vw-note-edge: #e9ecef;
-  --vw-field-edge: #b3bfd4;
-  --vw-placeholder: #677da6;
+  /* a quiet box: the secondary figures */
+  --vw-panel: #f5f3f8;
+  --vw-hover: #f0ecf6;
+  --vw-badge: #4a4358;
+  --vw-field-edge: #857d94;
+  --vw-placeholder: #6d657c;
   /* a row of joined buttons, and the one that is on */
-  --vw-track: #e3e8ee;
+  --vw-track: #ece8f2;
   --vw-track-on: #fff;
-  --vw-match: #ffec99;
+  --vw-match: #dccbf7;
   --vw-selection: #e6ddf3;
+  /* a timeline step's bar: the wait before the likely dates */
+  --vw-bar-wait: #ddd7e7;
   /* The charts' marks: a set that colour-blind readers can tell apart, each
    * at least 3:1 on the surface but for the light theme's amber. The two
    * lines of the Visa Bulletin's chart differ in their dashes too. */
@@ -39,32 +46,22 @@
   --vw-chart-amber: #f08c00;
   --vw-chart-violet: #7048e8;
   --vw-chart-green: #0ca678;
-  --vw-chart-break: #495057;
+  --vw-chart-break: #574f66;
   --vw-chart-final: #5b3a94;
-  --vw-chart-filing: #677da6;
-  /* The height of a chip that opens a note (NoteChip). A line of smaller
-   * text that holds a chip (a Stats box's line) needs it too, to centre the
-   * chip on the line. */
-  --vw-chip-height: 1.625rem;
+  --vw-chart-filing: #857d94;
 
-  /* the header's, the same in both themes */
-  --vw-navy: #16233f;
-  --vw-color-ink-1: #d9dfea;
-  --vw-color-ink-2: #b3bfd4;
-  --vw-color-ink-4: #677da6;
-  --vw-color-stamp-3: #b197da;
-  --vw-font-size-xs: 0.8125rem;
-  --vw-font-size-sm: 0.9375rem;
-  --vw-font-size-md: 1.0625rem;
-  /* the large sizes shrink on phones, where most visitors are */
-  --vw-font-size-lg: clamp(1.1875rem, 1.05rem + 0.6vw, 1.3125rem);
+  /* Four sizes of text and two of headings. Nothing is smaller than xs. */
+  --vw-font-size-xs: 0.9375rem;
+  --vw-font-size-sm: 1rem;
+  --vw-font-size-md: 1.125rem;
+  --vw-font-size-lg: 1.25rem;
   --vw-line-height-xs: 1.45;
-  --vw-radius-sm: 3px;
+  --vw-radius-sm: 8px;
   --vw-spacing-xs: 0.625rem;
-  --vw-spacing-sm: 0.75rem;
-  --vw-spacing-md: 1rem;
-  --vw-spacing-lg: 1.25rem;
-  --vw-spacing-xl: 2rem;
+  --vw-spacing-sm: 0.875rem;
+  --vw-spacing-md: 1.25rem;
+  --vw-spacing-lg: 1.5rem;
+  --vw-spacing-xl: 2.75rem;
 }
 
 /* The dark theme. A script in the <head> sets data-theme before anything is
@@ -73,86 +70,88 @@
 @media screen {
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --vw-paper: #0d1424;
-    --vw-ink: #e6eaf1;
-    --vw-dimmed: #a9b7d1;
-    --vw-stamp: #bda3ec;
-    --vw-good: #4fcf9f;
-    --vw-bad: #ff9189;
-    --vw-rule: #34425f;
-    --vw-highlight: #3d3415;
-    --vw-surface: #172136;
-    --vw-stripe: #1b2640;
-    --vw-hover: #212d48;
-    --vw-tint: #2b3a5c;
-    --vw-tint-gray: #2b3a5c;
-    --vw-badge: #3b5180;
-    --vw-note-edge: #3f4f72;
-    --vw-field-edge: #5a6c93;
-    --vw-placeholder: #8798bb;
-    --vw-track: #212d48;
-    --vw-track-on: #3b4b72;
-    --vw-match: #6b5710;
+    --vw-paper: #15111d;
+    --vw-ink: #f1eef6;
+    --vw-dimmed: #b9b1c8;
+    --vw-accent: #c3aaf0;
+    --vw-sign: #ffcb1f;
+    --vw-sign-ink: #211a2e;
+    --vw-sign-rule: #a8810c;
+    --vw-good: #5bd3a5;
+    --vw-bad: #ff9a94;
+    --vw-rule: #3a3348;
+    --vw-highlight: #47261a;
+    --vw-warning: #ffab87;
+    --vw-surface: #1d1827;
+    --vw-panel: #211b2d;
+    --vw-hover: #2a2338;
+    --vw-badge: #574c6e;
+    --vw-field-edge: #83789a;
+    --vw-placeholder: #a49bb5;
+    --vw-track: #2a2338;
+    --vw-track-on: #4b4062;
+    --vw-match: #59438f;
     --vw-selection: #4a3a78;
+    --vw-bar-wait: #3a3348;
     --vw-chart-blue: #3b8fe0;
     --vw-chart-red: #d93a4c;
     --vw-chart-amber: #ca9010;
     --vw-chart-violet: #8f6cf0;
     --vw-chart-green: #14a37f;
-    --vw-chart-break: #a9b7d1;
-    --vw-chart-final: #a06ff0;
-    --vw-chart-filing: #9fb0cf;
+    --vw-chart-break: #b9b1c8;
+    --vw-chart-final: #a981f2;
+    --vw-chart-filing: #a49bb5;
   }
 }
 
-/* One family for everything: Archivo's width axis gives the headings and the
- * estimate stamp their condensed, printed-form look, while the body text stays
- * at its normal width. The first file has the characters the pages use, the
- * second the rest of the Latin letters, which a browser downloads only for a
- * page that has one, such as a new consulate with an "ñ" in its name.
+/* One family for everything: Atkinson Hyperlegible Next, which the Braille
+ * Institute had drawn so that no two characters look alike. The site is full
+ * of codes such as I-131, I-485 and IL1, whose I, l and 1 many typefaces draw
+ * the same. The first file has the characters the pages use, the second the
+ * rest of the Latin letters, which a browser downloads only for a page that
+ * has one, such as a new consulate with an "ñ" in its name.
  *
- * Both are cut from Google Fonts' "latin" file of Archivo with fonttools,
- * since every visitor downloads the first one: weights 400 to 850 and widths
- * 68% to 100% are all the site's styles use, so a style outside those needs
- * the files cut again.
+ * Both are cut from Google Fonts' file of the typeface with fonttools, since
+ * every visitor downloads the first one: weights 400 to 800 are all the
+ * site's styles use, so a lighter one needs the files cut again.
+ * Its zero has a slash, which made dates such as "2030" look like codes, so
+ * the slash is taken out: the two halves of the zero's inside are joined.
  *
- *   fonttools varLib.instancer latin.woff2 wght=400:850 wdth=68:100 -o cut.ttf
+ *   fonttools varLib.instancer AtkinsonHyperlegibleNext.ttf wght=400:800 -o cut.ttf
  *   pyftsubset cut.ttf --flavor=woff2 --unicodes=<the unicode-range below>
  *     --layout-features=kern,mark,mkmk,ccmp,locl,tnum,liga,rvrn */
 @font-face {
-  font-family: Archivo;
-  src: url("../components/fonts/archivo.woff2") format("woff2");
-  font-weight: 400 850;
-  font-stretch: 68% 100%;
+  font-family: Atkinson;
+  src: url("../components/fonts/atkinson.woff2") format("woff2");
+  font-weight: 400 800;
   font-display: swap;
   unicode-range:
     U+20-7E, U+A0, U+B7, U+E7, U+E9, U+F4, U+FC, U+2013, U+2014, U+2018, U+2019,
     U+201C, U+201D, U+2026, U+2212;
 }
 @font-face {
-  font-family: Archivo;
-  src: url("../components/fonts/archivo-more.woff2") format("woff2");
-  font-weight: 400 850;
-  font-stretch: 68% 100%;
+  font-family: Atkinson;
+  src: url("../components/fonts/atkinson-more.woff2") format("woff2");
+  font-weight: 400 800;
   font-display: swap;
   unicode-range:
     U+A1-B6, U+B8-E6, U+E8, U+EA-F3, U+F5-FB, U+FD-FF, U+131, U+152-153, U+2BC,
     U+2C6, U+2DA, U+2DC, U+300-308, U+323, U+201E, U+2022, U+2032-203A, U+2044,
-    U+20AC, U+2122, U+2191, U+2193, U+2215;
+    U+20AC, U+2122, U+2215;
 }
-/* Arial at Archivo's size, for the moment before the font arrives, so that
+/* Arial at Atkinson's size, for the moment before the font arrives, so that
  * lines break in the same places */
 @font-face {
-  font-family: "Archivo Fallback";
+  font-family: "Atkinson Fallback";
   src: local("Arial");
-  ascent-override: 88.96%;
-  descent-override: 21.28%;
+  ascent-override: 99.09%;
+  descent-override: 31.82%;
   line-gap-override: 0%;
-  size-adjust: 98.7%;
+  size-adjust: 99.31%;
 }
 
 /* On the way to another page (client/navigate.ts): a line runs along the
- * header's lower edge when the page takes a while to arrive. */
+ * screen's top edge when the page takes a while to arrive. */
 @keyframes loading {
   from {
     transform: scaleX(0);
@@ -161,10 +160,10 @@
 [data-loading] body::after {
   content: "";
   position: fixed;
-  inset: calc(4rem - 3px) 0 auto;
+  inset: 0 0 auto;
   z-index: 101;
-  height: 3px;
-  background: var(--vw-color-stamp-3);
+  height: 4px;
+  background: var(--vw-accent);
   transform: scaleX(0.9);
   transform-origin: left;
   animation: loading 8s cubic-bezier(0.1, 0.8, 0.2, 1) 0.3s backwards;
@@ -189,20 +188,17 @@ input,
 button,
 select {
   font: inherit;
-  word-spacing: inherit;
 }
 
 body {
   margin: 0;
-  font-family: Archivo, "Archivo Fallback", system-ui, sans-serif;
+  font-family: Atkinson, "Atkinson Fallback", system-ui, sans-serif;
   font-size: var(--vw-font-size-md);
-  line-height: 1.55;
+  line-height: 1.5;
   -webkit-text-size-adjust: 100%;
   background-color: var(--vw-paper);
   color: var(--vw-ink);
   font-variant-numeric: tabular-nums;
-  /* Archivo's word space is narrow for running text */
-  word-spacing: 0.05em;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -222,7 +218,7 @@ mark {
 }
 
 [role="status"]:not(.vw-hidden, :empty) {
-  max-width: 68ch;
+  max-width: 62ch;
   margin-top: 0.625rem;
 }
 
@@ -240,7 +236,7 @@ li {
  * home page; charts, tables and notices still take the full width. Low
  * specificity, so that a component can set its own. */
 :where(main) p {
-  max-width: 68ch;
+  max-width: 62ch;
 }
 
 ::selection {
@@ -249,7 +245,7 @@ li {
 }
 
 :focus-visible {
-  outline: 3px solid var(--vw-stamp);
+  outline: 3px solid var(--vw-accent);
   outline-offset: 2px;
 }
 
@@ -283,27 +279,29 @@ figure > figcaption summary {
 }
 
 figure > figcaption details > p {
-  margin-block: 6px 0;
+  margin-block: 0;
 }
 
 /* Plain links written as <a> (in the charts' captions) look like the rest.
  * :where() keeps this from overriding a component's own link styles, such
  * as the home page's index of paths. */
 :where(main a:not([class])) {
-  color: var(--vw-stamp);
+  color: var(--vw-accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
 
-/* The "Details" toggle under a notice's summary (MoreDetails): a violet
- * label with a caret that turns when it opens. */
+/* What opens a <details>: a violet label with a caret that turns when it
+ * opens, tall enough for a thumb. */
 details > summary {
   list-style: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--vw-stamp);
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  color: var(--vw-accent);
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -334,4 +332,24 @@ details > summary:hover {
   details > summary::before {
     transition: none;
   }
+}
+
+/* A long list shows its first rows until the visitor asks for all of them
+ * (ListRows' `limit`) or searches it (client/search.ts). Its toggle is a
+ * <details> after it with nothing in it but its summary, so that it works
+ * before any script has loaded. */
+[data-limit]:not([data-searching]):has(+ details:not([open]))
+  > :nth-child(n + 9) {
+  display: none;
+}
+
+[data-limit] + details[open],
+[data-limit][data-searching] + details {
+  display: none;
+}
+
+/* A list that only a search shows, such as the visa classes a consulate has
+ * never issued */
+[data-search-only]:not(:has([data-searching])) {
+  display: none;
 }

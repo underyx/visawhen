@@ -26,7 +26,7 @@ import { FORM_SEARCH_TERMS } from "../../../api/searchTerms";
 import { Head } from "../../context";
 import type { Page } from "../../render";
 import { SearchBox } from "../../../components/SearchBox";
-import { Anchor, Highlight, Stack, Text, Title } from "../../../components/ui";
+import { Anchor, Stack, Text, Title } from "../../../components/ui";
 
 interface FormSummary {
   slug: string;
@@ -43,7 +43,6 @@ interface FormSummary {
   badge: string | null;
   /** The category the badge is for, when the form has more than one */
   badgeCategory: string | null;
-  officeCount: number;
 }
 
 interface Props {
@@ -103,7 +102,6 @@ async function getProps(): Promise<Props> {
             : null,
       badgeCategory:
         headline !== null && headline.name !== form.form ? headline.name : null,
-      officeCount: form.offices.length,
     };
   });
   const latestPeriod = data.periods.find(
@@ -154,9 +152,9 @@ function Forms({ forms, latestLabel, totalPending }: Props) {
         path="/uscis"
       />
       <Stack gap="xs">
-        <Title order={1}>USCIS processing times by form</Title>
+        <Title order={1}>USCIS processing times</Title>
         <Text size="lg">
-          USCIS&rsquo;s own numbers, form by form. Newest: {latestLabel}.
+          How long a decision will most likely take if you file today.
         </Text>
       </Stack>
       <SearchBox
@@ -165,19 +163,7 @@ function Forms({ forms, latestLabel, totalPending }: Props) {
         noun={["form", "forms"]}
         hint="Try a form number, such as I-130, or words such as green card or work permit."
       />
-      <Text size="xs" c="dimmed">
-        Ranges: how long a decision will most likely take if you file today. For
-        your own case, also check USCIS&rsquo;s{" "}
-        <Anchor
-          href={USCIS_PROCESSING_TIMES_URL}
-          target="_blank"
-          rel="noopener"
-        >
-          processing times tool
-        </Anchor>
-        .
-      </Text>
-      <Text size="sm" data-search-words={DOL_WORDS.join(" ")} hidden>
+      <Text data-search-words={DOL_WORDS.join(" ")} hidden>
         PERM and prevailing wage decisions are the Department of Labor&rsquo;s,
         not USCIS&rsquo;s: see{" "}
         <Anchor href={DOL_PROCESSING_TIMES_URL} target="_blank" rel="noopener">
@@ -188,18 +174,9 @@ function Forms({ forms, latestLabel, totalPending }: Props) {
       {groups.map(({ category, items }) => (
         <Stack gap="sm" key={category} data-group>
           <Title order={2}>{CATEGORY_HEADINGS[category] ?? category}</Title>
-          <ListRows codes>
+          <ListRows>
             {items.map(
-              ({
-                slug,
-                form,
-                title,
-                aka,
-                keywords,
-                badge,
-                badgeCategory,
-                officeCount,
-              }) => (
+              ({ slug, form, title, aka, keywords, badge, badgeCategory }) => (
                 <ListRow
                   key={slug}
                   href={`/uscis/${slug}`}
@@ -208,7 +185,7 @@ function Forms({ forms, latestLabel, totalPending }: Props) {
                   find={[`${form} ${title}`, aka ?? "", ...keywords]
                     .map(normalize)
                     .join("|")}
-                  rightSection={
+                  figure={
                     badge !== null && (
                       <RowFigure
                         value={badge}
@@ -216,33 +193,25 @@ function Forms({ forms, latestLabel, totalPending }: Props) {
                       />
                     )
                   }
-                  label={
-                    <CodeLabel
-                      code={form}
-                      name={aka ?? title}
-
-                      note={
-                        // by office: the pages with a list of offices
-                        aka === null && officeCount === 0 ? undefined : (
-                          <>
-                            {aka !== null && (
-                              <Highlight component="span" inherit>
-                                {title}
-                              </Highlight>
-                            )}
-                            {aka !== null && officeCount > 0 && " · "}
-                            {officeCount > 0 && "by field office"}
-                          </>
-                        )
-                      }
-                    />
-                  }
+                  label={<CodeLabel code={form} name={aka ?? title} />}
                 />
               ),
             )}
           </ListRows>
         </Stack>
       ))}
+      <Text size="sm" c="dimmed">
+        From USCIS&rsquo;s numbers for {latestLabel}. For your own case, also
+        check USCIS&rsquo;s{" "}
+        <Anchor
+          href={USCIS_PROCESSING_TIMES_URL}
+          target="_blank"
+          rel="noopener"
+        >
+          processing times tool
+        </Anchor>
+        .
+      </Text>
     </Stack>
   );
 }

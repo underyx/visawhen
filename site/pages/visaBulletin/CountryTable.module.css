@@ -18,8 +18,11 @@
   padding-bottom: 10px;
 }
 
+.country :is(th, td) {
+  font-size: var(--vw-font-size-xs);
+}
+
 .country td {
-  font-size: var(--vw-font-size-sm);
   white-space: nowrap;
 }
 
@@ -37,5 +40,5 @@
 
 .country :is(th, td) {
   vertical-align: top;
-  padding-inline: 6px;
+  padding-inline: 5px;
 }

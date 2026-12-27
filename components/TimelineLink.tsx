@@ -1,10 +1,9 @@
-import { Anchor, Text } from "./ui";
+import { ListRow, ListRows } from "./ListRow";
 import { EMPTY_INPUTS, inputsToHash } from "./timeline/inputs";
 
-/** The line that leads from a page about one step to the timeline of the
- * whole path, as the USCIS form pages' "See the whole wait as dates in the
- * spouse visa timeline" does. On a consulate's page the link opens the
- * timeline with the consulate already chosen (`post`). */
+/** The row that leads from a page about one step to the timeline of the whole
+ * path. On a consulate's page the link opens the timeline with the consulate
+ * already chosen (`post`). */
 export default function TimelineLink({
   post,
 }: {
@@ -15,13 +14,14 @@ export default function TimelineLink({
       ? ""
       : inputsToHash({ ...EMPTY_INPUTS, post: post.slug });
   return (
-    <Text>
-      See the whole wait as dates in the{" "}
-      <Anchor href={`/timeline/spouse-abroad${hash}`}>
-        spouse, parent and child visa timeline
-        {post !== undefined && ` for ${post.name}`}
-      </Anchor>
-      .
-    </Text>
+    <ListRows>
+      <ListRow
+        href={`/timeline/spouse-abroad${hash}`}
+        label={<strong>See your whole timeline</strong>}
+        detail={`Spouse, parent or child of a US citizen${
+          post === undefined ? "" : `, interview in ${post.name}`
+        }`}
+      />
+    </ListRows>
   );
 }

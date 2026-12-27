@@ -23,9 +23,10 @@ import {
   formatBulletinMonth,
   newestMonth,
 } from "../../components/visaBulletin";
+import { ListItem, ListRows } from "../../components/ListRow";
 import { Head } from "../context";
 import type { Page } from "../render";
-import { Anchor, Stack, Table, Text, Title } from "../../components/ui";
+import { Anchor, Stack, Text, Title } from "../../components/ui";
 
 interface Props {
   /** "Apr–Jun 2026" */
@@ -91,10 +92,6 @@ function About({
   policyChecked,
   visaBulletinMonth,
 }: Props) {
-  // The first column stays in view while the rest scrolls on a phone, at
-  // 11rem, so each row goes by its section's name, linked to it; the
-  // Source column's link text carries the detail. Short cells and short
-  // dates keep the narrow columns to a line or two.
   const rows: {
     data: string;
     /** The section the row's numbers are in, or null for the notices */
@@ -111,14 +108,14 @@ function About({
           USCIS&rsquo;s quarterly reports, per form and per office
         </Source>
       ),
-      schedule: "Quarterly, a few months late",
+      schedule: "Every quarter, a few months late",
       newest: uscisQuarter,
     },
     {
       data: "NVC wait times",
       href: "/nvc",
       source: <Source href={NVC_TIMEFRAMES_URL}>NVC Timeframes page</Source>,
-      schedule: "Weekly",
+      schedule: "Every week",
       newest: formatShortDate(nvcDate),
     },
     {
@@ -129,7 +126,7 @@ function About({
           State Department IV Scheduling Status Tool
         </Source>
       ),
-      schedule: "About monthly",
+      schedule: "About every month",
       newest: formatShortDate(ivScheduleAsOf),
     },
     {
@@ -138,7 +135,7 @@ function About({
       source: (
         <Source href={VISA_BULLETIN_URL}>State Department Visa Bulletin</Source>
       ),
-      schedule: "Monthly, before the month starts",
+      schedule: "Every month, before it starts",
       newest: `${formatBulletinMonth(visaBulletinMonth)} bulletin`,
     },
     {
@@ -152,74 +149,64 @@ function About({
           issuance statistics
         </>
       ),
-      schedule: "Monthly, months late",
+      schedule: "Every month, months late",
       newest: formatLongMonth(issuancesTo),
     },
     {
       data: "Policy notices",
       href: null,
       source: "State Department notices and news reports, each linked",
-      schedule: "Checked about weekly",
-      newest: `Checked ${formatShortDate(policyChecked)}`,
+      schedule: "Checked about every week",
+      newest: `checked ${formatShortDate(policyChecked)}`,
     },
   ];
 
   return (
-    <Stack>
+    <Stack gap="xl">
       <Head title={TITLE} description={DESCRIPTION} path="/about" />
-      {/* The table comes first: its Newest column is the page's figures.
-          The footer already says the site is independent and not legal
-          advice, so the text under the table says only what that means
-          for a visitor's own case. */}
       <Stack gap="xs">
         <Title order={1}>{TITLE}</Title>
-        <Text size="lg">
-          Each source, how often it updates, and the newest data here.
+        <Text size="lg">We check every source each day.</Text>
+      </Stack>
+      <ListRows>
+        {rows.map(({ data, href, source, schedule, newest }) => (
+          <ListItem
+            key={data}
+            label={
+              <>
+                <strong>
+                  {href === null ? data : <Anchor href={href}>{data}</Anchor>}
+                </strong>
+                <Text>{source}</Text>
+                <Text size="sm" c="dimmed">
+                  {schedule}. Newest: {newest}.
+                </Text>
+              </>
+            }
+          />
+        ))}
+      </ListRows>
+      <Stack gap="sm">
+        <Text>
+          These numbers show how cases go in general. For your own case, follow
+          what the government tells you.
+        </Text>
+        <Text>
+          Not on this site:{" "}
+          <Source href={DOL_PROCESSING_TIMES_URL}>
+            PERM and prevailing wage times
+          </Source>{" "}
+          from the Department of Labor, and{" "}
+          <Source href={GLOBAL_VISA_WAIT_TIMES_URL}>
+            appointment waits for temporary visas
+          </Source>
+          .
+        </Text>
+        <Text>
+          The data and the code are on{" "}
+          <Source href="https://github.com/underyx/visawhen">GitHub</Source>.
         </Text>
       </Stack>
-      <Table minWidth={640} striped>
-        <thead>
-          <tr>
-            <th>Data</th>
-            <th>Source</th>
-            <th>Updates</th>
-            <th>Newest</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(({ data, href, source, schedule, newest }) => (
-            <tr key={data}>
-              <td>
-                {href === null ? data : <Anchor href={href}>{data}</Anchor>}
-              </td>
-              <td>{source}</td>
-              <td>{schedule}</td>
-              <td>{newest}</td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-      <Text>
-        The numbers say how the agencies handle cases in general, not what will
-        happen to yours. What the agencies tell you about your own case comes
-        first.
-      </Text>
-      <Text size="sm">
-        Not covered: PERM and prevailing wage decisions. The Department of Labor
-        makes them; see{" "}
-        <Source href={DOL_PROCESSING_TIMES_URL}>its processing times</Source>.
-        Appointment waits for visitor, student and other temporary visas are in
-        the State Department&rsquo;s{" "}
-        <Source href={GLOBAL_VISA_WAIT_TIMES_URL}>
-          Global Visa Wait Times
-        </Source>
-        .
-      </Text>
-      <Text size="xs" c="dimmed">
-        We check each source every day. When one cannot be reached, its newest
-        data stays up, with its date. The data and the code that collects it are
-        on <Source href="https://github.com/underyx/visawhen">GitHub</Source>.
-      </Text>
     </Stack>
   );
 }

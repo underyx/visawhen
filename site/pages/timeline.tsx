@@ -1,7 +1,6 @@
 import { Fragment } from "preact";
 import { getTimelineData } from "../../api/timeline";
 import { formatDate } from "../../components/dates";
-import { ChevronLeftIcon } from "../../components/icons";
 import { PolicyNews } from "../../components/PolicyBanner";
 import { breadcrumbs } from "../../components/structuredData";
 import type { TimelineData } from "../../components/timeline/data";
@@ -22,10 +21,9 @@ import {
   PlannerSteps,
   To,
 } from "../../components/Planner";
-import classes from "../../components/Planner.module.css";
 import { packProps } from "../props";
 import type { Page } from "../render";
-import { Button, Stack, Text, Title } from "../../components/ui";
+import { BackLink, Stack, Text, Title } from "../../components/ui";
 
 // A path's timeline: its steps in order, each with when it will most likely
 // land, from where the visitor says their case is. What the visitor enters
@@ -59,7 +57,7 @@ function TimelineCases({
     <ChipRow lead="Special cases:">
       {cases.map((pathCase) => (
         <NoteChip key={pathCase.label} label={pathCase.label}>
-          <Text size="sm">
+          <Text>
             {caseNote(pathCase, data)}
             {pathCase.links !== undefined && pathCase.links.length > 0 && (
               <>
@@ -128,31 +126,32 @@ function TimelinePage({ path, data }: { path: PathSpec; data: TimelineData }) {
           ]),
         ]}
       />
-      <Button
-        href="/"
-        leftSection={<ChevronLeftIcon />}
-        style={{ alignSelf: "flex-start" }}
-      >
-        Change path
-      </Button>
-      <Stack gap="sm">
-        <Title order={1}>{path.title}</Title>
-        <Text size="lg">{path.who}</Text>
-      </Stack>
-      <div id="planner-form">
-        <PlannerForm {...planner} />
-      </div>
-      <Stack gap="xs" className="vw-rows">
-        <PolicyNews page={`/timeline/${slug}`} />
-        <TimelineCases cases={path.cases} data={data} />
+      <Stack gap="lg">
+        <Stack gap="xs">
+          <BackLink href="/">All timelines</BackLink>
+          <Title order={1}>{path.title}</Title>
+          <Text size="lg">{path.who}</Text>
+        </Stack>
+        <div id="planner-form">
+          <PlannerForm {...planner} />
+        </div>
+        <Stack gap="xs" className="vw-rows">
+          <PolicyNews page={`/timeline/${slug}`} />
+          <TimelineCases cases={path.cases} data={data} />
+        </Stack>
       </Stack>
       <div id="planner-steps">
         <PlannerSteps {...planner} />
       </div>
-      <Text size="xs" c="dimmed" className={classes.footnote}>
-        Newest numbers: {sources.join("; ")}. Your case can take longer: a
-        request for evidence or a background check can add months.
-      </Text>
+      <Stack gap="xs">
+        <Text>
+          Your case can take longer. A request for evidence or a background
+          check can add months.
+        </Text>
+        <Text size="sm" c="dimmed">
+          Newest numbers: {sources.join("; ")}.
+        </Text>
+      </Stack>
       <PlannerScript slug={slug} data={data} today={today} />
     </Stack>
   );

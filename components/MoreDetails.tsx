@@ -1,5 +1,6 @@
-import { Stack, Text } from "./ui";
+import { Stack } from "./ui";
 import type { RenderableProps } from "preact";
+import classes from "./MoreDetails.module.css";
 
 // Notices and warnings open with a one- or two-sentence summary in plain
 // English, since most visitors read English as a second language; the dates,
@@ -21,18 +22,28 @@ export default function MoreDetails({
 }>) {
   return (
     <details>
-      <Text
-        component="summary"
-        size="sm"
-        fw={600}
-        style={{ cursor: "pointer" }}
-        aria-label={name}
-      >
-        {label}
-      </Text>
-      <Stack gap="xs" mt="xs">
-        {children}
-      </Stack>
+      <summary aria-label={name}>{label}</summary>
+      <Stack gap="xs">{children}</Stack>
     </details>
   );
+}
+
+/** A whole section behind its heading, for the numbers that few visitors
+ * need: a chart of ten years, a table of every month. Sections one after
+ * another go in a Folds. */
+export function Fold({ title, children }: RenderableProps<{ title: string }>) {
+  return (
+    <details className={classes.fold}>
+      <summary>
+        <h2>{title}</h2>
+      </summary>
+      <div className={classes.body}>
+        <Stack gap="sm">{children}</Stack>
+      </div>
+    </details>
+  );
+}
+
+export function Folds({ children }: RenderableProps<object>) {
+  return <div className={classes.folds}>{children}</div>;
 }

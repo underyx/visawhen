@@ -1,63 +1,39 @@
-/* A chip that opens a note (NoteChip): a pill drawn as a button, an ink
- * outline and no icon (Bence found one needless). The text is the chips'
- * size, xs, and the padding is tight, so that a row of them holds as many
- * as it can on a 360px phone. The height is --vw-chip-height (global.css):
- * a line of text that holds a chip after its words (a Stats box's line)
- * reads it to centre the chip on the line. */
+/* A chip that opens a note (NoteChip): a button with an outline. Its text is
+ * small so that a row of them holds as many as it can on a phone; the room
+ * around it makes it tall enough for a thumb. */
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  min-height: var(--vw-chip-height);
-  padding: 0.125rem 0.375rem;
-  border: 1px solid var(--vw-ink);
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--vw-field-edge);
   border-radius: 999px;
-  background-color: var(--vw-surface);
+  background: none;
   font: inherit;
-  font-size: var(--vw-font-size-xs);
-  line-height: 1.3;
+  font-size: var(--vw-font-size-sm);
+  line-height: 1.2;
   color: var(--vw-ink);
   cursor: pointer;
 }
 
 .chip:hover,
 .chip[aria-expanded="true"] {
+  border-color: var(--vw-ink);
   background-color: var(--vw-hover);
-}
-
-/* A warning chip is highlighted, as a yellow notice is (the Alert theme),
- * and darkens a little when hovered or open, as the plain chips do. */
-.chip[data-tone="warning"] {
-  background-color: var(--vw-highlight);
-}
-
-.chip[data-tone="warning"]:hover,
-.chip[data-tone="warning"][aria-expanded="true"] {
-  background-color: color-mix(in srgb, var(--vw-highlight), var(--vw-ink) 10%);
-}
-
-/* The label's box ends at its capitals and its baseline, so that centring
- * it centres the text as the eye sees it, the same in every browser that
- * knows text-box (Chrome 133, Safari 18.2); the others centre the font's
- * own line box, which can sit a pixel off. */
-.label {
-  display: block;
-  text-box: trim-both cap alphabetic;
 }
 
 /* The note from sm up: a card under its chip, no wider than the screen,
  * placed by client/page.ts. It is in the body's own type whatever its chip's
- * line is in: a chip can follow a small change set in red. Just under the
- * header's layer: a pinned note that scrolls up with the page goes under the
- * site header, not over it. */
+ * line is in: a chip can follow a small change set in red. */
 .note {
   position: absolute;
   z-index: 99;
   width: max-content;
-  max-width: min(22rem, calc(100vw - 2rem));
+  max-width: min(25rem, calc(100vw - 2rem));
   padding: 0.75rem 1rem;
-  border: 1px solid var(--vw-note-edge);
-  border-radius: 3px;
+  border: 1px solid var(--vw-rule);
+  border-radius: var(--vw-radius-sm);
   background: var(--vw-surface);
   box-shadow:
     0 1px 3px rgb(0 0 0 / 5%),
@@ -65,7 +41,7 @@
     0 7px 7px -5px rgb(0 0 0 / 4%);
   color: var(--vw-ink);
   font-size: var(--vw-font-size-md);
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 /* the arrow that points at the chip */
@@ -76,7 +52,7 @@
   left: var(--arrow, 9px);
   width: 8px;
   height: 8px;
-  border: 1px solid var(--vw-note-edge);
+  border: 1px solid var(--vw-rule);
   border-width: 1px 0 0 1px;
   background: var(--vw-surface);
   transform: rotate(45deg);
@@ -133,12 +109,10 @@
     overflow-y: auto;
     padding: 0 1rem max(1rem, env(safe-area-inset-bottom));
     border: 0;
-    border-top: 4px solid var(--vw-ink);
-    border-radius: 0;
+    border-radius: 16px 16px 0 0;
     box-shadow:
-      0 1px 3px rgb(0 0 0 / 5%),
-      0 28px 23px -7px rgb(0 0 0 / 5%),
-      0 12px 12px -7px rgb(0 0 0 / 4%);
+      0 0 0 1px var(--vw-rule),
+      0 -8px 40px rgb(0 0 0 / 25%);
   }
 
   .note::before,
@@ -162,8 +136,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.5rem -0.75rem 0 0;
     padding: 0;
     border: 0;
     border-radius: 3px;

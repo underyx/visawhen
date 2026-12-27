@@ -440,7 +440,7 @@ export function slowdownWarning(
     shock && shockRatio !== null
       ? `USCIS decided ${Math.round(
           (1 - shockRatio) * 100,
-        )}% fewer of these cases in ${quarterLabel} than its average over the four quarters before.`
+        )}% fewer of these cases than usual in ${quarterLabel}.`
       : null;
   if (queueMonths === null)
     return fewer === null
@@ -448,14 +448,14 @@ export function slowdownWarning(
       : `${fewer} Plan for the later end of the range.`;
   const slower =
     fewer ??
-    "USCIS has been deciding far fewer of these cases for more than a year.";
+    "For more than a year, USCIS has decided far fewer of these cases than usual.";
   if (before !== null)
     return before < 1
       ? `${slower} Plan for the later end of the range.`
-      : `${slower} At its pace of the last year, it would need about ${formatWholeMonths(
+      : `${slower} At this pace, it needs about ${formatWholeMonths(
           before,
         )} to decide the cases filed before yours. Plan for the later end of the range.`;
-  return `${slower} At its pace of the last year, it would need about ${Math.round(
+  return `${slower} At this pace, it needs about ${Math.round(
     queueMonths,
   )} months to decide everyone waiting now. ${
     queueMonths > q[4]
