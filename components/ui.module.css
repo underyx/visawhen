@@ -245,40 +245,82 @@
   }
 }
 
-.chips {
+/* Tabs over the panel that they change. The chosen one is white like the
+ * panel and runs into it. On a phone the panel is as wide as the screen, and
+ * tabs that do not fit in one row (data-rows) take a few, rather than hide
+ * the last ones. The chosen one is a tile of its own there. */
+.tabsLabel {
+  margin: 0 0 0.5rem !important;
+  font-weight: 600;
+}
+.tabbed {
+  margin-inline: -1rem;
+  border-block: 1px solid var(--vw-rule);
+}
+.tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem 0;
+  background: var(--vw-track);
 }
-.chip input {
+.tab input {
   position: absolute;
   opacity: 0;
 }
-.chip span {
+.tab span {
   display: flex;
   align-items: center;
   height: 2.75rem;
-  padding-inline: 1rem;
-  border: 1px solid var(--vw-field-edge);
-  border-radius: var(--vw-radius-sm);
+  padding-inline: 0.75rem;
+  border-top: 3px solid transparent;
+  border-radius: 6px 6px 0 0;
+  color: var(--vw-accent);
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-.chip span:hover {
+.tab span:hover {
   background: var(--vw-hover);
 }
-.chip :checked + span {
-  border-color: var(--vw-ink);
-  background: var(--vw-ink);
-  color: var(--vw-paper);
-  font-weight: 600;
+.tab :checked + span {
+  border-top-color: var(--vw-accent);
+  background: var(--vw-paper);
+  color: var(--vw-ink);
 }
-.chip :focus-visible + span {
+.tab :focus-visible + span {
   outline: 3px solid var(--vw-accent);
-  outline-offset: 2px;
+  outline-offset: -3px;
+}
+.tabPanel {
+  padding: 1.25rem 1rem 0.5rem;
+}
+@media (max-width: 47.99em) {
+  .tabs[data-rows] {
+    gap: 0.25rem;
+    padding-block: 0.5rem;
+  }
+  .tabs[data-rows] span {
+    border-top: 0;
+    border-radius: 6px;
+  }
+}
+@media (min-width: 48em) {
+  .tabbed {
+    margin-inline: 0;
+    border: 1px solid var(--vw-rule);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .tab span {
+    padding-inline: 1rem;
+  }
+  .tabPanel {
+    padding: 1.5rem 1.5rem 0.5rem;
+  }
 }
 
 /* Fields are tall enough for a thumb, and their text is at least 16px, or an

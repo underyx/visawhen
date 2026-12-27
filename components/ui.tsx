@@ -382,26 +382,51 @@ export function Table({
   );
 }
 
-/** Radio buttons as a row of chips */
-export function ChipRadios({
+/** Radio buttons as tabs over a panel, `children`, which shows what the
+ * chosen one stands for */
+export function TabRadios({
+  label,
   data,
   value,
+  children,
   ...props
-}: Props<{ data: { value: string; label: string }[]; value: string }>) {
+}: Props<
+  RenderableProps<{
+    label: string;
+    data: { value: string; label: string }[];
+    value: string;
+  }>
+>) {
   const name = useId();
+  // on a phone, by the letters and the room around each label
+  const fitsOneRow =
+    data.reduce((width, option) => width + option.label.length + 3, 0) <= 40;
   return (
-    <div role="radiogroup" {...styled(props, classes.chips)}>
-      {data.map((option) => (
-        <label key={option.value} className={classes.chip}>
-          <input
-            type="radio"
-            name={name}
-            value={option.value}
-            checked={option.value === value}
-          />
-          <span>{option.label}</span>
-        </label>
-      ))}
+    <div>
+      <p className={classes.tabsLabel} id={`${name}-label`}>
+        {label}
+      </p>
+      <div className={classes.tabbed}>
+        <div
+          role="radiogroup"
+          aria-labelledby={`${name}-label`}
+          data-rows={fitsOneRow ? undefined : ""}
+          {...styled(props, classes.tabs)}
+        >
+          {data.map((option) => (
+            <label key={option.value} className={classes.tab}>
+              <input
+                type="radio"
+                name={name}
+                value={option.value}
+                checked={option.value === value}
+              />
+              <span>{option.label}</span>
+            </label>
+          ))}
+        </div>
+        <div className={classes.tabPanel}>{children}</div>
+      </div>
     </div>
   );
 }

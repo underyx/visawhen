@@ -59,12 +59,7 @@ import {
 } from "../../../components/ListRow";
 import { FORM_SEARCH_TERMS } from "../../../api/searchTerms";
 import { addMonths, formatMonthRange } from "../../../components/dates";
-import {
-  ChoiceChips,
-  Choices,
-  ChoiceSelect,
-  chosenRow,
-} from "../../../components/Choice";
+import { ChoiceTabs, chosenRow } from "../../../components/Choice";
 import { getToday, Head } from "../../context";
 import { OutcomesChart, WaitChart } from "../../islands";
 import type { Page } from "../../render";
@@ -587,9 +582,6 @@ function VariantsTable({ variants, views }: Pick<Props, "variants" | "views">) {
   );
 }
 
-/** Above this many categories, a list that opens takes less room than chips */
-const MAX_CHIPS = 3;
-
 function FormPage({
   form,
   slug,
@@ -686,38 +678,39 @@ function FormPage({
             {aka ?? title}
           </Text>
         </Stack>
-        {views.length > MAX_CHIPS ? (
-          <ChoiceSelect
-            name="category"
-            label="Your category"
-            options={views.map(({ key, name }) => ({
-              value: key,
-              label: name,
-            }))}
-          />
-        ) : (
-          views.length > 1 && (
-            <ChoiceChips
-              name="category"
-              label="Your category"
-              options={views.map(({ key, name }) => ({
-                value: key,
-                label: name,
-              }))}
-            />
-          )
-        )}
-        <Choices name="category" options={views}>
+        <ChoiceTabs name="category" label="Your category" options={views}>
           {(view) => (
-            <ViewStats
-              view={view}
-              only={views.length === 1}
-              ranges={ranges}
-              headline={headline}
-              monthly={monthly}
-            />
+            <Stack gap="xl">
+              <ViewStats
+                view={view}
+                only={views.length === 1}
+                ranges={ranges}
+                headline={headline}
+                monthly={monthly}
+              />
+              <Stack gap="sm">
+                <Title order={2}>What happened to the applications</Title>
+                <OutcomesChart
+                  points={view.points}
+                  subject={who(form, view, views)}
+                  source={source}
+                  sourceName="All USCIS Application and Petition Form Types"
+                  breaks={view.breaks}
+                />
+              </Stack>
+              <Folds>
+                <ViewFolds
+                  view={view}
+                  subject={who(form, view, views)}
+                  form={form}
+                  ranges={ranges}
+                  republished={republished}
+                  monthly={monthly}
+                />
+              </Folds>
+            </Stack>
           )}
-        </Choices>
+        </ChoiceTabs>
         <Stack gap="xs" className="vw-rows">
           <PolicyNews page={path} />
           <UscisCases cases={cases} />
@@ -763,39 +756,13 @@ function FormPage({
           <DiscordUpdates when={FORM_ALERTS[form]} />
         )}
       </Stack>
-      <Choices name="category" options={views}>
-        {(view) => (
-          <Stack gap="sm">
-            <Title order={2}>What happened to the applications</Title>
-            <OutcomesChart
-              points={view.points}
-              subject={who(form, view, views)}
-              source={source}
-              sourceName="All USCIS Application and Petition Form Types"
-              breaks={view.breaks}
-            />
-          </Stack>
-        )}
-      </Choices>
-      <Folds>
-        <Choices name="category" options={views}>
-          {(view) => (
-            <ViewFolds
-              view={view}
-              subject={who(form, view, views)}
-              form={form}
-              ranges={ranges}
-              republished={republished}
-              monthly={monthly}
-            />
-          )}
-        </Choices>
-        {variants.length > 1 && (
+      {variants.length > 1 && (
+        <Folds>
           <Fold title={`All categories, ${newest.label}`}>
             <VariantsTable variants={variants} views={views} />
           </Fold>
-        )}
-      </Folds>
+        </Folds>
+      )}
       {offices.length > 0 && (
         <Stack gap="sm">
           <Title order={2} id={OFFICES_ID} style={{ scrollMarginTop: "1rem" }}>

@@ -54,8 +54,8 @@ import { PolicyNews } from "../../../components/PolicyBanner";
 import { breadcrumbs } from "../../../components/structuredData";
 import TemporaryNotice from "../../../components/TemporaryNotice";
 import {
-  ChoiceChips,
   Choices,
+  ChoiceTabs,
   ChosenText,
   chosenRow,
 } from "../../../components/Choice";
@@ -840,27 +840,42 @@ function OfficePage({
             />
           </Text>
         </Stack>
-        {views.length > 1 && (
-          <ChoiceChips
-            name="category"
-            label="Your category"
-            options={views.map(({ key, name: viewName }) => ({
-              value: key,
-              label: viewName,
-            }))}
-            chosen={defaultView}
-          />
-        )}
-        <Choices {...perView}>
+        <ChoiceTabs {...perView} label="Your category">
           {(view) => (
-            <ViewStats
-              form={form}
-              view={view}
-              office={office}
-              nationalLabel={nationalLabel}
-            />
+            <Stack gap="xl">
+              <ViewStats
+                form={form}
+                view={view}
+                office={office}
+                nationalLabel={nationalLabel}
+              />
+              <Stack gap="sm">
+                <Title order={2}>What happened to the applications</Title>
+                <OutcomesChart
+                  points={view.points}
+                  subject={who(form, view)}
+                  place={`at ${office.phrase}`}
+                  source={source}
+                  sourceName={`${form} by Category, Case Status, and USCIS Field Office Location`}
+                  breaks={chartBreaks(view, office)}
+                  routed={view.routed}
+                />
+              </Stack>
+              <Folds>
+                <BacklogFold
+                  view={view}
+                  office={office}
+                  form={form}
+                  waitsForVisas={
+                    view.key === ALL_CATEGORIES
+                      ? waitsForVisas
+                      : (view.nationalRange?.priorityDate ?? false)
+                  }
+                />
+              </Folds>
+            </Stack>
           )}
-        </Choices>
+        </ChoiceTabs>
         {/* the chips differ only where the office almost never approves a
             category's cases */}
         {views.some(({ rarelyApproved }) => rarelyApproved) ? (
@@ -878,38 +893,8 @@ function OfficePage({
           detail="See the wait and how it changed"
         />
       </ListRows>
-      <Choices {...perView}>
-        {(view) => (
-          <Stack gap="sm">
-            <Title order={2}>What happened to the applications</Title>
-            <OutcomesChart
-              points={view.points}
-              subject={who(form, view)}
-              place={`at ${office.phrase}`}
-              source={source}
-              sourceName={`${form} by Category, Case Status, and USCIS Field Office Location`}
-              breaks={chartBreaks(view, office)}
-              routed={view.routed}
-            />
-          </Stack>
-        )}
-      </Choices>
-      <Folds>
-        <Choices {...perView}>
-          {(view) => (
-            <BacklogFold
-              view={view}
-              office={office}
-              form={form}
-              waitsForVisas={
-                view.key === ALL_CATEGORIES
-                  ? waitsForVisas
-                  : (view.nationalRange?.priorityDate ?? false)
-              }
-            />
-          )}
-        </Choices>
-        {views.length > 1 && (
+      {views.length > 1 && (
+        <Folds>
           <Fold title={`All categories, ${newest.label}`}>
             <CategoriesTable
               views={views}
@@ -917,8 +902,8 @@ function OfficePage({
               quarter={newest.quarter}
             />
           </Fold>
-        )}
-      </Folds>
+        </Folds>
+      )}
     </Stack>
   );
 }

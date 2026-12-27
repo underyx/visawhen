@@ -1,21 +1,21 @@
 /* Site-wide tokens and base styles. The site is set like the signs of an
  * airport, which are made for tired people who read them in a second
- * language: a plain white page, dark text in one typeface, and one yellow
- * sign with the answer (Sign.tsx). No other text sits on yellow. Violet,
- * the logo's colour, is what can be tapped.
+ * language: a plain white page, dark text in one typeface, and one violet
+ * sign with the answer (Sign.tsx). Violet is the logo's colour. No other
+ * box is filled with it, and violet text is what can be tapped.
  *
  * Contrast (WCAG), light and dark: text on the page 17:1 and 16:1, dimmed
- * text 8:1 and 9:1, links 8.5:1 and 9:1, the sign's text 11:1. */
+ * text 8:1 and 9:1, links 8.5:1 and 9:1, the sign's text 8.5:1 and 6.5:1. */
 :root {
   color-scheme: light;
   --vw-paper: #fff;
   --vw-ink: #211a2e;
   --vw-dimmed: #574f66;
   --vw-accent: #5b3a94;
-  /* the sign, the same in both themes, as a sign lit from inside */
-  --vw-sign: #ffcb1f;
-  --vw-sign-ink: #211a2e;
-  --vw-sign-rule: #a8810c;
+  /* the sign: white on violet, in both themes */
+  --vw-sign: #5b3a94;
+  --vw-sign-ink: #fff;
+  --vw-sign-rule: #9f86cc;
   /* a figure's change for the better or the worse */
   --vw-good: #0b7253;
   --vw-bad: #b8232b;
@@ -74,9 +74,9 @@
     --vw-ink: #f1eef6;
     --vw-dimmed: #b9b1c8;
     --vw-accent: #c3aaf0;
-    --vw-sign: #ffcb1f;
-    --vw-sign-ink: #211a2e;
-    --vw-sign-rule: #a8810c;
+    --vw-sign: #6b47ab;
+    --vw-sign-ink: #fff;
+    --vw-sign-rule: #a88fd6;
     --vw-good: #5bd3a5;
     --vw-bad: #ff9a94;
     --vw-rule: #3a3348;

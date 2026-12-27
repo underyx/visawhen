@@ -57,7 +57,7 @@
   white-space: nowrap;
   text-decoration: none;
   /* the current page's bar is on the header's own lower edge */
-  box-shadow: inset 0 0 0 var(--vw-sign);
+  box-shadow: inset 0 0 0 var(--vw-accent);
 }
 
 .link:hover {
@@ -65,7 +65,7 @@
 }
 
 .link[aria-current="page"] {
-  box-shadow: inset 0 -4px 0 var(--vw-sign);
+  box-shadow: inset 0 -4px 0 var(--vw-accent);
 }
 
 .discord {

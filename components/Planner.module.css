@@ -84,7 +84,7 @@
   color: var(--vw-dimmed);
 }
 
-/* The step the case is at: the sign's yellow */
+/* The step the case is at: the sign's colours */
 .current::before {
   color: var(--vw-sign-ink);
   background: var(--vw-sign);
@@ -106,8 +106,7 @@
 }
 
 /* The step's likely dates, on the time all of the path's steps take: the
- * wait in gray, then the dates in the sign's yellow. Its outline carries the
- * contrast that yellow on white does not have. */
+ * wait in gray, then the dates in violet. */
 .bar {
   position: relative;
   height: 0.875rem;
@@ -129,9 +128,8 @@
 
 .likely {
   min-width: 0.875rem;
-  border: 2px solid var(--vw-ink);
   border-radius: 4px;
-  background: var(--vw-sign);
+  background: var(--vw-accent);
 }
 
 /* The start of a year: a line across the bar with the year under it */

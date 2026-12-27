@@ -1,7 +1,7 @@
 import type { ComponentChildren, RenderableProps } from "preact";
 import classes from "./Sign.module.css";
 
-// The yellow sign: a page's answer, and the one loud thing on it. A page has
+// The violet sign: a page's answer, and the one loud thing on it. A page has
 // at most one. It holds either one answer (SignAnswer) or a few figures side
 // by side (Stats), and says in a few words what they are. What needs a longer
 // text, a link or a warning goes under it.
