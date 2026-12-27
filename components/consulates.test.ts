@@ -109,17 +109,17 @@ describe("postListBadge", () => {
 describe("previousLine", () => {
   const previous = { asOf: "2026-09-23", cutoff: "2026-01" };
 
-  it("signs a move of the month and colours it by direction", () => {
+  it("says which way the month moved, and colours it by direction", () => {
     assert.deepEqual(previousLine("2026-02", false, previous), {
-      text: "+1 month since Sep 23",
+      text: "moved forward 1 month since Sep 23",
       color: "good",
     });
     assert.deepEqual(previousLine("2025-12", false, previous), {
-      text: "−1 month since Sep 23",
+      text: "moved back 1 month since Sep 23",
       color: "bad",
     });
     assert.deepEqual(previousLine("2027-03", false, previous), {
-      text: "+1 year and 2 months since Sep 23",
+      text: "moved forward 1 year and 2 months since Sep 23",
       color: "good",
     });
   });

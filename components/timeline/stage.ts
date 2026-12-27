@@ -21,8 +21,8 @@ export interface StageResult {
   /** The most likely duration, for the undated text and the total */
   days: Days | null;
   outerDays: Days | null;
-  /** The bold line: "Most likely Aug 2027 – Jul 2028", or what stands in
-   * for it */
+  /** The bold line, when the step will most likely end: "Aug 2027 – Jul
+   * 2028", or what stands in for it */
   headline: string;
   /** For a case already filed: its place in the line, and the date it is
    * of */
@@ -45,7 +45,7 @@ export interface StageResult {
 export interface TimelineResult {
   stages: StageResult[];
   /** The last step on the main line that could be dated (or timed): what
-   * the stamp shows */
+   * the sign shows */
   total: { stage: StageResult; days: Days; end: DateRange | null } | null;
 }
 
@@ -55,7 +55,7 @@ export interface Context {
   today: string | null;
 }
 
-/** "most likely 11–22 months after you file": a step the visitor files,
+/** "11–22 months after you file": a step the visitor files,
  * or one filed with it (the work permit with the I-485) */
 export function afterText(spec: StageSpec): string {
   return spec.start !== undefined || spec.parallelTo !== undefined
@@ -63,14 +63,14 @@ export function afterText(spec: StageSpec): string {
     : "after the step before";
 }
 
-/** "Most likely Nov 2027 – Dec 2028", or for a step under way whose range
- * today is already in, "Most likely by Dec 6, 2026" */
+/** "Nov 2027 – Dec 2028", or for a step under way whose range
+ * today is already in, "By Dec 6, 2026" */
 export function dateHeadline(
   end: DateRange,
   status: StageStatus,
   today: string | null,
 ): string {
   return status === "current" && today !== null && today >= end.low
-    ? `Most likely by ${formatShortDate(end.high)}`
-    : `Most likely ${formatDateRange(end)}`;
+    ? `By ${formatShortDate(end.high)}`
+    : `${formatDateRange(end)}`;
 }

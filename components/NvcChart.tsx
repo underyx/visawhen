@@ -42,7 +42,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-const LINE_COLOR = "var(--vw-chart-blue)";
+const LINE_COLOR = "var(--vw-chart-final)";
 
 /** How far back the chart goes at first: a year of weekly readings */
 const FIRST_DAYS = 365;

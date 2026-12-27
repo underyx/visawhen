@@ -20,16 +20,13 @@ export default function UscisMonths({
   const { points, source, notes } = monthly;
   return (
     <Stack gap="xs" id={id}>
-      <Text>
-        {wholeForm === null
-          ? "Month by month:"
-          : `Month by month, all ${wholeForm} categories together:`}
-      </Text>
+      {wholeForm !== null && (
+        <Text>{`All ${wholeForm} categories together:`}</Text>
+      )}
       {/* narrow enough for a 360px phone without wrapping a cell */}
       <Table
         minWidth={280}
         pinned={false}
-        striped
         right="numbers"
         spacing={4}
         style={{ whiteSpace: "nowrap" }}
@@ -59,9 +56,7 @@ export default function UscisMonths({
         </Text>
       ))}
       <Text size="xs" c="dimmed">
-        Pending is counted on the last day of each month. USCIS counts months
-        and quarters separately, so these can differ a little from the chart.
-        Source: USCIS&rsquo;s{" "}
+        Pending: open cases on the last day of the month. Source: USCIS&rsquo;s{" "}
         <Anchor href={source} target="_blank" rel="noopener">
           Application Processing Data
         </Anchor>{" "}

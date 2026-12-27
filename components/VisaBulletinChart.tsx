@@ -34,7 +34,7 @@ interface Props {
 
 const KEYS = Object.keys(CHARTS) as ChartKey[];
 
-/** The two charts' lines: the site's stamp violet and a lighter ink, the
+/** The two charts' lines: the site's violet and a lighter ink, the
  * second one dashed as well */
 const LINES: Record<ChartKey, ChartSeries> = {
   finalAction: {

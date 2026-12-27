@@ -16,7 +16,7 @@ export default function TemporaryNotice({ children, ...props }: AlertProps) {
       role="note"
       icon={
         <span title={MEANING} style={{ display: "flex" }}>
-          <HourglassIcon width={20} height={20} />
+          <HourglassIcon width={22} height={22} />
         </span>
       }
       {...props}

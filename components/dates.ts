@@ -63,7 +63,7 @@ export function formatMonthDay(date: string): string {
 /** Two ISO dates as the months they fall in when they are far apart ("Aug
  * 2027 – Jul 2028"), else as days ("Nov 3 – Nov 24, 2026"). Non-breaking
  * spaces keep each date whole and the dash with the start, so that a range
- * too long for its line, as in a stamp on a phone, breaks only after the
+ * too long for its line, as in the sign on a phone, breaks only after the
  * dash. */
 export function formatDateRange({
   low,

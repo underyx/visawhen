@@ -1,72 +1,39 @@
-/* The header is always passport navy, regardless of the page. */
+/* The header scrolls away with the page: on a phone it takes two lines, the
+ * name over the sections, so that nothing in it is small or hidden. */
 .header {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 100;
-  height: 4rem;
-  background: var(--vw-navy);
+  border-bottom: 1px solid var(--vw-rule);
 }
 
 .bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 1rem;
-  height: 100%;
-  max-width: 60rem;
+  max-width: 53rem;
   margin-inline: auto;
-  padding-inline: 1rem;
+  padding: 0.5rem 1rem 0;
+}
+
+.sections {
+  grid-column: 1 / -1;
+  justify-content: space-between;
 }
 
 .discord {
-  margin-left: auto;
+  display: none;
 }
 
 .main {
-  min-height: 100dvh;
-  padding: 5rem 1rem 1rem;
-}
-
-.main > * {
-  max-width: 60rem;
+  max-width: 53rem;
   margin-inline: auto;
-  padding-inline: 1rem;
-}
-
-.main > :first-child {
-  padding-top: 1rem;
-}
-
-/* No side padding around the page's own on phones: the two together left
- * under 300px for the text on a small phone. */
-@media (max-width: 48em) {
-  .main {
-    padding-inline: 0;
-  }
+  padding: 1.5rem 1rem 1.5rem;
 }
 
 .footer {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: 4rem;
-  padding-block: 2rem;
-  border-top: 2px solid var(--vw-ink);
-}
-
-@media (min-width: 48em) {
-  .footer {
-    grid-template-columns: 3fr 2fr;
-    gap: 3rem;
-  }
-
-  /* the theme switch goes under the first column, which is the shorter one */
-  .footer > :first-child,
-  .theme {
-    grid-area: 1 / 1;
-  }
-
-  .theme {
-    align-self: end;
-  }
+  max-width: 53rem;
+  margin: 3rem auto 0;
+  padding: 1.75rem 1rem 2.5rem;
+  border-top: 1px solid var(--vw-rule);
+  font-size: var(--vw-font-size-sm);
 }
 
 /* The theme switch, at the footer's end, for the few who look for it. It
@@ -74,22 +41,40 @@
 .theme {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  font-size: var(--vw-font-size-xs);
+  gap: 0.75rem;
 }
 
 :root:not([data-theme]) .theme {
   display: none;
 }
 
-.signoff {
-  font-stretch: 78%;
-  font-weight: 800;
-  font-size: var(--vw-font-size-lg);
-}
-
-@media (min-width: 36em) {
+@media (min-width: 48em) {
   .bar {
-    gap: 1.25rem;
+    display: flex;
+    gap: 1.5rem;
+    min-height: 4.25rem;
+    padding: 0 1.5rem;
+  }
+
+  .sections {
+    justify-content: start;
+  }
+
+  .timelines,
+  .sections a {
+    min-height: 4.25rem;
+  }
+
+  .discord {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .main {
+    padding: 2.25rem 1.5rem 1.5rem;
+  }
+
+  .footer {
+    padding-inline: 1.5rem;
   }
 }

@@ -3,15 +3,13 @@
 
 .inputs {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--vw-spacing-sm) var(--vw-spacing-lg);
-  max-width: 44rem;
 }
 
 @media (min-width: 48em) {
-  /* the sm breakpoint */
   .inputs {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -25,38 +23,37 @@
   counter-reset: step;
   padding: 0;
   margin: 0;
-  max-width: 44rem;
 }
 
 .step {
   counter-increment: step;
   position: relative;
-  padding: 0 0 var(--vw-spacing-lg) 44px;
+  padding: 0 0 var(--vw-spacing-lg) 2.875rem;
 }
 
 .step::before {
   content: counter(step);
   position: absolute;
   left: 0;
-  top: -1px;
-  width: 28px;
-  height: 28px;
+  top: -0.125rem;
+  width: 2rem;
+  height: 2rem;
   display: grid;
   place-items: center;
   border-radius: 50%;
   border: 2px solid var(--vw-ink);
   background: var(--vw-paper);
-  font-weight: 800;
-  font-size: 0.875rem;
-  font-stretch: 80%;
+  font-weight: 700;
+  font-size: var(--vw-font-size-sm);
+  line-height: 1;
   z-index: 1;
 }
 
 .step::after {
   content: "";
   position: absolute;
-  left: 13px;
-  top: 26px;
+  left: calc(1rem - 1px);
+  top: 1.875rem;
   bottom: 0;
   width: 2px;
   background: var(--vw-rule);
@@ -73,42 +70,85 @@
 /* A step the visitor's case is past: a tick in the circle, the text dimmed,
  * and a solid line down to the current step */
 .done::before {
-  content: "✓";
-  color: var(--vw-paper);
-  background: var(--vw-ink);
+  content: "";
+  background: var(--vw-ink)
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' stroke='%23857d94' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m5 12.5 5 5 9-11'/%3E%3C/svg%3E")
+    center / 1.125rem no-repeat;
 }
 
 .done::after {
   background: var(--vw-ink);
 }
 
-.done .name,
-.done .what {
+.done .name {
   color: var(--vw-dimmed);
 }
 
-/* The step the case is at: the violet of the stamp */
+/* The step the case is at: the sign's colours */
 .current::before {
-  color: var(--vw-paper);
-  border-color: var(--vw-stamp);
-  background: var(--vw-stamp);
+  color: var(--vw-sign-ink);
+  background: var(--vw-sign);
 }
 
 .name {
-  font-size: 1.25rem;
-  line-height: 1.2;
+  line-height: 1.35;
 }
 
 .headline {
-  font-stretch: 80%;
   font-weight: 800;
-  font-size: 1.375rem;
+  font-size: 1.5rem;
   line-height: 1.2;
-  margin-top: 4px;
+  letter-spacing: -0.015em;
 }
 
 .what {
   max-width: 60ch;
+}
+
+/* The step's likely dates, on the time all of the path's steps take: the
+ * wait in gray, then the dates in violet. */
+.bar {
+  position: relative;
+  height: 0.875rem;
+  margin-bottom: 1.5rem;
+  border-radius: 4px;
+  background: var(--vw-panel);
+}
+
+.wait,
+.likely {
+  position: absolute;
+  inset-block: 0;
+}
+
+.wait {
+  border-radius: 4px 0 0 4px;
+  background: var(--vw-bar-wait);
+}
+
+.likely {
+  min-width: 0.875rem;
+  border-radius: 4px;
+  background: var(--vw-accent);
+}
+
+/* The start of a year: a line across the bar with the year under it */
+.tick {
+  position: absolute;
+  top: 0;
+  padding: 1rem 0 0 0.25rem;
+  border-left: 1px solid var(--vw-field-edge);
+  color: var(--vw-dimmed);
+  font-size: var(--vw-font-size-xs);
+  line-height: 1;
+}
+
+/* one at the bar's end has its year on its other side */
+.tick[data-end] {
+  transform: translateX(-100%);
+  padding: 1rem 0.25rem 0 0;
+  border-left: 0;
+  border-right: 1px solid var(--vw-field-edge);
 }
 
 /* The steps filed alongside another, the work permit with the I-485: a
@@ -116,7 +156,7 @@
 .side {
   list-style: none;
   padding: 0;
-  margin: var(--vw-spacing-sm) 0 0;
+  margin: var(--vw-spacing-xs) 0 0;
   border-left: 2px solid var(--vw-rule);
 }
 
@@ -126,8 +166,4 @@
 
 .sideHeadline {
   font-weight: 700;
-}
-
-.footnote {
-  max-width: 62ch;
 }

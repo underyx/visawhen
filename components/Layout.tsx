@@ -5,12 +5,7 @@ import { DISCORD_URL } from "./links";
 import nav from "./Navbar.module.css";
 import classes from "./Layout.module.css";
 import type { Theme } from "./theme";
-import { Anchor, SegmentedControl, Text } from "./ui";
-
-/** The timelines' front door, which every timeline page belongs to. Only
- * from xs up: on a phone the section links fill the bar, the logo leads
- * there, and the section pages link to the timelines in their text. */
-const TIMELINES = { href: "/", label: "Timelines" };
+import { Anchor, SegmentedControl, Stack, Text } from "./ui";
 
 const NAV_LINKS = [
   { href: "/uscis", label: "USCIS" },
@@ -19,9 +14,9 @@ const NAV_LINKS = [
   { href: "/visa-bulletin", label: "Visa Bulletin" },
 ];
 
-/** Nothing in the header may wrap: it has a fixed height, so a second row of
- * links would be painted over the page's content on narrow screens. Where the
- * links do not fit, their strip scrolls sideways, and client/page.ts fades
+/** The site's name with the way to the timelines, and the sections: under it
+ * on a phone, beside it from sm up. Where the sections do not fit (a phone
+ * with large text), their strip scrolls sideways, and client/page.ts fades
  * the edge that has links past it. */
 function Header({ path }: { path: string }) {
   const current = (isCurrent: boolean) => (isCurrent ? "page" : undefined);
@@ -30,20 +25,19 @@ function Header({ path }: { path: string }) {
       <div className={classes.bar}>
         <a href="/" className={nav.brand} aria-label="VisaWhen home">
           <Logo />
-          <Text span inherit className={nav.wordmark} visibleFrom="xs">
-            VisaWhen
-          </Text>
+          <span className={nav.wordmark}>VisaWhen</span>
         </a>
-        <nav className={nav.links} aria-label="Sections">
-          <a
-            href={TIMELINES.href}
-            className={`${nav.link} ${nav.timelines}`}
-            aria-current={current(
-              path === "/" || path.startsWith("/timeline/"),
-            )}
-          >
-            {TIMELINES.label}
-          </a>
+        <a
+          href="/"
+          className={`${nav.link} ${classes.timelines}`}
+          aria-current={current(path === "/" || path.startsWith("/timeline/"))}
+        >
+          Your timeline
+        </a>
+        <nav
+          className={`${nav.links} ${classes.sections}`}
+          aria-label="Sections"
+        >
           {NAV_LINKS.map(({ href, label }) => (
             <a
               key={href}
@@ -57,22 +51,15 @@ function Header({ path }: { path: string }) {
             </a>
           ))}
         </nav>
-        {/* Below sm the links take the whole bar; the footer has the Discord
-            link on every screen. */}
+        {/* on a phone, the footer has it */}
         <a
           className={`${nav.discord} ${classes.discord}`}
           target="_blank"
           rel="noopener"
           href={DISCORD_URL}
-          aria-label="Join the Discord community"
         >
           <DiscordIcon />
-          <Text span inherit visibleFrom="md">
-            Join the Discord community
-          </Text>
-          <Text span inherit hiddenFrom="md">
-            Discord
-          </Text>
+          Discord
         </a>
       </div>
     </header>
@@ -103,37 +90,23 @@ function ThemeSwitch() {
 
 function Footer() {
   return (
-    <footer>
-      <div className={classes.footer}>
-        <div>
-          <Text size="sm" maw="62ch">
-            VisaWhen is an independent project, not affiliated with USCIS, the
-            State Department or any other government agency, and nothing on it
-            is legal advice.{" "}
-            <Anchor href="/about">Where the data comes from</Anchor>.
-          </Text>
-          <DiscordFooterLine />
-        </div>
-        <div>
-          <Text size="sm">
-            Hey, I&rsquo;m <Anchor href="https://underyx.me">Bence Nagy</Anchor>{" "}
-            and I made this website (
-            <Anchor href="https://github.com/underyx/visawhen">
-              source code on GitHub
-            </Anchor>
-            ) while waiting for my CR-1 visa in 2021. If you found it useful,
-            consider{" "}
-            <Anchor href="https://ko-fi.com/underyx">
-              getting me a coffee
-            </Anchor>
-            . Who knows, maybe your donation will end up on my I&#8209;864.
-          </Text>
-          <Text className={classes.signoff} mt="sm">
-            Good luck to you all!
-          </Text>
-        </div>
+    <footer className={classes.footer}>
+      <Stack gap="sm">
+        <Text size="sm">
+          VisaWhen is not a government website, and this is not legal advice.{" "}
+          <Anchor href="/about">Where the data comes from</Anchor>.
+        </Text>
+        <Text size="sm">
+          Made by <Anchor href="https://underyx.me">Bence Nagy</Anchor> while
+          waiting for a CR&#8209;1 visa. The{" "}
+          <Anchor href="https://github.com/underyx/visawhen">code</Anchor> is
+          public. If it helped you, you can{" "}
+          <Anchor href="https://ko-fi.com/underyx">buy me a coffee</Anchor>.
+          Good luck to you all!
+        </Text>
+        <DiscordFooterLine />
         <ThemeSwitch />
-      </div>
+      </Stack>
     </footer>
   );
 }
@@ -146,10 +119,8 @@ export default function Layout({
   return (
     <>
       <Header path={path} />
-      <main className={classes.main}>
-        <div>{children}</div>
-        <Footer />
-      </main>
+      <main className={classes.main}>{children}</main>
+      <Footer />
     </>
   );
 }

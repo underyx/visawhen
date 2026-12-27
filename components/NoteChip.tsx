@@ -1,4 +1,4 @@
-import type { ComponentChildren, RenderableProps } from "preact";
+import type { RenderableProps } from "preact";
 import { useId } from "./ids";
 import { Group, Text } from "./ui";
 import classes from "./NoteChip.module.css";
@@ -16,12 +16,9 @@ import classes from "./NoteChip.module.css";
 // The site's conventions for chips and notes (Bence's, from the pass that
 // moved the pages' asides into chips):
 // - A plain chip, for a piece of news or a special case, has no icon.
-// - A warning about our own reading of the numbers (a queue that has
-//   stalled, USCIS deciding fewer cases, old data, an interview month not
-//   moving) is a chip with tone="warning", icon={<WarningIcon />} and a
-//   title, as /nvc's "stalled" chip is. It carries a TemporaryNotice's
-//   meaning without its hourglass; TemporaryNotice stays for open slips
-//   that qualify a figure they sit under.
+// - A warning about our own reading of the numbers (USCIS deciding fewer
+//   cases, old data, an interview month not moving) is no chip: it is an
+//   open TemporaryNotice under the figure it is about.
 // - A row's lead is "Recent news:" or "Special cases:", and nothing else.
 //   The rows go in a <Stack gap="xs">, news first.
 // - A note's content is <Text size="sm">, or a Stack of them with gap
@@ -32,23 +29,16 @@ import classes from "./NoteChip.module.css";
 interface NoteChipProps {
   /** The chip's text */
   label: string;
-  /** An icon before the text, such as a warning sign */
-  icon?: ComponentChildren;
   /** The note's heading, when the label alone is not one: "Stalled" opens
    * "Document review has stalled". Without it the phone panel is headed by
    * the label, and the note from sm up has no heading. */
   title?: string;
-  /** "warning": the chip is highlighted, as a yellow notice is, for bad
-   * news, such as a queue that has stalled */
-  tone?: "warning";
 }
 
 /** A chip that opens its note on hover (a mouse) or on a tap or click */
 export function NoteChip({
   label,
-  icon,
   title,
-  tone,
   children,
 }: RenderableProps<NoteChipProps>) {
   const id = useId();
@@ -58,16 +48,11 @@ export function NoteChip({
         type="button"
         className={classes.chip}
         data-note={id}
-        data-tone={tone}
         aria-haspopup="dialog"
         aria-expanded="false"
         aria-controls={id}
       >
-        {icon}
-        {/* The label's box is trimmed to its capitals and baseline
-            (text-box), so that the text sits centred in the pill in every
-            browser */}
-        <span className={classes.label}>{label}</span>
+        {label}
       </button>
       <div
         id={id}
@@ -101,13 +86,11 @@ export function NoteChip({
   );
 }
 
-/** A lead ("Recent news:") and its chips, flowing as one wrapping line.
- * The lead is the chips' size, so that it takes as little of a phone's
- * first line as it can. */
+/** A lead ("Recent news:") and its chips, flowing as one wrapping line */
 export function ChipRow({ lead, children }: RenderableProps<{ lead: string }>) {
   return (
     <Group gap={8}>
-      <Text size="xs" fw={700} span>
+      <Text size="sm" fw={600} span>
         {lead}
       </Text>
       {children}

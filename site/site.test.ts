@@ -114,13 +114,8 @@ describe("the theme", () => {
     const dark = tokens(
       /:root\[data-theme="?dark"?\]\s*\{([^}]*)\}/.exec(css)?.[1],
     );
-    // the header's, which stays navy
-    const fixed = /^--vw-(navy|color-)/;
     assert.ok(light.length > 20);
-    assert.deepEqual(
-      dark.toSorted(),
-      light.filter((name) => !fixed.test(name)).toSorted(),
-    );
+    assert.deepEqual(dark.toSorted(), light.toSorted());
   });
 });
 

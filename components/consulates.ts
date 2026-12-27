@@ -1,5 +1,5 @@
 import type { PostActivity } from "../api/consulates";
-import { formatMonthDay, signedChange } from "./dates";
+import { formatMonthDay } from "./dates";
 import { formatMonths } from "./visaBulletin";
 
 // Whole numbers up to 999, then thousands with up to one decimal: "462",
@@ -600,9 +600,9 @@ export interface PreviousMonth {
 }
 
 /** What the update before said, as the line under an interview card box's
- * month: "+2 months since Sep 23", "same as on Sep 23", "was current on Sep
- * 23"; null when there was no previous month, or both are current. Signs
- * and colours: signedChange in dates.ts. */
+ * month: "moved forward 2 months since Sep 23", "same as on Sep 23", "was
+ * current on Sep 23"; null when there was no previous month, or both are
+ * current. */
 export function previousLine(
   cutoff: string,
   current: boolean,
@@ -618,7 +618,12 @@ export function previousLine(
   // from its second argument to its first.
   const moved = monthsBehind(cutoff, previous.cutoff);
   if (moved === 0) return { text: `same as on ${since}`, color: "dimmed" };
-  return signedChange(moved, `${formatMonths(moved)} since ${since}`);
+  return {
+    text: `moved ${moved > 0 ? "forward" : "back"} ${formatMonths(
+      moved,
+    )} since ${since}`,
+    color: moved > 0 ? "good" : "bad",
+  };
 }
 
 /** What a post's row in the consulate list shows at its right: a badge, and

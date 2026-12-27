@@ -54,7 +54,7 @@
 }
 
 .plot text {
-  font-size: 12px;
+  font-size: 13px;
   fill: var(--vw-dimmed);
 }
 
@@ -99,7 +99,7 @@
   background: var(--vw-surface);
   border: 1px solid var(--vw-rule);
   border-radius: var(--vw-radius-sm);
-  box-shadow: 0 2px 8px rgb(22 35 63 / 12%);
+  box-shadow: 0 2px 8px rgb(33 26 46 / 14%);
   font-size: var(--vw-font-size-xs);
   line-height: 1.4;
 }

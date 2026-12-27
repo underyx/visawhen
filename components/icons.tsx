@@ -34,6 +34,14 @@ export function ChevronLeftIcon(props: IconProps) {
   );
 }
 
+export function ChevronRightIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <path d="m9 6 6 6-6 6" />
+    </StrokeIcon>
+  );
+}
+
 /** For a notice that holds only for now */
 export function HourglassIcon(props: IconProps) {
   return (
@@ -46,16 +54,6 @@ export function HourglassIcon(props: IconProps) {
         fill="currentColor"
         stroke="none"
       />
-    </StrokeIcon>
-  );
-}
-
-/** For a chip that warns of something, such as a queue that has stalled */
-export function WarningIcon(props: IconProps) {
-  return (
-    <StrokeIcon {...props}>
-      <path d="M12 3.5 2.5 20h19z" />
-      <path d="M12 9.5v4.5M12 17.5h.01" />
     </StrokeIcon>
   );
 }

@@ -78,8 +78,15 @@ export interface PathCase {
 
 export interface PathSpec {
   slug: PathSlug;
-  /** As the home page lists it */
   title: string;
+  /** Its row on the home page */
+  home: {
+    /** The heading it is under, which its title goes on from */
+    group: "citizen" | "other" | "after";
+    title: string;
+    /** What the figure leaves out: "+ interview wait" */
+    then?: string;
+  };
   /** The page's <title> and meta description, written for search */
   pageTitle: string;
   description: string;
@@ -174,11 +181,16 @@ export const PATHS: PathSpec[] = [
   {
     slug: "spouse-abroad",
     title: "Spouse, parent or child of a US citizen, living abroad",
+    home: {
+      group: "citizen",
+      title: "Spouse, parent or child, living abroad",
+      then: "+ interview wait",
+    },
     pageTitle:
       "Spouse visa timeline (CR-1, IR-1): I-130, NVC and interview waits",
     description:
       "How long each step takes right now for a spouse, parent or child of a US citizen immigrating through a US consulate: the I-130 at USCIS, the National Visa Center, and the interview queue at your consulate, as dates.",
-    who: "IR-1, CR-1, IR-2 and IR-5 visas.",
+    who: "IR-1, CR-1, IR-2 and IR-5 visas",
     inputs: ["consulate", "office"],
     officeForm: { form: "I-130", category: "immediate-relative" },
     stages: [
@@ -263,11 +275,15 @@ export const PATHS: PathSpec[] = [
   {
     slug: "spouse-in-us",
     title: "Spouse, parent or child of a US citizen, living in the US",
+    home: {
+      group: "citizen",
+      title: "Spouse, parent or child, living in the US",
+    },
     pageTitle:
       "Marriage green card timeline in the US: I-130, I-485, work permit waits",
     description:
       "How long each step takes right now for the spouse, parent or child of a US citizen getting a green card without leaving the US: the I-485 with the I-130, the work permit and the travel document, as dates.",
-    who: "Adjustment of status (I-485).",
+    who: "Adjustment of status, Form I-485",
     inputs: ["office"],
     officeForm: { form: "I-485", category: "family" },
     stages: [
@@ -305,11 +321,16 @@ export const PATHS: PathSpec[] = [
   {
     slug: "fiance",
     title: "Fiancé(e) of a US citizen",
+    home: {
+      group: "citizen",
+      title: "Fiancé(e)",
+      then: "+ interview, then I-485",
+    },
     pageTitle:
       "K-1 fiancé(e) visa timeline: I-129F, interview and green card waits",
     description:
       "How long each step takes right now for the fiancé(e) of a US citizen: the I-129F at USCIS, the K-1 interview, and the I-485 green card application after the wedding, as dates.",
-    who: "K-1 visa, then a green card in the US.",
+    who: "K-1 visa, then a green card",
     inputs: ["office"],
     officeForm: { form: "I-485", category: "family" },
     stages: [
@@ -396,11 +417,15 @@ export const PATHS: PathSpec[] = [
   {
     slug: "removing-conditions",
     title: "2-year green card: removing the conditions",
+    home: {
+      group: "after",
+      title: "Removing conditions on a 2-year card",
+    },
     pageTitle:
       "I-751 timeline: how long removing conditions on a green card takes now",
     description:
       "How long the I-751 takes right now, as dates, for people with a 2-year green card from marriage who are removing its conditions to get a 10-year card.",
-    who: "For people who got a green card by marriage.",
+    who: "After a green card by marriage, Form I-751",
     inputs: [],
     stages: [
       {
@@ -448,10 +473,14 @@ export const PATHS: PathSpec[] = [
   {
     slug: "citizenship",
     title: "Becoming a US citizen",
+    home: {
+      group: "after",
+      title: "Becoming a US citizen",
+    },
     pageTitle: "N-400 citizenship timeline: how long naturalization takes now",
     description:
       "How long the N-400 takes right now, as dates, with a check of how your own field office compares with the rest of the country.",
-    who: "Naturalization for green card holders.",
+    who: "Naturalization, Form N-400",
     inputs: ["office"],
     officeForm: { form: "N-400", category: null },
     stages: [
@@ -488,11 +517,16 @@ export const PATHS: PathSpec[] = [
   {
     slug: "employment",
     title: "Employment-based green card",
+    home: {
+      group: "other",
+      title: "Green card through work",
+      then: "+ priority date wait",
+    },
     pageTitle:
       "Employment green card timeline (EB-1, EB-2, EB-3): I-140, priority date and I-485",
     description:
       "How long each step takes right now for an employment-based green card: the I-140 at USCIS, your priority date in the Visa Bulletin, and the I-485 with the work permit and travel document, as dates.",
-    who: "EB-1, EB-2 and EB-3.",
+    who: "EB-1, EB-2 and EB-3",
     inputs: ["bulletin", "office"],
     officeForm: { form: "I-485", category: "employment" },
     stages: [
@@ -569,11 +603,15 @@ export const PATHS: PathSpec[] = [
     slug: "other-family",
     title:
       "Other family: siblings, adult children, relatives of green card holders",
+    home: {
+      group: "other",
+      title: "Siblings, adult children, and family of green card holders",
+    },
     pageTitle:
       "Family preference green card timeline (F1 to F4): I-130, priority date and interview",
     description:
       "How long each step takes right now in the family preference categories F1, F2A, F2B, F3 and F4: the I-130 at USCIS, your priority date in the Visa Bulletin, and the steps after it.",
-    who: "F1, F2A, F2B, F3 and F4.",
+    who: "F1, F2A, F2B, F3 and F4",
     inputs: ["bulletin"],
     stages: [
       {
@@ -615,11 +653,16 @@ export const PATHS: PathSpec[] = [
   {
     slug: "temporary",
     title: "Temporary work visa",
+    home: {
+      group: "other",
+      title: "Temporary work visa",
+      then: "+ visa appointment",
+    },
     pageTitle:
       "Work visa timeline (H-1B, L-1, O-1): the I-129 petition and the consulate",
     description:
       "How long the I-129 petition takes right now for H, L, O, P, Q and R work visas, as dates, and where to find the appointment wait at your consulate.",
-    who: "H, L, O, P, Q and R visas.",
+    who: "H, L, O, P, Q and R visas",
     inputs: [],
     stages: [
       {

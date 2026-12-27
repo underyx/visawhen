@@ -1,86 +1,127 @@
-/* A row of figures, as the boxes of a printed form: one ruled strip, each box
- * with its caption at the top. Two columns on a phone and four from sm up,
- * unless the row sets --stat-columns (and --stat-columns-phone). */
-.boxes {
-  display: grid;
-  grid-template-columns: repeat(var(--stat-columns-phone, 2), 1fr);
-  gap: 1px;
-  background: var(--vw-rule);
-  border: 1px solid var(--vw-rule);
-  border-radius: var(--vw-radius-sm);
-  overflow: hidden;
+.stats {
+  margin: 0;
 }
 
-@media (min-width: 48em) {
-  /* the sm breakpoint */
-  .boxes {
-    grid-template-columns: repeat(var(--stat-columns, 4), 1fr);
-  }
-}
-
-/* A box's caption, figure and line take the strip's rows (a subgrid), so
- * that the figures in a row of boxes line up when one caption wraps to two
- * lines and the others do not. A browser without subgrid stacks them as
- * before. */
 .box {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
-  row-gap: 0;
-  align-content: start;
-  background: var(--vw-surface);
-  padding: 10px 14px 12px;
+  padding: 0.25rem 1.125rem;
+  border-radius: 12px;
+  background: var(--vw-panel);
 }
 
-.boxLabel {
-  font-size: var(--vw-font-size-xs);
+.stat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 0.75rem;
+  align-items: baseline;
+  padding-block: 0.75rem;
+}
+
+.stat + .stat {
+  border-top: 1px solid var(--vw-rule);
+}
+
+.stats:not(.box) .stat:last-child {
+  padding-bottom: 0;
+}
+
+.stat dd {
+  margin: 0;
+}
+
+/* On a phone the label's second line takes the full width, under the figure
+ * too: it is a grid item of its own there. */
+.label {
+  display: contents;
   font-weight: 600;
-  color: var(--vw-dimmed);
+  line-height: 1.35;
 }
 
 .detail {
   display: block;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: var(--vw-font-size-sm);
   font-weight: 400;
-  text-wrap: balance;
 }
 
-.boxValue {
-  font-stretch: 75%;
+.value {
+  grid-area: 1 / 2;
   font-weight: 800;
-  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 1.875rem);
+  font-size: 1.5rem;
   line-height: 1.15;
-  margin-top: 2px;
+  letter-spacing: -0.015em;
+  text-align: right;
 }
 
-/* The line under the value: its text and, after the text, a chip when
- * there is one (/nvc's "stalled" chip, NoteChip). The chip is taller than
- * the text's line, so it is centred on the line and the rest of its height
- * hangs over the line's top and bottom edges (negative margins) instead of
- * stretching the line: the text stays level with the lines of the boxes
- * beside it, which the chip used to push it down from. What hangs over
- * goes into the box's bottom padding and the room under the value. Centred,
- * not on the baseline: the chip's baseline is its icon's bottom edge, which
- * sits lower than its text. A chip that does not fit after the text (a
- * phone's narrow boxes) wraps under it, with room for what hangs over its
- * top. */
+.box .value {
+  font-size: 1.25rem;
+}
+
 .line {
-  --chip-overhang: calc(
-    (
-        var(--vw-chip-height) - var(--vw-font-size-xs) *
-          var(--vw-line-height-xs)
-      ) /
-      2
-  );
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  /* at the top of the strip's row, which another box's wrapped chip can
-     make taller than this line */
-  align-content: start;
-  column-gap: 0.25em;
-  row-gap: calc(var(--chip-overhang) + 0.25rem);
+  grid-column: 1 / -1;
+  font-size: var(--vw-font-size-sm);
+  line-height: 1.4;
 }
 
-.line > button {
-  margin-block: calc(-1 * var(--chip-overhang));
+/* The lines are written to follow a figure ("same as last week"), and each is
+ * a line of its own here */
+.line::first-letter,
+.detail::first-letter {
+  text-transform: uppercase;
+}
+
+@media (min-width: 48em) {
+  .stats {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    column-gap: 1.25rem;
+  }
+
+  /* A figure's label, value and line take the row's three lines (a subgrid),
+   * so that the values line up when one label wraps and the others do not. */
+  .stat {
+    display: grid;
+    grid-row: span 3;
+    grid-template: subgrid / 1fr;
+    align-content: start;
+    align-items: start;
+  }
+
+  .stat + .stat {
+    padding-left: 1.25rem;
+    border-top: 0;
+    border-left: 1px solid var(--vw-rule);
+  }
+
+  .stats:not(.box) .stat:nth-child(n) {
+    padding-block: 0;
+  }
+
+  .label {
+    display: block;
+  }
+
+  .value {
+    grid-area: auto;
+    font-size: 2.5rem;
+    text-align: left;
+  }
+
+  .box .value {
+    font-size: 1.625rem;
+  }
+
+  .line {
+    grid-row: 3;
+  }
+
+  .alone {
+    grid-row: 2 / -1;
+  }
+
+  .value,
+  .value + .line {
+    margin-top: 0.25rem;
+  }
 }

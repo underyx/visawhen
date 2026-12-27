@@ -1,4 +1,4 @@
-import { Alert, Anchor, Paper, Stack, Text, Title } from "./ui";
+import { Alert, Anchor, Stack, Text } from "./ui";
 import { Fragment, type ComponentChildren } from "preact";
 import {
   elsewhereNames,
@@ -20,7 +20,8 @@ import { useToday } from "../site/context";
 import { AFRICA_HUBS_URL, EMBASSIES_URL, IV_POSTS_URL } from "./links";
 import MoreDetails from "./MoreDetails";
 import { hasEnded, overridesUpdate, type PolicyEntry } from "./policy";
-import { NotShown, Stat, Stats } from "./Stats";
+import { Sign, SignAnswer } from "./Sign";
+import { Stat, Stats } from "./Stats";
 import TemporaryNotice from "./TemporaryNotice";
 /** State updates the tool monthly, so an update older than this means we
  * have missed at least one. */
@@ -41,7 +42,7 @@ const CATEGORY_LABELS: Record<IvCategory, Label> = {
   employment: { label: "Employment", detail: "EB-1, EB-2, EB-3 and EB-5" },
 };
 
-/** The two lines of a box's caption */
+/** The two lines of a figure's caption */
 interface Label {
   label: string;
   detail: string;
@@ -193,37 +194,82 @@ export function describeRelativeQueue(
   }`;
 }
 
-interface BoxProps {
+/** A category's month in the sign, "Dec 2024", and how it moved since the
+ * update before. A current category says so instead of its month, which is
+ * the month of the update. */
+interface Line {
   label: Label;
-  asOf: string;
   cutoff: string | null;
   previous: PreviousMonth | null;
 }
 
-/** One category's month, set big, with how it moved since the update
- * before under it. A current category says so instead of its month, which
- * is the month of the update. */
-function QueueBox({ label, asOf, cutoff, previous }: BoxProps) {
-  if (cutoff === null)
-    return (
-      <Stat
-        {...label}
-        value={<NotShown>No month given</NotShown>}
-        line="N/A in the State Department’s tool"
-      />
-    );
+/** The month as the sign says it, and its change, if known */
+function lineTexts(
+  asOf: string,
+  cutoff: string,
+  previous: PreviousMonth | null,
+  long: boolean,
+): { value: string; change: string | null } {
   const current = monthsBehind(asOf, cutoff) <= 0;
-  const changed = previousLine(cutoff, current, previous);
+  return {
+    value: current
+      ? "Current"
+      : long
+        ? formatIvMonth(cutoff)
+        : formatShortIvMonth(cutoff),
+    change: previousLine(cutoff, current, previous)?.text ?? null,
+  };
+}
+
+/** The sign: the month, or a month per category */
+function QueueSign({
+  asOf,
+  lines,
+  visaClassName,
+}: {
+  asOf: string;
+  lines: Line[];
+  visaClassName?: string;
+}) {
+  // "most": State's wording, which the month can move back on
+  const lead = `NVC is now scheduling most ${
+    visaClassName === undefined ? "" : `${visaClassName} `
+  }interviews for cases that became documentarily complete in`;
+  const [{ cutoff, previous }] = lines;
+  if (lines.length === 1 && cutoff !== null) {
+    const { value, change } = lineTexts(asOf, cutoff, previous, true);
+    return (
+      <Sign
+        lead={lead}
+        foot={
+          change === null
+            ? null
+            : `It ${change}.`.replace("It same", "The same")
+        }
+      >
+        <SignAnswer>{value}</SignAnswer>
+      </Sign>
+    );
+  }
   return (
-    <Stat
-      {...label}
-      value={current ? "Current" : formatIvMonth(cutoff)}
-      line={
-        changed?.text ??
-        (current ? `the update’s month, ${formatShortIvMonth(cutoff)}` : null)
-      }
-      lineColor={changed?.color ?? "dimmed"}
-    />
+    <Sign lead={lead}>
+      <Stats plain>
+        {lines.map((line) => {
+          const texts =
+            line.cutoff === null
+              ? { value: null, change: "The State Department gives no month" }
+              : lineTexts(asOf, line.cutoff, line.previous, false);
+          return (
+            <Stat
+              key={line.label.label}
+              {...line.label}
+              value={texts.value}
+              line={texts.change}
+            />
+          );
+        })}
+      </Stats>
+    </Sign>
   );
 }
 
@@ -284,7 +330,7 @@ export function ElsewhereNote({
   return (
     <Alert role="note" color="orange">
       <Stack gap="xs">
-        <Text size="sm">
+        <Text>
           The State Department sends immigrant visa applicants from {country} to{" "}
           {posts.map(({ slug, name, only }, index) => (
             <Fragment key={slug}>
@@ -353,7 +399,7 @@ export function SuspensionNote({
 }) {
   return (
     <Alert role="note" color="orange">
-      <Text size="sm">
+      <Text>
         Most {applicants} applicants at {postName} are citizens of {country},
         and their immigrant visas are suspended. They can still get an
         interview, but may not get a visa.
@@ -416,11 +462,7 @@ export default function IvScheduleCard({
         schedule.previous !== null &&
         schedule.previous[category] === schedule.previous.relative,
     );
-  const lines: {
-    label: Label;
-    cutoff: string | null;
-    previous: PreviousMonth | null;
-  }[] =
+  const lines: Line[] =
     schedule === null
       ? []
       : wholePost
@@ -468,147 +510,109 @@ export default function IvScheduleCard({
   // cases: not on an immediate relative class's page.
   const visaBulletin = first === undefined || first !== "relative";
 
+  const quiet = (children: ComponentChildren) => (
+    <Alert role="note">{children}</Alert>
+  );
+
   return (
-    <Paper>
-      <Stack gap="sm">
-        <Title order={2} size="h3">
-          Interview scheduling at {postName}
-        </Title>
-        {ageDays > MAX_AGE_DAYS && (
-          <TemporaryNotice>
-            Our newest update is from {updated}, {ageDays} days ago.{" "}
-            {toolLink("Check the tool")} for a newer one.
-          </TemporaryNotice>
-        )}
-        {schedule === null ? (
-          <Text>
-            {postName} is not in the State Department&rsquo;s interview
-            scheduling tool.
-            {overridden ? (
-              <> See &ldquo;{scheduleOverride.title}&rdquo; above.</>
-            ) : (
-              <>
-                {" "}
-                It may not handle immigrant visas. Check the embassy&rsquo;s own
-                website, listed at {embassiesLink}.
-              </>
-            )}
-          </Text>
-        ) : cutoffs.length === 0 ? (
-          // State lists the post but gives N/A in every column, as for Kabul
-          <Text>
-            The State Department&rsquo;s tool lists {postName} but gives no
-            month for any category (N/A).
-            {overridden ? (
-              <> See &ldquo;{scheduleOverride.title}&rdquo; above.</>
-            ) : (
-              <>
-                {" "}
-                It may not be handling immigrant visas. Check the
-                embassy&rsquo;s own website, listed at {embassiesLink}.
-              </>
-            )}
-          </Text>
-        ) : overridden ? (
-          <Text>
-            The State Department&rsquo;s tool still shows{" "}
+    <Stack gap="sm">
+      {ageDays > MAX_AGE_DAYS && (
+        <TemporaryNotice>
+          Our newest update is from {updated}, {ageDays} days ago.{" "}
+          {toolLink("Check the State Department’s tool")} for a newer one.
+        </TemporaryNotice>
+      )}
+      {overridden && cutoffs.length === 0 ? null : schedule === null ||
+        cutoffs.length === 0 ? (
+        // not in the tool, or listed with N/A in every column, as Kabul is
+        quiet(
+          <>
+            The State Department gives no interview month for {postName}. It may
+            not handle immigrant visas. Check the embassy&rsquo;s own website,
+            listed at {embassiesLink}.
+          </>,
+        )
+      ) : overridden ? (
+        quiet(
+          <>
+            The State Department still shows{" "}
             {new Set(cutoffs).size === 1
-              ? `a month for ${postName}. Do not rely on it`
-              : `months for ${postName}. Do not rely on them`}
+              ? `an interview month for ${postName}. Do not rely on it`
+              : `interview months for ${postName}. Do not rely on them`}
             {overrideEnded && scheduleOverride.end !== null ? (
               <>
                 {" "}
-                yet: the tool&rsquo;s update of {updated} is older than the end
-                of &ldquo;{scheduleOverride.title}&rdquo; on{" "}
+                yet: its update of {updated} is older than the end of &ldquo;
+                {scheduleOverride.title}&rdquo; on{" "}
                 {formatShortDate(scheduleOverride.end)}. Wait for the next
                 update.
               </>
             ) : (
               <>. See &ldquo;{scheduleOverride.title}&rdquo; above.</>
             )}
-          </Text>
-        ) : (
-          <>
-            {/* "most": State's wording, which the month can move back on */}
-            <Text>
-              NVC is scheduling most{" "}
-              {visaClassName !== undefined && `${visaClassName} `}interviews for
-              cases that became <em>documentarily complete</em> in:
-            </Text>
-            <Stats columns={lines.length} phoneColumns={1}>
-              {lines.map(({ label, cutoff, previous }) => (
-                <QueueBox
-                  key={label.label}
-                  label={label}
-                  asOf={asOf}
-                  cutoff={cutoff}
-                  previous={previous}
-                />
-              ))}
-            </Stats>
-          </>
-        )}
-        {suspended && suspension !== undefined && !overridden && (
-          <SuspensionNote
-            postName={postName}
-            suspension={suspension}
-            classPage={first !== undefined}
-          />
-        )}
-        {elsewhere !== undefined && (
-          <ElsewhereNote postName={postName} elsewhere={elsewhere} />
-        )}
-        {(postCurrent || someCurrent) && few && recentIssued !== undefined ? (
-          // Where the post issues almost none of these visas, "current" most
-          // likely means it schedules few such interviews or none: our
-          // reading of the numbers, so an hourglass slip.
-          <TemporaryNotice>
-            {postName} issued{" "}
-            {recentIssued.count === 0
-              ? "no"
-              : `only ${formatCount(recentIssued.count)}`}{" "}
-            family or employment immigrant{" "}
-            {recentIssued.count === 1 ? "visa" : "visas"} from{" "}
-            {formatMonth(recentIssued.from)} to {formatMonth(recentIssued.to)},
-            so &ldquo;current&rdquo; may mean it schedules few of these
-            interviews, or none.
-          </TemporaryNotice>
-        ) : postCurrent ? (
-          <Text>
-            Current can also mean {postName} is not scheduling immigrant visa
-            interviews at all.
-          </Text>
-        ) : null}
-        {hasQueue && (
-          <Stack gap="xs">
-            <Text>
-              Compare with the month NVC emailed you that your case was
-              documentarily complete.
-            </Text>
-            <MoreDetails label="What this month means">
-              <Text size="sm">
-                It is not a wait time: it is the month NVC is scheduling most
-                interviews for now, and it can move backwards.
-                &ldquo;Current&rdquo; means NVC is already scheduling cases from
-                the update&rsquo;s month; it can also mean the post schedules
-                none, so check the embassy&rsquo;s own website ({embassiesLink}
-                ). Documentarily complete: NVC has accepted all your documents.
-              </Text>
-              {visaBulletin && (
-                <Text size="sm">
-                  Family preference and employment cases also need a current
-                  priority date in the{" "}
-                  <Anchor href="/visa-bulletin">Visa Bulletin</Anchor>.
-                </Text>
-              )}
-            </MoreDetails>
-          </Stack>
-        )}
-        <Text size="xs" c="dimmed">
-          Source: {toolLink("State Department IV Scheduling Status Tool")},
-          updated {updated}.
+          </>,
+        )
+      ) : (
+        <QueueSign asOf={asOf} lines={lines} visaClassName={visaClassName} />
+      )}
+      {suspended && suspension !== undefined && !overridden && (
+        <SuspensionNote
+          postName={postName}
+          suspension={suspension}
+          classPage={first !== undefined}
+        />
+      )}
+      {elsewhere !== undefined && (
+        <ElsewhereNote postName={postName} elsewhere={elsewhere} />
+      )}
+      {(postCurrent || someCurrent) && few && recentIssued !== undefined ? (
+        // Where the post issues almost none of these visas, "current" most
+        // likely means it schedules few such interviews or none: our
+        // reading of the numbers, so an hourglass slip.
+        <TemporaryNotice>
+          {postName} issued{" "}
+          {recentIssued.count === 0
+            ? "no"
+            : `only ${formatCount(recentIssued.count)}`}{" "}
+          family or employment immigrant{" "}
+          {recentIssued.count === 1 ? "visa" : "visas"} from{" "}
+          {formatMonth(recentIssued.from)} to {formatMonth(recentIssued.to)}. So
+          &ldquo;current&rdquo; may mean it has few of these interviews, or
+          none.
+        </TemporaryNotice>
+      ) : postCurrent ? (
+        <Text>
+          &ldquo;Current&rdquo; can also mean {postName} has no immigrant visa
+          interviews at all.
         </Text>
-      </Stack>
-    </Paper>
+      ) : null}
+      {hasQueue && (
+        <>
+          <Text>
+            Compare this with the month when NVC told you that your case was
+            documentarily complete.
+          </Text>
+          <MoreDetails label="What this month means">
+            <Text size="sm">
+              Documentarily complete means that NVC has accepted all your
+              documents. The month is not a wait time, and it can move
+              backwards. &ldquo;Current&rdquo; means that NVC is already
+              scheduling the newest cases.
+            </Text>
+            {visaBulletin && (
+              <Text size="sm">
+                Family preference and employment cases also need a current
+                priority date in the{" "}
+                <Anchor href="/visa-bulletin">Visa Bulletin</Anchor>.
+              </Text>
+            )}
+            <Text size="sm">
+              Source: {toolLink("State Department IV Scheduling Status Tool")},
+              updated {updated}.
+            </Text>
+          </MoreDetails>
+        </>
+      )}
+    </Stack>
   );
 }

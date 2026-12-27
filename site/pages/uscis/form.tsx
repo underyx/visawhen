@@ -1,5 +1,4 @@
 import { sortBy } from "../../../components/sortBy";
-import { ChevronLeftIcon } from "../../../components/icons";
 import { Fragment } from "preact";
 import {
   getActiveForms,
@@ -40,7 +39,7 @@ import {
   toPoints,
 } from "../../../components/uscis";
 import UscisCases, { uscisCases } from "../../../components/UscisCases";
-import UscisStats, { RangeText } from "../../../components/UscisStats";
+import UscisStats, { EstimateSign } from "../../../components/UscisStats";
 import {
   monthlyNumbers,
   type MonthlyNumbers,
@@ -48,24 +47,27 @@ import {
 import DiscordUpdates, {
   FORM_ALERTS,
 } from "../../../components/DiscordUpdates";
-import MoreDetails from "../../../components/MoreDetails";
+import { Fold, Folds } from "../../../components/MoreDetails";
 import { PolicyNews } from "../../../components/PolicyBanner";
 import { breadcrumbs } from "../../../components/structuredData";
-import { ListRow, ListRows, RowFigure } from "../../../components/ListRow";
 import {
-  ChoiceChips,
-  Choices,
-  ChosenText,
-  chosenRow,
-} from "../../../components/Choice";
-import { Head } from "../../context";
+  ListItem,
+  ListRow,
+  ListRows,
+  PlaceLabel,
+  RowFigure,
+} from "../../../components/ListRow";
+import { FORM_SEARCH_TERMS } from "../../../api/searchTerms";
+import { addMonths, formatMonthRange } from "../../../components/dates";
+import { ChoiceTabs, chosenRow } from "../../../components/Choice";
+import { getToday, Head } from "../../context";
 import { OutcomesChart, WaitChart } from "../../islands";
 import type { Page } from "../../render";
 import { SearchBox } from "../../../components/SearchBox";
 import {
+  Alert,
   Anchor,
-  Button,
-  Highlight,
+  BackLink,
   Stack,
   Table,
   Text,
@@ -338,6 +340,62 @@ function monthsId(view: FormView): string {
   return `months-${view.key}`;
 }
 
+/** Why there is no estimate for a category */
+function NoEstimate({ range }: { range: CategoryRange }) {
+  return (
+    <Alert role="note" title="We cannot estimate this one">
+      {range.priorityDate ? (
+        <>
+          The wait depends on your priority date. See{" "}
+          <Anchor href={PRIORITY_DATE_CUTOFFS[range.key] ?? "/visa-bulletin"}>
+            today&rsquo;s cutoff dates
+          </Anchor>
+          .
+        </>
+      ) : range.suppressed === "nearly stopped" ? (
+        `USCIS has nearly stopped deciding these cases. It decided ${Math.round(
+          (1 - (range.shockRatio ?? 0)) * 100,
+        )}% fewer than usual.`
+      ) : (
+        "USCIS decided too few of these cases last quarter."
+      )}
+    </Alert>
+  );
+}
+
+/** The most likely range of every category, for all of them together: a
+ * category with an estimate, or why it has none */
+function CategoryRanges({ ranges }: Pick<Props, "ranges">) {
+  const today = getToday();
+  return (
+    <Stack gap="xs">
+      <Text>If you file today, USCIS will most likely decide in:</Text>
+      <ListRows>
+        {ranges.map((range) => (
+          <ListItem
+            key={range.key}
+            label={range.name}
+            figure={
+              range.priorityDate ? (
+                <RowFigure value="Priority date" />
+              ) : range.suppressed !== null ? (
+                <RowFigure value="No estimate" />
+              ) : (
+                <RowFigure
+                  value={formatMonthRange(
+                    addMonths(today, range.q[1]),
+                    addMonths(today, range.q[3]),
+                  )}
+                />
+              )
+            }
+          />
+        ))}
+      </ListRows>
+    </Stack>
+  );
+}
+
 /** What to expect from the form's category, and its newest numbers */
 function ViewStats({
   view,
@@ -352,43 +410,53 @@ function ViewStats({
 }) {
   // the view's own range, when it has one: the headline for a form with one
   // category, none for all categories together
-  const range = only
-    ? headline
-    : (ranges.find(
-        ({ key, priorityDate, suppressed }) =>
-          key === view.key && !priorityDate && suppressed === null,
-      ) ?? null);
+  const own = only
+    ? (headline ?? ranges[0])
+    : ranges.find(({ key }) => key === view.key);
   const { points, period } = newestPoints(view, monthly);
   const newestMonth = wholeFormMonths(view, monthly)?.points.at(-1);
   return (
-    <Stack gap="sm">
-      <UscisStats
-        points={points}
-        headline={range}
-        backlogSuppressed={clearingSuppressed(points[points.length - 1])}
-        period={period}
-        medianLabel={view.points[view.points.length - 1].label}
-      />
-      {newestMonth !== undefined && (
-        <Text size="sm" c="dimmed">
-          All categories together have newer numbers, to {newestMonth.label}:{" "}
-          <Anchor href={`#${monthsId(view)}`}>see them month by month</Anchor>.
-        </Text>
+    <Stack gap="lg">
+      {own !== undefined ? (
+        own.priorityDate || own.suppressed !== null ? (
+          <NoEstimate range={own} />
+        ) : (
+          <EstimateSign
+            range={own}
+            label={view.points[view.points.length - 1].label}
+          />
+        )
+      ) : (
+        ranges.length > 0 && <CategoryRanges ranges={ranges} />
       )}
+      <Stack gap="xs">
+        <UscisStats
+          points={points}
+          backlogSuppressed={clearingSuppressed(points[points.length - 1])}
+          period={period}
+        />
+        {newestMonth !== undefined && (
+          <Text size="sm" c="dimmed">
+            <Anchor href={`#${monthsId(view)}`}>
+              Numbers for {newestMonth.label}
+            </Anchor>{" "}
+            are out for all categories together.
+          </Text>
+        )}
+      </Stack>
     </Stack>
   );
 }
 
-/** How a category's applications and its backlog went over the years */
-function ViewCharts({
+/** A category's months, and its backlog over the years */
+function ViewFolds({
   view,
   subject,
   form,
-  source,
   ranges,
   republished,
   monthly,
-}: Pick<Props, "form" | "source" | "ranges" | "republished" | "monthly"> & {
+}: Pick<Props, "form" | "ranges" | "republished" | "monthly"> & {
   view: FormView;
   /** The form and the category (who) */ subject: string;
 }) {
@@ -400,69 +468,39 @@ function ViewCharts({
   const clearingGaps = points.some(
     (point) => clearingSuppressed(point) !== null,
   );
+  const hasMedian = view.processingTimeSeries.length > 0;
   const hasClearing = points.some(({ waitMonths }) => waitMonths !== null);
   return (
-    <Stack gap="xl">
-      <Stack gap="sm">
-        <Title order={2}>What happened to the applications</Title>
-        <OutcomesChart
-          points={points}
-          subject={subject}
-          source={source}
-          sourceName="All USCIS Application and Petition Form Types"
-          breaks={view.breaks}
-        />
-        {months !== null && (
+    <>
+      {months !== null && (
+        <Fold title="Month by month">
           <UscisMonths
             id={monthsId(view)}
             monthly={months}
             wholeForm={formMonths === null ? null : form}
           />
-        )}
-      </Stack>
-      {(hasClearing || view.processingTimeSeries.length > 0) && (
-        <Stack gap="sm">
-          <Title order={2}>
-            {view.processingTimeSeries.length > 0
+        </Fold>
+      )}
+      {(hasClearing || hasMedian) && (
+        <Fold
+          title={
+            hasMedian
               ? "USCIS median and backlog over time"
-              : "Backlog over time"}
-          </Title>
+              : "Backlog over time"
+          }
+        >
           <Text>
-            Time to clear backlog is how long USCIS would need to decide every
-            pending case if it kept deciding them at the same speed. It is not
-            your wait: the pile includes cases on hold and{" "}
+            &ldquo;Time to clear backlog&rdquo; is how long USCIS needs to
+            decide every open case at its speed now. It is not your wait: some
+            of these cases{" "}
             {ranges.some(
               ({ key, priorityDate }) =>
                 priorityDate && (isTotal || key === view.key),
             )
-              ? "cases waiting for a visa number"
-              : "cases USCIS cannot decide yet"}
+              ? "are waiting for a visa number"
+              : "are on hold"}
             .
           </Text>
-          <MoreDetails label="How to read the chart">
-            <Text size="sm">
-              {clearingGaps &&
-                "The chart shows no time to clear the backlog for quarters in which USCIS decided fewer than 100, too few to divide by. "}
-              {view.processingTimeSeries.length === 0
-                ? `USCIS does not publish a median processing time for ${
-                    isTotal ? "this form" : "this category"
-                  }.`
-                : view.lastMedian !== null &&
-                  `USCIS has not published a median for ${
-                    isTotal ? "this form" : "this category"
-                  } since ${view.lastMedian}.`}
-              {view.processingTimeSeries.length > 0 &&
-                republished
-                  .filter(({ quarter }) =>
-                    points.some((point) => point.quarter === quarter),
-                  )
-                  .map(
-                    ({ label }) =>
-                      ` For ${label}, USCIS published the quarter before's medians again, so the chart has none for ${label}.`,
-                  )
-                  .join("")}
-            </Text>
-          </MoreDetails>
           <WaitChart
             points={points}
             subject={subject}
@@ -470,9 +508,77 @@ function ViewCharts({
             processingTimeSeries={view.processingTimeSeries}
             breaks={view.breaks}
           />
-        </Stack>
+          <Text size="xs" c="dimmed">
+            {clearingGaps &&
+              "Quarters in which USCIS decided fewer than 100 cases have no time to clear the backlog. "}
+            {!hasMedian
+              ? `USCIS does not publish a median processing time for ${
+                  isTotal ? "this form" : "this category"
+                }.`
+              : view.lastMedian !== null &&
+                `USCIS has not published a median for ${
+                  isTotal ? "this form" : "this category"
+                } since ${view.lastMedian}.`}
+            {hasMedian &&
+              republished
+                .filter(({ quarter }) =>
+                  points.some((point) => point.quarter === quarter),
+                )
+                .map(
+                  ({ label }) =>
+                    ` For ${label}, USCIS published the quarter before’s medians again, so the chart leaves them out.`,
+                )
+                .join("")}
+          </Text>
+        </Fold>
       )}
-    </Stack>
+    </>
+  );
+}
+
+/** The table of a quarter's counts, a row per category */
+function VariantsTable({ variants, views }: Pick<Props, "variants" | "views">) {
+  return (
+    <Table minWidth={640} right="numbers">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Received</th>
+          <th>Approved</th>
+          <th>Denied</th>
+          <th>Pending</th>
+          <th>USCIS median</th>
+        </tr>
+      </thead>
+      <tbody>
+        {variants.map((variant) => (
+          <tr
+            key={variant.key}
+            {...chosenRow(
+              "category",
+              variant.key,
+              variant.key === views[0].key,
+            )}
+          >
+            <td>
+              {/* its short name where it has one: USCIS's title repeats the
+                  form's */}
+              {views.find(({ key }) => key === variant.key)?.name ??
+                variant.title}
+            </td>
+            <td>{formatCount(variant.received)}</td>
+            <td>{formatCount(variant.approved)}</td>
+            <td>{formatCount(variant.denied)}</td>
+            <td>{formatCount(variant.pending)}</td>
+            <td>
+              {variant.processingTime === null
+                ? "n/a"
+                : formatMedian(variant.processingTime)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
   );
 }
 
@@ -530,6 +636,7 @@ function FormPage({
           headline.premium ? ", premium and regular processing together" : ""
         }.`;
   const premium = PREMIUM_PROCESSING[form];
+  const aka = FORM_SEARCH_TERMS[form]?.aka ?? null;
   const path = `/uscis/${slug}`;
   // the offices by the number each row shows: its decisions (or approvals)
   const sortedOffices = sortBy(
@@ -561,247 +668,129 @@ function FormPage({
           ]),
         ]}
       />
-      <Button
-        href="/uscis"
-        leftSection={<ChevronLeftIcon />}
-        style={{ alignSelf: "flex-start" }}
-      >
-        Change form
-      </Button>
-      <Stack gap="sm">
+      <Stack gap="lg">
         <Stack gap="xs">
+          <BackLink href="/uscis">All forms</BackLink>
           <Title order={1}>{form} processing times</Title>
           {/* overflowWrap: a title such as the I-899's
               "Determination/Reasonable" is one word wider than a phone */}
           <Text size="lg" style={{ overflowWrap: "anywhere" }}>
-            {title}. Newest:{" "}
-            {/* the newest numbers there are for the category */}
-            <ChosenText
-              name="category"
-              options={views.map((view) => {
-                const { points } = newestPoints(view, monthly);
-                return { key: view.key, text: points[points.length - 1].label };
-              })}
-            />
-            .
+            {aka ?? title}
           </Text>
         </Stack>
-        {views.length > 1 && (
-          <ChoiceChips
-            name="category"
-            label="Category"
-            options={views.map(({ key, name }) => ({
-              value: key,
-              label: name,
-            }))}
-          />
-        )}
-        <Choices name="category" options={views}>
+        <ChoiceTabs name="category" label="Your category" options={views}>
           {(view) => (
-            <ViewStats
-              view={view}
-              only={views.length === 1}
-              ranges={ranges}
-              headline={headline}
-              monthly={monthly}
-            />
+            <Stack gap="xl">
+              <ViewStats
+                view={view}
+                only={views.length === 1}
+                ranges={ranges}
+                headline={headline}
+                monthly={monthly}
+              />
+              <Stack gap="sm">
+                <Title order={2}>What happened to the applications</Title>
+                <OutcomesChart
+                  points={view.points}
+                  subject={who(form, view, views)}
+                  source={source}
+                  sourceName="All USCIS Application and Petition Form Types"
+                  breaks={view.breaks}
+                />
+              </Stack>
+              <Folds>
+                <ViewFolds
+                  view={view}
+                  subject={who(form, view, views)}
+                  form={form}
+                  ranges={ranges}
+                  republished={republished}
+                  monthly={monthly}
+                />
+              </Folds>
+            </Stack>
           )}
-        </Choices>
-        {FORM_ALERTS[form] !== undefined && (
-          <DiscordUpdates when={FORM_ALERTS[form]} />
-        )}
+        </ChoiceTabs>
         <Stack gap="xs" className="vw-rows">
           <PolicyNews page={path} />
           <UscisCases cases={cases} />
         </Stack>
-        {offices.length > 0 && (
-          // the list is at the end of a long page, and an office's own
-          // numbers are what many people come for
+      </Stack>
+      <Stack gap="sm">
+        <ListRows>
+          {[
+            related?.timeline !== undefined && (
+              <ListRow
+                key="timeline"
+                href={related.timeline.href}
+                label={<strong>Already filed?</strong>}
+                detail={`See your own dates in the ${related.timeline.text}`}
+              />
+            ),
+            offices.length > 0 && (
+              // the list is at the end of the page, and an office's own
+              // numbers are what many people come for
+              <ListRow
+                key="offices"
+                href={`#${OFFICES_ID}`}
+                label={<strong>Find your field office</strong>}
+                detail="See if it is faster or slower"
+              />
+            ),
+          ].filter((row) => row !== false)}
+        </ListRows>
+        {related?.next !== undefined && (
           <Text>
-            <Anchor href={`#${OFFICES_ID}`}>Find your field office</Anchor> to
-            see its own numbers.
+            {related.next.map((part, index) =>
+              typeof part === "string" ? (
+                <Fragment key={index}>{part}</Fragment>
+              ) : (
+                <Anchor href={part.href} key={index}>
+                  {part.text}
+                </Anchor>
+              ),
+            )}
           </Text>
         )}
-        {related !== undefined && (
-          <Text>
-            {related.next !== undefined && (
-              <>
-                {related.next.map((part, index) =>
-                  typeof part === "string" ? (
-                    <Fragment key={index}>{part}</Fragment>
-                  ) : (
-                    <Anchor href={part.href} key={index}>
-                      {part.text}
-                    </Anchor>
-                  ),
-                )}
-                {related.timeline !== undefined && " "}
-              </>
-            )}
-            {related.timeline !== undefined && (
-              <>
-                See the whole wait as dates in the{" "}
-                <Anchor href={related.timeline.href}>
-                  {related.timeline.text}
-                </Anchor>
-                .
-              </>
-            )}
-          </Text>
+        {FORM_ALERTS[form] !== undefined && (
+          <DiscordUpdates when={FORM_ALERTS[form]} />
         )}
       </Stack>
-      {/* for a form with one category, the stamp has said it all */}
-      {(ranges.length > 1 || (ranges.length === 1 && headline === null)) && (
-        <Stack gap="sm">
-          <Title order={2}>If you file today</Title>
-          <Table minWidth={300} striped right="last" pinned={false}>
-            <thead>
-              <tr>
-                <th>Category</th>
-                <th>Most likely (50%)</th>
-                <th>Could be (80%)</th>
-                <th>USCIS median</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ranges.map((range) => (
-                <tr key={range.key}>
-                  <td>{range.name}</td>
-                  {range.priorityDate ? (
-                    <td colSpan={2}>
-                      Depends on your priority date: see{" "}
-                      <Anchor
-                        href={
-                          PRIORITY_DATE_CUTOFFS[range.key] ?? "/visa-bulletin"
-                        }
-                      >
-                        today&rsquo;s cutoff dates
-                      </Anchor>
-                      .
-                    </td>
-                  ) : range.suppressed === "too few decisions" ? (
-                    <td colSpan={2}>
-                      No range: too few decisions last quarter
-                    </td>
-                  ) : range.suppressed === "nearly stopped" ? (
-                    <td colSpan={2}>
-                      No range: USCIS has nearly stopped deciding these (
-                      {Math.round((1 - (range.shockRatio ?? 0)) * 100)}% fewer
-                      than usual)
-                    </td>
-                  ) : (
-                    <>
-                      <td>
-                        <RangeText low={range.q[1]} high={range.q[3]} />
-                        {range.premium && (
-                          <Text size="sm" c="dimmed">
-                            premium and regular together
-                          </Text>
-                        )}
-                      </td>
-                      <td>
-                        <RangeText low={range.q[0]} high={range.q[4]} />
-                      </td>
-                    </>
-                  )}
-                  <td>{formatMedian(range.median)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </Stack>
-      )}
-      <Choices name="category" options={views}>
-        {(view) => (
-          <ViewCharts
-            view={view}
-            subject={who(form, view, views)}
-            form={form}
-            source={source}
-            ranges={ranges}
-            republished={republished}
-            monthly={monthly}
-          />
-        )}
-      </Choices>
       {variants.length > 1 && (
-        <Stack gap="sm">
-          <Title order={2}>By category, {newest.label}</Title>
-          <Table minWidth={640} striped right="numbers">
-            <thead>
-              <tr>
-                <th>Category</th>
-                <th>Received</th>
-                <th>Approved</th>
-                <th>Denied</th>
-                <th>Pending</th>
-                <th>USCIS median</th>
-              </tr>
-            </thead>
-            <tbody>
-              {variants.map((variant) => (
-                <tr
-                  key={variant.key}
-                  {...chosenRow(
-                    "category",
-                    variant.key,
-                    variant.key === views[0].key,
-                  )}
-                >
-                  <td>
-                    {/* its short name where it has one: USCIS's title
-                          repeats the form's */}
-                    {views.find(({ key }) => key === variant.key)?.name ??
-                      variant.title}
-                  </td>
-                  <td>{formatCount(variant.received)}</td>
-                  <td>{formatCount(variant.approved)}</td>
-                  <td>{formatCount(variant.denied)}</td>
-                  <td>{formatCount(variant.pending)}</td>
-                  <td>
-                    {variant.processingTime === null
-                      ? "n/a"
-                      : formatMedian(variant.processingTime)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </Stack>
+        <Folds>
+          <Fold title={`All categories, ${newest.label}`}>
+            <VariantsTable variants={variants} views={views} />
+          </Fold>
+        </Folds>
       )}
       {offices.length > 0 && (
         <Stack gap="sm">
-          {/* below the fixed header when the link above jumps here */}
-          <Title order={2} id={OFFICES_ID} style={{ scrollMarginTop: "5rem" }}>
-            By field office
+          <Title order={2} id={OFFICES_ID} style={{ scrollMarginTop: "1rem" }}>
+            Field offices
           </Title>
-          <Text>
-            Not sure which office has your case?{" "}
+          <SearchBox
+            label="Find your office"
+            placeholder="e.g. San Francisco or CA"
+            noun={["office", "offices"]}
+            hint="Try the city or the state, such as Houston, Texas or TX."
+          />
+          <Text size="sm" c="dimmed">
+            Not sure which one is yours? Use{" "}
             <Anchor
               href="https://www.uscis.gov/about-us/find-a-uscis-office/field-offices"
               target="_blank"
               rel="noopener"
             >
-              Look it up on USCIS&rsquo;s office locator
+              USCIS&rsquo;s office finder
             </Anchor>
             .
           </Text>
-          <SearchBox
-            label="Find your field office"
-            placeholder="e.g. San Francisco or CA"
-            noun={["office", "offices"]}
-            hint="Try the city or the state, such as Houston, Texas or TX."
-          />
-          <Text size="xs" c="dimmed">
-            {`Each office’s ${
-              officeCategory === null ? form : `${form} (${officeCategory})`
-            } decisions in ${officeLabel ?? "the newest quarter"}, most first.${
-              offices.some(({ category }) => category !== null)
-                ? " An office whose count is of another category names it."
-                : ""
-            }`}
+          <Text size="sm" c="dimmed">
+            {`${
+              officeCategory === null ? "Cases" : `${officeCategory} cases`
+            } decided in ${officeLabel ?? "the newest quarter"}:`}
           </Text>
-          <ListRows twoColumns>
+          <ListRows limit={`Show all ${offices.length} offices`}>
             {sortedOffices.map(
               ({
                 slug: officeSlug,
@@ -822,35 +811,24 @@ function FormPage({
                       (region) => region !== null,
                     ),
                   }}
-                  rightSection={
+                  figure={
                     // with the denials unpublished, the approvals are all
                     // there is to show
                     (completions !== null || approved !== null) && (
                       <RowFigure
-                        value={`${
+                        value={
                           completions !== null
-                            ? `${approximately(
+                            ? approximately(
                                 formatCount(completions),
                                 approximate,
-                              )} decided`
+                              )
                             : `${formatCount(approved)} approved`
-                        }${category === null ? "" : ` · ${category}`}`}
+                        }
+                        note={category ?? undefined}
                       />
                     )
                   }
-                  label={
-                    <>
-                      <Highlight span>{name}</Highlight>
-                      {stateCode !== null && (
-                        <>
-                          {" "}
-                          <Highlight span size="sm" c="dimmed">
-                            {stateCode}
-                          </Highlight>
-                        </>
-                      )}
-                    </>
-                  }
+                  label={<PlaceLabel name={name} region={stateCode} />}
                 />
               ),
             )}

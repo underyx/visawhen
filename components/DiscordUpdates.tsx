@@ -8,7 +8,7 @@ import { DISCORD_URL } from "./links";
 // members give themselves when they join (the server's onboarding question)
 // or later, under Channels & Roles. These pages and the footer say so in
 // one quiet line (Bence: "not in obnoxious ways"): small, dimmed, with a
-// link, and no button or banner. The header's Discord button is hidden on
+// link, and no button or banner. The header's Discord link is hidden on
 // phones, so the footer's line is the Discord link every screen has.
 
 /** The forms whose new numbers data/notify.ts posts, with what the alert is
@@ -36,7 +36,7 @@ function DiscordLink() {
   );
 }
 
-/** The line under a page's figures. `when` says what the alert is for:
+/** The line at the end of a page's figures. `when` says what the alert is for:
  * the N-400's page shows quarters, but the alert comes with each month. */
 export default function DiscordUpdates({ when }: { when: string }) {
   return (
@@ -50,7 +50,7 @@ export default function DiscordUpdates({ when }: { when: string }) {
 /** The footer's line, for all of the alerts. */
 export function DiscordFooterLine() {
   return (
-    <Text size="sm" mt="sm">
+    <Text size="sm">
       <InlineDiscordIcon />
       Get an alert on <DiscordLink /> when new numbers come out.
     </Text>

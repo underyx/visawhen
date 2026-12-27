@@ -1,33 +1,39 @@
-import { Highlight, NavLink } from "./ui";
 import type { ComponentChildren, RenderableProps } from "preact";
+import { ChevronRightIcon } from "./icons";
 import classes from "./ListRow.module.css";
+import { Highlight, WholeCodes } from "./ui";
+
+// A list of links, each a full-width row: what it is on the left, its number
+// on the right.
 
 interface ListRowsProps {
-  /** Two rows side by side on a wide screen, for rows with a short label (a
-   * city): in one column their badge sits a screen's width away from it */
-  twoColumns?: boolean;
-  /** Every row's label is a CodeLabel */
-  codes?: boolean;
+  /** Shows only the first eight until the visitor asks for the rest with
+   * this link ("Show all 88 offices") or searches the list: a phone's thumb
+   * should not have to pass two hundred rows to get to the page's end */
+  limit?: string;
 }
 
-/** The box the rows sit in. */
-export function ListRows({
-  twoColumns = false,
-  codes = false,
-  children,
-}: RenderableProps<ListRowsProps>) {
+/** With one more or two, showing them is shorter than the link to them */
+const LIMIT = 8 + 2;
+
+export function ListRows({ limit, children }: RenderableProps<ListRowsProps>) {
+  if (Array.isArray(children) && children.length === 0) return null;
+  const limited =
+    limit !== undefined && Array.isArray(children) && children.length > LIMIT;
   return (
-    <div
-      className={[
-        classes.list,
-        twoColumns && classes.twoColumns,
-        codes && classes.codes,
-      ]
-        .filter(Boolean)
-        .join(" ")}
-      data-rows
-    >
-      {children}
+    <div>
+      <div
+        className={classes.list}
+        data-rows
+        data-limit={limited ? "" : undefined}
+      >
+        {children}
+      </div>
+      {limited && (
+        <details>
+          <summary className={classes.more}>{limit}</summary>
+        </details>
+      )}
     </div>
   );
 }
@@ -37,37 +43,56 @@ export function RowFigure({ value, note }: { value: string; note?: string }) {
   return (
     <div className={classes.figure}>
       <span className={classes.value}>{value}</span>
-      {note !== undefined && <span className={classes.figureNote}>{note}</span>}
+      {note !== undefined && (
+        <span className={classes.note}>
+          <WholeCodes>{note}</WholeCodes>
+        </span>
+      )}
     </div>
   );
 }
 
-interface CodeLabelProps {
-  /** "I-130", "CR1/IR1" */
+/** The label of a row for something with a code: "I-130 Family petition".
+ * `name` is null when we do not know what it is. */
+export function CodeLabel({
+  code,
+  name,
+}: {
   code: string;
-  /** What it is, in plain words; null when we do not know */
   name: string | null;
-  /** A small line under it, such as the form's official title */
-  note?: ComponentChildren;
+}) {
+  return (
+    <span className={classes.coded}>
+      <Highlight component="span" inherit className={classes.code}>
+        {code}
+      </Highlight>{" "}
+      {name !== null && (
+        <Highlight component="span" inherit>
+          <WholeCodes>{name}</WholeCodes>
+        </Highlight>
+      )}
+    </span>
+  );
 }
 
-/** The label of a row for something with a code, in a list with codes
- * (ListRows): the codes make a column of their own, so that the names all
- * start at one edge. */
-export function CodeLabel({ code, name, note }: CodeLabelProps) {
+/** The label of a row for a place: its name, and its state or country */
+export function PlaceLabel({
+  name,
+  region,
+}: {
+  name: string;
+  region: string | null;
+}) {
   return (
     <>
-      <Highlight component="span" className={classes.code}>
-        {code}
+      <Highlight span inherit className={classes.code}>
+        {name}
       </Highlight>
-      <div className={classes.name}>
-        {name === null ? (
-          <span className={classes.unknown}>No description</span>
-        ) : (
-          <Highlight component="span">{name}</Highlight>
-        )}
-        {note !== undefined && <span className={classes.note}>{note}</span>}
-      </div>
+      {region !== null && (
+        <Highlight span inherit className={classes.region}>
+          {region}
+        </Highlight>
+      )}
     </>
   );
 }
@@ -76,8 +101,10 @@ interface Props {
   href: string;
   /** Wraps onto as many lines as it needs */
   label: ComponentChildren;
+  /** A quieter line under it */
+  detail?: ComponentChildren;
   /** Kept at the right, never shrunk */
-  rightSection?: ComponentChildren;
+  figure?: ComponentChildren;
   /** What a search box finds the row by, normalized (search.ts); without it,
    * by the texts it highlights */
   find?: string;
@@ -86,30 +113,31 @@ interface Props {
   place?: { names: string[]; regions: string[] };
 }
 
-export function ListRow({ href, label, rightSection, find, place }: Props) {
+export function ListRow({ href, label, detail, figure, find, place }: Props) {
   return (
-    <NavLink
+    <a
       href={href}
+      className={classes.row}
       data-find={find}
       data-place={place && JSON.stringify(place)}
-      label={label}
-      rightSection={rightSection}
-      className={classes.row}
-      classNames={{ label: classes.label }}
-    />
+    >
+      <div className={classes.label}>
+        {label}
+        {detail !== undefined && <div className={classes.note}>{detail}</div>}
+      </div>
+      {figure}
+      <ChevronRightIcon className={classes.chevron} />
+    </a>
   );
 }
 
 /** A row like ListRow's for an entry with no page to go to: plain text, not a
  * disabled link, so that keyboards and crawlers do not stop at it. */
-export function ListItem({
-  label,
-  rightSection,
-}: Pick<Props, "label" | "rightSection">) {
+export function ListItem({ label, figure }: Pick<Props, "label" | "figure">) {
   return (
-    <div className={`${classes.row} ${classes.item}`}>
+    <div className={classes.row}>
       <div className={classes.label}>{label}</div>
-      {rightSection}
+      {figure}
     </div>
   );
 }

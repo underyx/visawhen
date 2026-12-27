@@ -1,6 +1,4 @@
 import { sortBy } from "../../../components/sortBy";
-import { ChevronLeftIcon } from "../../../components/icons";
-import type { RenderableProps } from "preact";
 import {
   getAllPosts,
   getAllVisaClasses,
@@ -59,17 +57,13 @@ import {
   overridesUpdate,
   scheduleOverrideFor,
 } from "../../../components/policy";
-import { formatDate, formatShortDate } from "../../../components/dates";
-import { POST_COUNTRIES } from "../../../api/searchTerms";
 import {
-  Alert,
-  Box,
-  Button,
-  NoWrap,
-  Stack,
-  Text,
-  Title,
-} from "../../../components/ui";
+  formatDate,
+  formatMonthRange,
+  formatShortDate,
+} from "../../../components/dates";
+import { POST_COUNTRIES } from "../../../api/searchTerms";
+import { Alert, BackLink, Stack, Text, Title } from "../../../components/ui";
 import { Head, useToday } from "../../context";
 import type { Page } from "../../render";
 import { SearchBox } from "../../../components/SearchBox";
@@ -160,24 +154,6 @@ function sortItems(
   );
 }
 
-/** What opens a collapsed list. It says how many rows the list has, and
- * during a search how many of them match (client/search.ts): `one` or `many`,
- * with the number for "#". */
-function CountedSummary({
-  count,
-  one,
-  many,
-  children,
-}: RenderableProps<{ count: number; one: string; many: string }>) {
-  return (
-    <Text component="summary">
-      <span data-one={one} data-many={many}>
-        {children ?? (count === 1 ? one : many).replace("#", String(count))}
-      </span>
-    </Text>
-  );
-}
-
 function Post({
   postSlug,
   postName,
@@ -211,16 +187,13 @@ function Post({
     visaType === "IV" || NVC_NONIMMIGRANT_CLASSES.includes(visaClassSlug);
   const settled = issuedVisas.filter(isSettled);
   const temporary = issuedVisas.filter((row) => !isSettled(row));
-  const noneIssued = `with none issued at ${postName}, ${formatMonth(
-    recentWindow.first,
-  )} to ${formatMonth(recentWindow.to)}`;
   const classRows = (rows: VisaClassRow[]) => (
-    <ListRows codes>
+    <ListRows limit={`Show all ${rows.length} visa classes`}>
       {rows.map(({ visaClass, visaClassSlug, description }) => (
         <ListRow
           key={visaClassSlug}
           href={`/consulates/${postSlug}/${visaClassSlug}`}
-          rightSection={
+          figure={
             <RowFigure
               value={formatMonthlyRate(
                 (recentMap.get(visaClassSlug) ?? 0) / 12,
@@ -363,7 +336,7 @@ function Post({
   }
 
   return (
-    <Stack>
+    <Stack gap="xl">
       <Head
         title={title}
         description={description}
@@ -375,127 +348,104 @@ function Post({
           ]),
         ]}
       />
-      <Button
-        href="/consulates"
-        leftSection={<ChevronLeftIcon />}
-        style={{ alignSelf: "flex-start" }}
-      >
-        Change consulate
-      </Button>
-      <Stack gap="xs">
-        <Title order={1}>{postName}</Title>
-        {/* The country alone: its other names (POST_COUNTRIES) are for the
-            list's search box. The data's date goes here, not in the card
-            (Bence: numbers first, the date once), and only while the card
-            shows months. */}
-        <Text size="lg">
-          {consulate.country !== null && `${consulate.country}. `}
-          {showsMonths ? (
-            <>
-              Interview months from the State Department&rsquo;s update of{" "}
-              <NoWrap>{formatDate(ivScheduleAsOf)}</NoWrap>.
-            </>
-          ) : (
-            <>Visas issued, in the State Department&rsquo;s own figures.</>
-          )}
-        </Text>
-      </Stack>
-      {inactivity !== null && (
-        // role="note": a standing statement, which screen readers should not
-        // announce on load as they would a role="alert"
-        <Alert role="note" color="gray">
-          {inactivity}
-        </Alert>
-      )}
-      <PolicyNotices consulate={consulate} />
-      <IvScheduleCard
-        postName={postName}
-        asOf={ivScheduleAsOf}
-        schedule={ivSchedule}
-        source={ivScheduleSource}
-        scheduleOverride={scheduleOverride ?? undefined}
-        recentIssued={{
-          count: recentToolIssued,
-          from: recentWindow.from,
-          to: recentWindow.to,
-        }}
-        elsewhere={elsewhere}
-        inactive={inactivity !== null}
-        suspension={
-          suspension === null || consulate.country === null
-            ? undefined
-            : {
-                country: consulate.country,
-                applicants: "immigrant visa",
-              }
-        }
-      />
-      {showsMonths && (
-        <DiscordUpdates when="when consulates’ interview months change" />
-      )}
-      {showsMonths && relativeCutoff !== null && (
-        <TimelineLink post={{ slug: postSlug, name: postName }} />
-      )}
-      {/* The news and who the months are for come after the months, as on
-          /nvc: two thirds of visits are phones, where the notices pushed
-          the months below the fold (Bence) */}
-      <Stack gap="xs">
-        <PolicyNews consulate={consulate} />
-        <ConsulateAudience
-          postSlug={postSlug}
+      <Stack gap="lg">
+        <Stack gap="xs">
+          <BackLink href="/consulates">All consulates</BackLink>
+          <Title order={1}>{postName}</Title>
+          {/* The country alone: its other names (POST_COUNTRIES) are for the
+              list's search box. The data's date only while the page shows
+              interview months. */}
+          <Text size="lg">
+            {[
+              consulate.country,
+              showsMonths
+                ? `Interview months on ${formatDate(ivScheduleAsOf)}`
+                : "Visas issued",
+            ]
+              .filter((part) => part !== null)
+              .join(". ")}
+          </Text>
+        </Stack>
+        {inactivity !== null && (
+          // role="note": a standing statement, which screen readers should not
+          // announce on load as they would a role="alert"
+          <Alert role="note">{inactivity}</Alert>
+        )}
+        <PolicyNotices consulate={consulate} />
+        <IvScheduleCard
           postName={postName}
-          hasK1Page={available.has("k1")}
-          suspended={suspension !== null && !overridden}
+          asOf={ivScheduleAsOf}
+          schedule={ivSchedule}
+          source={ivScheduleSource}
+          scheduleOverride={scheduleOverride ?? undefined}
+          recentIssued={{
+            count: recentToolIssued,
+            from: recentWindow.from,
+            to: recentWindow.to,
+          }}
+          elsewhere={elsewhere}
+          inactive={inactivity !== null}
+          suspension={
+            suspension === null || consulate.country === null
+              ? undefined
+              : {
+                  country: consulate.country,
+                  applicants: "immigrant visa",
+                }
+          }
         />
+        {/* The news and who the months are for come after the months, as on
+            /nvc (Bence) */}
+        <Stack gap="xs" className="vw-rows">
+          <PolicyNews consulate={consulate} />
+          <ConsulateAudience
+            postSlug={postSlug}
+            postName={postName}
+            hasK1Page={available.has("k1")}
+            suspended={suspension !== null && !overridden}
+          />
+        </Stack>
       </Stack>
-      <Title order={2}>Visa classes at {postName}</Title>
-      <SearchBox
-        label="Find your visa class"
-        placeholder="e.g. CR1 or spouse"
-        noun={["visa class", "visa classes"]}
-        hint="Try a class code such as CR1, or a word such as spouse."
-      />
-      <Text size="xs" c="dimmed">
-        On the right: visas issued per month, {formatMonth(recentWindow.from)}{" "}
-        &ndash; {formatMonth(recentWindow.to)}.
-      </Text>
-      {settled.length > 0 && (
-        <Stack gap="sm" data-group>
-          <Title order={3}>Immigrant and fianc&eacute;(e) visas</Title>
-          {classRows(settled)}
+      {showsMonths && (
+        <Stack gap="sm">
+          {relativeCutoff !== null && (
+            <TimelineLink post={{ slug: postSlug, name: postName }} />
+          )}
+          <DiscordUpdates when="when consulates’ interview months change" />
         </Stack>
       )}
-      {temporary.length > 0 &&
-        (settled.length > 0 ? (
-          // Collapsed until searched, but in the page: most visitors come
-          // for an immigrant visa, and a post can have fifty of these.
-          <details data-group>
-            <CountedSummary
-              count={temporary.length}
-              one="# temporary visa class: visitor, student, work and others"
-              many="# temporary visa classes: visitor, student, work and others"
-            />
-            <Box mt="sm">{classRows(temporary)}</Box>
-          </details>
-        ) : (
+      <Stack gap="md">
+        <Title order={2}>Visas issued at {postName}</Title>
+        <SearchBox
+          label="Find your visa class"
+          placeholder="e.g. CR1 or spouse"
+          noun={["visa class", "visa classes"]}
+          hint="Try a class code such as CR1, or a word such as spouse."
+        />
+        <Text size="sm" c="dimmed">
+          Average per month,{" "}
+          {formatMonthRange(recentWindow.from, recentWindow.to)}
+        </Text>
+        {settled.length > 0 && (
           <Stack gap="sm" data-group>
-            <Title order={3}>Temporary visas</Title>
+            <Title order={3}>Immigrant and fianc&eacute;(e) visas</Title>
+            {classRows(settled)}
+          </Stack>
+        )}
+        {temporary.length > 0 && (
+          <Stack gap="sm" data-group>
+            <Title order={3}>Visitor, student, work and other visas</Title>
             {classRows(temporary)}
           </Stack>
-        ))}
-      {neverIssuedVisas.length > 0 && (
-        // Collapsed unless the search finds some of them. They have no page,
-        // so they are text, not links.
-        <details data-group>
-          <CountedSummary
-            count={neverIssuedVisas.length}
-            one={`# matching visa class ${noneIssued}`}
-            many={`# matching visa classes ${noneIssued}`}
-          >
-            {neverIssuedVisas.length} more visa classes {noneIssued}
-          </CountedSummary>
-          <Box mt="sm">
-            <ListRows codes>
+        )}
+        {neverIssuedVisas.length > 0 && (
+          // Only when the search finds some of them. They have no page, so
+          // they are text, not links.
+          <Stack gap="sm" data-group data-search-only>
+            <Title order={3}>
+              Not issued here since {formatMonth(recentWindow.first)}
+            </Title>
+            <ListRows>
               {neverIssuedVisas.map(
                 ({ visaClass, visaClassSlug, description }) => (
                   <ListItem
@@ -505,9 +455,9 @@ function Post({
                 ),
               )}
             </ListRows>
-          </Box>
-        </details>
-      )}
+          </Stack>
+        )}
+      </Stack>
     </Stack>
   );
 }

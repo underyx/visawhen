@@ -1,6 +1,6 @@
 import type { CSSProperties, ComponentChildren } from "preact";
 import { OutOfView, scriptUrls } from "../site/context";
-import { ChipRadios, NativeSelect, SegmentedControl } from "./ui";
+import { NativeSelect, SegmentedControl, TabRadios } from "./ui";
 
 // The parts of a page that have one version per option of a control, such as
 // a table per country: the page has them all, and client/choose.ts shows the
@@ -38,23 +38,41 @@ export function ChoiceButtons({
   );
 }
 
-/** The control as a row of chips */
-export function ChoiceChips({
+/** The control as tabs, joined to what they change: all of `children`. Every
+ * option is in view, also on a phone, where the tabs take a few rows. With
+ * one option there are no tabs, and nothing around the content. */
+export function ChoiceTabs<T extends { key: string; name: string }>({
   name,
-  options,
-  chosen = options[0].value,
   label,
-}: ControlProps & { label: string }) {
+  options,
+  chosen = options[0].key,
+  children,
+}: {
+  name: string;
+  label: string;
+  options: readonly T[];
+  chosen?: string;
+  children: (option: T) => ComponentChildren;
+}) {
+  const content = (
+    <Choices name={name} options={options} chosen={chosen}>
+      {children}
+    </Choices>
+  );
+  if (options.length === 1) return content;
   return (
-    <>
-      <ChipRadios
-        data={options}
-        value={chosen}
-        data-choose={name}
-        aria-label={label}
-      />
+    <TabRadios
+      label={label}
+      data={options.map((option) => ({
+        value: option.key,
+        label: option.name,
+      }))}
+      value={chosen}
+      data-choose={name}
+    >
+      {content}
       <Script />
-    </>
+    </TabRadios>
   );
 }
 
@@ -71,7 +89,6 @@ export function ChoiceSelect({
         label={label}
         data={options}
         data-choose={name}
-        size="md"
         {...props}
       />
       <Script />

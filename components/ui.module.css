@@ -3,7 +3,7 @@
 .text {
   margin: 0;
   font-size: var(--vw-font-size-md);
-  line-height: 1.55;
+  line-height: 1.5;
   font-weight: 400;
 }
 .inherit {
@@ -15,47 +15,37 @@
 }
 .text-sm {
   font-size: var(--vw-font-size-sm);
-  line-height: 1.5;
 }
 .text-lg {
   font-size: var(--vw-font-size-lg);
   line-height: 1.4;
 }
-.text-xl {
-  font-size: clamp(1.3125rem, 1.1rem + 1vw, 1.625rem);
-  line-height: 1.3;
-}
 .fz-sm {
   font-size: var(--vw-font-size-sm);
 }
 
-/* Headings are set condensed, like the printed headings of a form. */
 .title {
   margin: 0;
-  font-weight: 800;
-  font-stretch: 78%;
-  letter-spacing: -0.005em;
+  font-weight: 750;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 .h1 {
-  font-size: clamp(2.125rem, 1.4rem + 3vw, 3.25rem);
-  line-height: 1.02;
-}
-.h2 {
-  font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.0625rem);
+  font-size: clamp(2rem, 1.6rem + 1.8vw, 2.875rem);
   line-height: 1.1;
 }
-.h3 {
-  font-size: 1.3125rem;
+.h2 {
+  font-size: clamp(1.5rem, 1.4rem + 0.5vw, 1.75rem);
   line-height: 1.2;
 }
-.h4 {
-  font-size: 1.125rem;
-  line-height: 1.25;
+.h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
 }
+.h4,
 .h5 {
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: 1.125rem;
+  line-height: 1.35;
 }
 
 .stack {
@@ -86,25 +76,20 @@
   gap: 0.625rem;
 }
 .gap-sm {
-  gap: 0.75rem;
+  gap: 0.875rem;
 }
 .gap-md {
-  gap: 1rem;
-}
-.gap-lg {
   gap: 1.25rem;
 }
+.gap-lg {
+  gap: 1.5rem;
+}
 .gap-xl {
-  gap: 2rem;
+  gap: 2.75rem;
 }
-/* A section's heading is nearer to what it heads than to what is before it,
- * and a page's "Change ..." button is near the title. */
+/* A section's heading is nearer to what it heads than to what is before it */
 .gap-md > .h2:not(:first-child) {
-  margin-top: 1rem;
-}
-.gap-xl > .button,
-.gap-xl > .group:has(> .button) {
-  margin-bottom: -1rem;
+  margin-top: 1.5rem;
 }
 
 .noWrap {
@@ -124,7 +109,7 @@
 /* Links keep a quieter underline until hovered, so that paragraphs full of
  * links still read as text. */
 .anchor {
-  color: var(--vw-stamp);
+  color: var(--vw-accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
@@ -136,10 +121,6 @@
 
 .paper {
   margin-inline: 0;
-  padding: 1rem;
-  border: 1px solid var(--vw-rule);
-  border-radius: 3px;
-  background: var(--vw-surface);
 }
 .divider {
   width: 100%;
@@ -148,162 +129,92 @@
   border-top: 1px solid var(--vw-rule);
 }
 
-/* A notice is a slip on the page: a rule of ink down its left edge. The
- * yellow and orange ones read as a highlighter over the page rather than a
- * warning box. */
+/* A notice: a tinted box, coral for one that should not be missed */
 .alert {
   display: flex;
-  padding: 1rem;
-  overflow: hidden;
-  border: 1px solid transparent;
-  border-left: 4px solid var(--vw-ink);
-  border-radius: 3px;
-  background: var(--vw-surface);
-  font-size: var(--vw-font-size-sm);
+  gap: 0.75rem;
+  padding: 1rem 1.125rem;
+  border-radius: var(--vw-radius-sm);
+  background: var(--vw-panel);
 }
 .highlighted {
-  border-block: 0;
-  border-right: 0;
   background: var(--vw-highlight);
 }
 .alertIcon {
   display: flex;
   align-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: 1px 1rem 0 0;
-  line-height: 1;
+  height: 1.6875rem;
+  color: var(--vw-warning);
 }
 .alertBody {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
+  gap: 0.375rem;
   min-width: 0;
 }
 .alertTitle {
   font-weight: 700;
 }
 
-.button {
+/* The way back to the list a page is from, over its title */
+.back {
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
-  height: 1.875rem;
-  padding-inline: calc(0.875rem / 1.5) 0.875rem;
-  border: 1px solid var(--vw-stamp);
-  border-radius: 3px;
-  color: var(--vw-stamp);
-  font-size: var(--vw-font-size-xs);
+  align-self: flex-start;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  margin-block: -0.5rem -0.25rem;
+  color: var(--vw-accent);
+  font-size: var(--vw-font-size-sm);
   font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
   text-decoration: none;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
 }
-.button > span {
-  text-box: trim-both cap alphabetic;
-}
-.button:hover {
-  background: color-mix(in srgb, var(--vw-stamp) 5%, transparent);
-}
-.button:active {
-  transform: translateY(1px);
+.back:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
-/* sentence case: capitals are for the form numbers the badges carry */
 .badge {
-  display: inline-grid;
-  align-items: center;
-  justify-content: center;
-  width: fit-content;
+  display: inline-block;
   max-width: 100%;
-  overflow: hidden;
+  padding: 0.125rem 0.625rem;
   border: 1px solid transparent;
-  border-radius: 3px;
-  font-weight: 700;
-  cursor: default;
+  border-radius: 4px;
+  font-size: var(--vw-font-size-xs);
+  font-weight: 600;
 }
-.badgeLarge {
-  height: 1.625rem;
-  padding-inline: 0.75rem;
-  font-size: 0.8125rem;
-  line-height: 1.5rem;
-  white-space: nowrap;
-}
-/* wraps instead of cutting its text short on narrow screens */
-.badgeWrapping {
-  padding-inline: 0.625rem;
-  font-size: 0.6875rem;
-  line-height: 1.125rem;
-}
-.badge-filled-ink {
+.badge-filled {
   background: var(--vw-badge);
   color: #fff;
 }
-.badge-light-ink {
-  background: var(--vw-tint);
-  color: var(--vw-ink);
-}
-.badge-light-gray {
-  background: var(--vw-tint-gray);
-  color: var(--vw-ink);
-}
-.badge-outline-gray {
-  border-color: var(--vw-dimmed);
-  color: var(--vw-dimmed);
-}
 .badge-default {
-  border-color: var(--vw-rule);
-  background: var(--vw-surface);
+  border-color: var(--vw-field-edge);
 }
 
-.navLink {
-  display: flex;
-  align-items: center;
-  color: inherit;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.navLink:hover {
-  background: var(--vw-stripe);
-}
-.navLink:active {
-  transform: translateY(1px);
-}
-.navLinkLabel {
-  flex: 1;
-  overflow: hidden;
-}
-.navLinkRight {
-  margin-left: 0.75rem;
-}
-
+/* A table is its rows and the rules between them. */
 .table {
   width: 100%;
-  border: 1px solid var(--vw-rule);
   border-collapse: collapse;
-  background: var(--vw-surface);
   font-size: var(--vw-font-size-sm);
 }
 .table :is(th, td) {
-  padding: 7px var(--cell, 0.625rem);
+  padding: 0.625rem 0 0.625rem var(--cell, 0.75rem);
   text-align: start;
+  vertical-align: baseline;
 }
-@media (max-width: 47.99em) {
-  .table :is(th, td) {
-    padding-inline: var(--cell, 0.375rem);
-  }
+.table :is(th, td):first-child {
+  padding-left: 0;
+}
+.table thead th {
+  padding-top: 0;
+  color: var(--vw-dimmed);
+  font-size: var(--vw-font-size-xs);
+  font-weight: 600;
+  vertical-align: bottom;
 }
 .table tr {
   border-bottom: 1px solid var(--vw-rule);
-}
-.table tbody tr:last-child {
-  border-bottom: 0;
-}
-.striped tbody tr:nth-child(odd) {
-  background: var(--vw-stripe);
 }
 .last :is(th, td):last-child,
 .numbers :is(th, td):not(:first-child) {
@@ -314,8 +225,8 @@
 }
 
 /* A wide table's first column (the category) stays in view while the rest
- * scrolls sideways on a phone: the cells are opaque, in the row's own colour,
- * with a rule down their right edge. */
+ * scrolls sideways on a phone: its cells are opaque, with a rule down their
+ * right edge. */
 .scroll {
   overflow-x: auto;
 }
@@ -323,136 +234,146 @@
   position: sticky;
   left: 0;
   z-index: 1;
-  background: var(--vw-surface);
-  box-shadow: 1px 0 0 var(--vw-rule);
+  padding-right: 0.5rem;
+  background: var(--vw-paper);
 }
-.pinned .striped tbody tr:nth-child(odd) > :first-child {
-  background: var(--vw-stripe);
-}
-/* On a phone the column's long descriptions would take nearly the whole
- * screen and leave no room for the figures, so it wraps at a fixed width. */
-@media (max-width: 48em) {
+@media (max-width: 47.99em) {
   .pinned :is(th, td):first-child {
-    width: 11rem;
-    min-width: 11rem;
+    width: 9rem;
+    min-width: 9rem;
+    box-shadow: 1px 0 0 var(--vw-rule);
   }
 }
 
-.chips {
+/* Tabs over the panel that they change. The chosen one is white like the
+ * panel and runs into it. On a phone the panel is as wide as the screen, and
+ * tabs that do not fit in one row (data-rows) take a few, rather than hide
+ * the last ones. The chosen one is a tile of its own there. */
+.tabsLabel {
+  margin: 0 0 0.5rem !important;
+  font-weight: 600;
+}
+.tabbed {
+  margin-inline: -1rem;
+  border-block: 1px solid var(--vw-rule);
+}
+.tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.625rem;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem 0;
+  background: var(--vw-track);
 }
-.chip input {
+.tab input {
   position: absolute;
   opacity: 0;
 }
-.chip span {
+.tab span {
   display: flex;
   align-items: center;
-  height: 1.75rem;
-  padding-inline: 1.25rem;
-  border: 1px solid var(--vw-rule);
-  border-radius: 1rem;
-  background: var(--vw-surface);
-  font-size: var(--vw-font-size-sm);
+  height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-top: 3px solid transparent;
+  border-radius: 6px 6px 0 0;
+  color: var(--vw-accent);
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-.chip span:hover {
-  background: var(--vw-stripe);
+.tab span:hover {
+  background: var(--vw-hover);
 }
-/* the tick takes its room from the chip's sides */
-.chip svg {
-  display: none;
-  width: 0.75rem;
-  margin-right: 0.5rem;
-  color: var(--vw-stamp);
+.tab :checked + span {
+  border-top-color: var(--vw-accent);
+  background: var(--vw-paper);
+  color: var(--vw-ink);
 }
-.chip :checked + span {
-  padding-inline: 0.625rem;
-  border-color: var(--vw-stamp);
+.tab :focus-visible + span {
+  outline: 3px solid var(--vw-accent);
+  outline-offset: -3px;
 }
-.chip :checked + span svg {
-  display: block;
+.tabPanel {
+  padding: 1.25rem 1rem 0.5rem;
 }
-.chip :focus-visible + span {
-  outline: 2px solid var(--vw-stamp);
-  outline-offset: 2px;
+@media (max-width: 47.99em) {
+  .tabs[data-rows] {
+    gap: 0.25rem;
+    padding-block: 0.5rem;
+  }
+  .tabs[data-rows] span {
+    border-top: 0;
+    border-radius: 6px;
+  }
+}
+@media (min-width: 48em) {
+  .tabbed {
+    margin-inline: 0;
+    border: 1px solid var(--vw-rule);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .tab span {
+    padding-inline: 1rem;
+  }
+  .tabPanel {
+    padding: 1.5rem 1.5rem 0.5rem;
+  }
 }
 
-.selectLabel {
+/* Fields are tall enough for a thumb, and their text is at least 16px, or an
+ * iPhone zooms the page in when one is tapped. */
+.selectLabel,
+.inputLabel {
   display: inline-block;
+  margin-bottom: 0.375rem;
   font-weight: 600;
 }
-.select {
+.select,
+.input {
   appearance: none;
   display: block;
   width: 100%;
-  height: 2.625rem;
-  padding: 0 2.625rem 0 0.875rem;
+  height: 3.25rem;
   border: 1px solid var(--vw-field-edge);
-  border-radius: 3px;
-  background: var(--vw-surface)
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 15 15' fill='%23868e96' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.93179 5.43179C4.75605 5.60753 4.75605 5.89245 4.93179 6.06819C5.10753 6.24392 5.39245 6.24392 5.56819 6.06819L7.49999 4.13638L9.43179 6.06819C9.60753 6.24392 9.89245 6.24392 10.0682 6.06819C10.2439 5.89245 10.2439 5.60753 10.0682 5.43179L7.81819 3.18179C7.73379 3.0974 7.61933 3.04999 7.49999 3.04999C7.38064 3.04999 7.26618 3.0974 7.18179 3.18179L4.93179 5.43179ZM10.0682 9.56819C10.2439 9.39245 10.2439 9.10753 10.0682 8.93179C9.89245 8.75606 9.60753 8.75606 9.43179 8.93179L7.49999 10.8636L5.56819 8.93179C5.39245 8.75606 5.10753 8.75606 4.93179 8.93179C4.75605 9.10753 4.75605 9.39245 4.93179 9.56819L7.18179 11.8182C7.35753 11.9939 7.64245 11.9939 7.81819 11.8182L10.0682 9.56819Z'/%3E%3C/svg%3E")
-    right 0.6875rem center / 1.25rem no-repeat;
+  border-radius: var(--vw-radius-sm);
+  background: var(--vw-surface);
   color: inherit;
+}
+.select {
+  padding: 0 2.75rem 0 1rem;
+  background: var(--vw-surface)
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='none' stroke='%23857d94' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    right 0.875rem center / 1.25rem no-repeat;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
-.selectSmall {
-  height: 2.25rem;
-  padding: 0 2.25rem 0 0.75rem;
-  background-position-x: right 0.5rem;
-  background-size: 1.125rem;
-  font-size: var(--vw-font-size-sm);
-}
 .description {
-  margin-top: 0.3125rem;
+  margin-top: 0.5rem;
   color: var(--vw-dimmed);
-  font-size: calc(var(--vw-font-size-sm) - 0.125rem);
-  line-height: 1.2;
-}
-.select:focus {
-  outline: none;
-  border-color: var(--vw-stamp);
-}
-
-.inputLabel {
-  display: inline-block;
-  margin-bottom: 0.25rem;
-  font-weight: 600;
+  font-size: var(--vw-font-size-sm);
 }
 .inputBox {
   position: relative;
 }
 .inputIcon {
   position: absolute;
-  inset: 1px auto 1px 1px;
+  inset: 0 auto 0 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;
+  width: 3.25rem;
   color: var(--vw-dimmed);
   pointer-events: none;
 }
 .input {
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 3.125rem;
-  padding: 0 calc(3.125rem / 3) 0 3rem;
-  border: 1px solid var(--vw-field-edge);
-  border-radius: 3px;
-  background: var(--vw-surface);
-  color: inherit;
-  font-size: var(--vw-font-size-lg);
+  padding: 0 1rem 0 3.25rem;
 }
-.input:focus {
-  outline: none;
-  border-color: var(--vw-stamp);
+:is(.select, .input):focus {
+  outline: 3px solid var(--vw-accent);
+  outline-offset: -1px;
 }
 .input::placeholder {
   color: var(--vw-placeholder);
@@ -465,8 +386,8 @@
 
 .segments {
   display: inline-flex;
-  padding: 4px;
-  border-radius: 3px;
+  padding: 3px;
+  border-radius: var(--vw-radius-sm);
   background: var(--vw-track);
   font-size: var(--vw-font-size-sm);
 }
@@ -474,21 +395,14 @@
   position: relative;
   flex: 1;
 }
-.segment + .segment {
-  border-left: 1px solid var(--vw-rule);
-}
-.segment:has(:checked),
-.segment:has(:checked) + .segment {
-  border-left-color: transparent;
-}
 .segment input {
   position: absolute;
   opacity: 0;
 }
 .segment span {
   display: block;
-  padding: 3px 10px;
-  border-radius: 1px;
+  padding: 0.4375rem 0.875rem;
+  border-radius: 6px;
   color: var(--vw-dimmed);
   font-weight: 600;
   text-align: center;
@@ -502,17 +416,16 @@
 }
 .segment :checked + span {
   background: var(--vw-track-on);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
   color: var(--vw-ink);
 }
 .segment :focus-visible + span {
-  outline: 2px solid var(--vw-stamp);
+  outline: 3px solid var(--vw-accent);
 }
 .segmentsSmall {
   font-size: var(--vw-font-size-xs);
 }
 .segmentsSmall span {
-  padding: 2px 6px;
+  padding: 0.3125rem 0.625rem;
 }
 
 /* visibleFrom and hiddenFrom: last, to win over the display above */

@@ -1,0 +1,33 @@
+.folds {
+  border-top: 1px solid var(--vw-rule);
+}
+
+.folds:empty {
+  display: none;
+}
+
+.fold {
+  border-bottom: 1px solid var(--vw-rule);
+}
+
+/* at the end of a tab's panel, whose edge is the last line */
+[data-choice] .fold:last-child {
+  border-bottom: 0;
+}
+
+.fold > summary {
+  display: flex;
+  min-height: 3.75rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fold h2 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.35;
+}
+
+.body {
+  padding-block: 0.25rem 1.75rem;
+}

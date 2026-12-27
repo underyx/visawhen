@@ -2,15 +2,16 @@ import { Stack, Text } from "./ui";
 import {
   type CategoryRange,
   formatMedian,
+  formatRangeMonths,
   QUEUE_BASIS,
   slowdownWarning,
 } from "./estimate";
-import { addMonths, formatMonthRange } from "./dates";
+import { addMonths, formatMonthRange, formatMonthYear } from "./dates";
 import { useToday } from "../site/context";
-import { WarningIcon } from "./icons";
 import MoreDetails from "./MoreDetails";
-import { NoteChip } from "./NoteChip";
-import { NotShown, Stat, type StatProps, Stats } from "./Stats";
+import { Sign, SignAnswer } from "./Sign";
+import { Stat, type StatProps, Stats } from "./Stats";
+import TemporaryNotice from "./TemporaryNotice";
 import {
   approvalRatesComparable,
   approximately,
@@ -28,12 +29,22 @@ import {
   WITHHELD_ESTIMATE,
   WITHHELD_RANGE,
 } from "./uscis";
-import classes from "./UscisStats.module.css";
 
 const tooFewToCompare = (period: Span) =>
   `too few to compare with the ${period} before`;
-const stalledBefore = (period: Span) =>
-  `not compared: USCIS nearly stopped deciding these the ${period} before`;
+
+/** A change in words: "+5%" as "up 5% from the quarter before", "−1 pts" as
+ * "down 1 point from the quarter before" */
+function changeText(change: string, period: Span): string {
+  if (change === "unchanged") return `same as the ${period} before`;
+  const amount = change
+    .slice(1)
+    .replace(/^1 pts$/, "1 point")
+    .replace(/pts$/, "points");
+  return `${
+    change.startsWith("+") ? "up" : "down"
+  } ${amount} from the ${period} before`;
+}
 
 /** A change vs. the previous quarter (or month), in green when it is good
  * news and red when it is bad. `fallback` is the line when there is no change
@@ -60,17 +71,10 @@ function ChangeStat({
   return (
     <Stat
       {...props}
-      line={change === null ? fallback : `${change} vs. previous ${period}`}
+      line={change === null ? fallback : changeText(change, period)}
       lineColor={color}
     />
   );
-}
-
-/** A range of the wait, as the months a decision would land in if filed today
- * ("Aug 2027 – Jul 2028") */
-export function RangeText({ low, high }: { low: number; high: number }) {
-  const today = useToday();
-  return <>{formatMonthRange(addMonths(today, low), addMonths(today, high))}</>;
 }
 
 /** Why a point has no time to clear the backlog, when it is for want of a
@@ -104,8 +108,6 @@ function tooSmallToCompare(
 
 interface Props {
   points: QuarterPoint[];
-  /** The range the page leads with, when it has one */
-  headline?: CategoryRange | null;
   /** Why the time to clear the backlog is not shown, when it is not */
   backlogSuppressed?: string | null;
   /** Whether USCIS moved cases in or out in the newest quarter: the pile,
@@ -117,13 +119,59 @@ interface Props {
   /** What each point covers: a quarter, or a month for USCIS's monthly
    * numbers (monthPoints) */
   period?: Span;
-  /** The period of the median the headline range is based on, when the
-   * points are newer than it: "Apr–Jun 2026" */
-  medianLabel?: string;
 }
 
-/** The headline figures of the newest quarter (or month): what to expect if
- * filing today, when there is a range for it, then the backlog and the
+/** The page's answer: when a case filed today will most likely be decided,
+ * and under it how we know, and a warning when the range may be too early.
+ * `label` is the period of the median it rests on: "Apr–Jun 2026". */
+export function EstimateSign({
+  range,
+  label,
+}: {
+  range: CategoryRange;
+  label: string;
+}) {
+  const today = useToday();
+  const dates = (low: number, high: number) =>
+    formatMonthRange(addMonths(today, low), addMonths(today, high));
+  const [lowest, low, , high, highest] = range.q;
+  const warning = slowdownWarning(range, label);
+  return (
+    <Stack gap="sm">
+      <Sign
+        lead="If you file today, USCIS will most likely decide in"
+        foot={
+          <>
+            {formatRangeMonths(low, high)} from now. It could be as early as{" "}
+            {formatMonthYear(addMonths(today, lowest))} or as late as{" "}
+            {formatMonthYear(addMonths(today, highest))}.
+          </>
+        }
+      >
+        <SignAnswer>{dates(low, high)}</SignAnswer>
+      </Sign>
+      {warning !== null && <TemporaryNotice>{warning}</TemporaryNotice>}
+      {range.premium && (
+        <Text size="sm" c="dimmed">
+          This mixes regular cases and premium processing. With premium
+          processing, USCIS acts within weeks.
+        </Text>
+      )}
+      <MoreDetails label="How we worked this out">
+        <Text size="sm">
+          {`USCIS says half of these cases took less than ${formatMedian(
+            range.median,
+          )} in ${label}. We widen that by how much waits have changed in the past. We expect half of cases to be decided in the big range, and 8 in 10 in the wider one.`}
+          {range.shock &&
+            " We make the range wider when USCIS decides far fewer cases than usual, as it does now."}
+          {range.queueMonths !== null && ` ${QUEUE_BASIS}`}
+        </Text>
+      </MoreDetails>
+    </Stack>
+  );
+}
+
+/** The figures of the newest quarter (or month): the backlog and the
  * period's decisions, with their change since the one before where it means
  * something: not for counts too small to compare (MIN_CHANGE_BASE), a
  * pending count that filings and decisions do not account for
@@ -131,12 +179,10 @@ interface Props {
  * worked out from a count USCIS withheld. */
 export default function UscisStats({
   points,
-  headline = null,
   backlogSuppressed = null,
   moved = null,
   rarelyApproved = false,
   period = "quarter",
-  medianLabel,
 }: Props) {
   const current = points[points.length - 1];
   const previous = points[points.length - 2];
@@ -164,237 +210,174 @@ export default function UscisStats({
         ? "Approvals"
         : "Denials";
   const [withheldLow, withheldHigh] = WITHHELD_RANGE;
-  const warning =
-    headline === null
-      ? null
-      : slowdownWarning(headline, medianLabel ?? current.label);
   return (
-    <Stack gap="lg">
-      {headline !== null && (
-        <div className={classes.estimate}>
-          <div className={classes.stamp}>
-            {/* no category in the label: the picked radio names it, and with
-                it the label wrapped to two lines on a phone */}
-            <div className={classes.stampLabel}>
-              If you file today, most likely
-            </div>
-            <div className={classes.stampRange}>
-              <RangeText low={headline.q[1]} high={headline.q[3]} />
-            </div>
-            <div className={classes.stampFoot}>
-              could be <RangeText low={headline.q[0]} high={headline.q[4]} />
-            </div>
-          </div>
-          <Stack gap={6} className={classes.aside}>
-            <MoreDetails label="How we worked this out">
-              <Text size="sm">
-                {`The range starts from USCIS’s median of ${formatMedian(
-                  headline.median,
-                )} for ${
-                  medianLabel ?? current.label
-                }. Half of cases take longer than the median, and some take much longer. The wait can also change after you file. So we widen the median, by how much both changed waits in the past. We expect about half of cases to be decided in the most likely range, and 8 in 10 in the could-be range.`}
-                {headline.shock &&
-                  " We make the range wider when USCIS decides far fewer cases than usual, as it does now. But after a slowdown like this, a wait is harder to predict."}
-                {headline.queueMonths !== null && ` ${QUEUE_BASIS}`}
-              </Text>
-            </MoreDetails>
-            {warning !== null && (
-              // A warning chip at the figure it qualifies, as /nvc's "stalled"
-              // chip is (Bence's design): a phone visitor reads the stamp and
-              // leaves, so the caveat that it understates cannot sit lower.
-              <div>
-                <NoteChip
-                  label="USCIS deciding fewer cases"
-                  icon={<WarningIcon />}
-                  tone="warning"
-                  title="USCIS is deciding fewer of these cases"
-                >
-                  <Text size="sm">{warning}</Text>
-                </NoteChip>
-              </div>
-            )}
-            {headline.premium && (
-              <Text size="sm" c="dimmed">
-                Premium and regular processing together: with premium
-                processing, USCIS acts within weeks.
-              </Text>
-            )}
-          </Stack>
-        </div>
-      )}
-      <Stats>
-        <Stat
-          label="Time to clear backlog"
-          value={
-            notShown === null ? (
-              approximately(
+    <Stats>
+      <Stat
+        label="Time to clear backlog"
+        value={
+          notShown === null
+            ? approximately(
                 formatMonths(current.waitMonths),
                 current.approximate,
               )
-            ) : (
-              <NotShown>{`Not shown: ${notShown}`}</NotShown>
-            )
-          }
+            : null
+        }
+        line={
+          notShown !== null
+            ? `Not shown: ${notShown}`
+            : moved === "in"
+              ? "includes cases moved or routed here"
+              : moved === "out"
+                ? "after USCIS moved cases away"
+                : trend === null ||
+                    previous?.waitMonths === null ||
+                    previous?.waitMonths === undefined
+                  ? null
+                  : trend === "rising"
+                    ? `up from ${formatMonths(previous.waitMonths)}`
+                    : trend === "easing"
+                      ? `down from ${formatMonths(previous.waitMonths)}`
+                      : formatMonths(previous.waitMonths) ===
+                          formatMonths(current.waitMonths)
+                        ? `same as the ${period} before`
+                        : `about the same (was ${formatMonths(previous.waitMonths)})`
+        }
+        lineColor="dimmed"
+      />
+      {moved !== null && pendingChange !== null ? (
+        // not good or bad news: cases moved, the office did not fall
+        // behind or catch up
+        <Stat
+          label="Pending applications"
+          value={formatCount(current.pending)}
           line={
-            notShown !== null
-              ? null
-              : moved === "in"
-                ? "includes cases moved or routed here"
-                : moved === "out"
-                  ? "after USCIS moved cases away"
-                  : trend === null ||
-                      previous?.waitMonths === null ||
-                      previous?.waitMonths === undefined
-                    ? null
-                    : trend === "rising"
-                      ? `up from ${formatMonths(previous.waitMonths)}`
-                      : trend === "easing"
-                        ? `down from ${formatMonths(previous.waitMonths)}`
-                        : formatMonths(previous.waitMonths) ===
-                            formatMonths(current.waitMonths)
-                          ? `same as the ${period} before`
-                          : `about the same (was ${formatMonths(previous.waitMonths)})`
+            pendingChange === "unchanged"
+              ? pendingChange
+              : `${pendingChange}, cases moved ${
+                  moved === "in" ? "or routed in" : "out"
+                }`
           }
           lineColor="dimmed"
         />
-        {moved !== null && pendingChange !== null ? (
-          // not good or bad news: cases moved, the office did not fall
-          // behind or catch up
-          <Stat
-            label="Pending applications"
-            value={formatCount(current.pending)}
-            line={
-              pendingChange === "unchanged"
-                ? pendingChange
-                : `${pendingChange}, cases moved ${
-                    moved === "in" ? "or routed in" : "out"
-                  }`
-            }
-            lineColor="dimmed"
-          />
-        ) : !reliable && pendingChange !== null ? (
-          // a change the quarter's filings and decisions do not account for
-          <Stat
-            label="Pending applications"
-            value={formatCount(current.pending)}
-            line={`${pendingChange}, more than ${
-              pendingChange.startsWith("+") ? "filings" : "decisions"
-            } explain`}
-            lineColor="dimmed"
-          />
-        ) : (
-          <ChangeStat
-            label="Pending applications"
-            value={formatCount(current.pending)}
-            change={pendingChange}
-            higherIsBetter={false}
-            period={period}
-            fallback={
-              tooSmallToCompare(previous?.pending, current.pending)
+      ) : !reliable && pendingChange !== null ? (
+        // a change the quarter's filings and decisions do not account for
+        <Stat
+          label="Pending applications"
+          value={formatCount(current.pending)}
+          line={`${pendingChange}, more than ${
+            pendingChange.startsWith("+") ? "filings" : "decisions"
+          } explain`}
+          lineColor="dimmed"
+        />
+      ) : (
+        <ChangeStat
+          label="Pending applications"
+          value={formatCount(current.pending)}
+          change={pendingChange}
+          higherIsBetter={false}
+          period={period}
+          fallback={
+            tooSmallToCompare(previous?.pending, current.pending)
+              ? tooFewToCompare(period)
+              : null
+          }
+        />
+      )}
+      {current.completions === null && current.approved !== null ? (
+        // the approvals are what is known
+        <Stat
+          label={`Approved in ${current.label}`}
+          value={formatCount(current.approved)}
+          line="USCIS did not publish the denials"
+          lineColor="dimmed"
+        />
+      ) : current.approximate ? (
+        // USCIS withholds counts too small to disclose
+        <Stat
+          label={`Decided in ${current.label}`}
+          value={approximately(formatCount(current.completions), true)}
+          line={`${withheld} withheld by USCIS as too few, counted as ${WITHHELD_ESTIMATE}${
+            withheld === "Approvals and denials" ? " each" : ""
+          }`}
+          lineColor="dimmed"
+        />
+      ) : current.completions === null ? (
+        <Stat
+          label={`Decided in ${current.label}`}
+          value={null}
+          line="USCIS did not publish them"
+          lineColor="dimmed"
+        />
+      ) : rarelyApproved ? (
+        // more decisions of cases the office almost never approves are no
+        // good news
+        <Stat
+          label={`Decided in ${current.label}`}
+          value={formatCount(current.completions)}
+          line="nearly all of them denials"
+          lineColor="dimmed"
+        />
+      ) : (
+        <ChangeStat
+          label={`Decided in ${current.label}`}
+          value={formatCount(current.completions)}
+          change={
+            previousStalled
+              ? null
+              : formatChange(
+                  previous?.completions,
+                  current.completions,
+                  MIN_CHANGE_BASE,
+                )
+          }
+          higherIsBetter={true}
+          period={period}
+          fallback={
+            previousStalled
+              ? tooFewToCompare(period)
+              : tooSmallToCompare(previous?.completions, current.completions)
                 ? tooFewToCompare(period)
                 : null
-            }
-          />
-        )}
-        {current.completions === null && current.approved !== null ? (
-          // the approvals are what is known
-          <Stat
-            label={`Approved in ${current.label}`}
-            value={formatCount(current.approved)}
-            line="USCIS did not publish the denials"
-            lineColor="dimmed"
-          />
-        ) : current.approximate ? (
-          // USCIS withholds counts too small to disclose
-          <Stat
-            label={`Decided in ${current.label}`}
-            value={approximately(formatCount(current.completions), true)}
-            line={`${withheld} withheld by USCIS as too few, counted as ${WITHHELD_ESTIMATE}${
-              withheld === "Approvals and denials" ? " each" : ""
-            }`}
-            lineColor="dimmed"
-          />
-        ) : current.completions === null ? (
-          <Stat
-            label={`Decided in ${current.label}`}
-            value="n/a"
-            line="USCIS did not publish them"
-            lineColor="dimmed"
-          />
-        ) : rarelyApproved ? (
-          // more decisions of cases the office almost never approves are no
-          // good news
-          <Stat
-            label={`Decided in ${current.label}`}
-            value={formatCount(current.completions)}
-            line="nearly all of them denials"
-            lineColor="dimmed"
-          />
-        ) : (
-          <ChangeStat
-            label={`Decided in ${current.label}`}
-            value={formatCount(current.completions)}
-            change={
-              previousStalled
+          }
+        />
+      )}
+      {rarelyApproved ? (
+        <Stat
+          label="Approval rate"
+          value={null}
+          line={`Almost none approved: ${formatCount(current.approved)} of ${formatCount(
+            current.completions,
+          )} decisions`}
+          lineColor="dimmed"
+        />
+      ) : (
+        <ChangeStat
+          label="Approval rate"
+          value={formatApprovalRate(current)}
+          change={
+            approvalRatesComparable(previous, current, previousStalled)
+              ? formatPointChange(previous?.approvalRate, current.approvalRate)
+              : null
+          }
+          higherIsBetter={true}
+          period={period}
+          fallback={
+            current.approximate
+              ? current.approvalRange === null
+                ? `USCIS withheld the ${withheld.toLowerCase()} as too few`
+                : `range: USCIS withheld the ${withheld.toLowerCase()} as too few (${withheldLow} to ${withheldHigh})`
+              : current.approvalRate === null ||
+                  previous === undefined ||
+                  previous.approvalRate === null
                 ? null
-                : formatChange(
-                    previous?.completions,
-                    current.completions,
-                    MIN_CHANGE_BASE,
-                  )
-            }
-            higherIsBetter={true}
-            period={period}
-            fallback={
-              previousStalled
-                ? stalledBefore(period)
-                : tooSmallToCompare(previous?.completions, current.completions)
+                : previousStalled
                   ? tooFewToCompare(period)
-                  : null
-            }
-          />
-        )}
-        {rarelyApproved ? (
-          <Stat
-            label="Approval rate"
-            value={<NotShown>Not shown: almost none approved</NotShown>}
-            line={`${formatCount(current.approved)} of ${formatCount(
-              current.completions,
-            )} decisions were approvals`}
-            lineColor="dimmed"
-          />
-        ) : (
-          <ChangeStat
-            label="Approval rate"
-            value={formatApprovalRate(current)}
-            change={
-              approvalRatesComparable(previous, current, previousStalled)
-                ? formatPointChange(
-                    previous?.approvalRate,
-                    current.approvalRate,
-                  )
-                : null
-            }
-            higherIsBetter={true}
-            period={period}
-            fallback={
-              current.approximate
-                ? current.approvalRange === null
-                  ? `USCIS withheld the ${withheld.toLowerCase()} as too few`
-                  : `range: USCIS withheld the ${withheld.toLowerCase()} as too few (${withheldLow} to ${withheldHigh})`
-                : current.approvalRate === null ||
-                    previous === undefined ||
-                    previous.approvalRate === null
-                  ? null
-                  : previousStalled
-                    ? stalledBefore(period)
-                    : previous.approximate
-                      ? `the ${period} before's is approximate`
-                      : `too few decisions to compare with the ${period} before`
-            }
-          />
-        )}
-      </Stats>
-    </Stack>
+                  : previous.approximate
+                    ? `the ${period} before's is approximate`
+                    : `too few decisions to compare with the ${period} before`
+          }
+        />
+      )}
+    </Stats>
   );
 }

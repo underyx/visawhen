@@ -220,43 +220,28 @@ function estimateStage(
   }
 }
 
-/** The one line the home page shows for a path: what its first dated step
- * takes right now, from the same data. "Most likely" is said once, on the
- * first figure, and the labels take no colon (Bence: one line per path on a
- * phone). */
-export function pathSummary(path: PathSpec, data: TimelineData): string {
-  const { stages } = estimateTimeline(path, data, EMPTY_INPUTS, null);
-  const parts: string[] = [];
-  // whether the next figure is the line's first
-  let first = true;
-  const figure = (label: string, days: Days) => {
-    const part = `${label} ${first ? "most likely " : ""}${formatDuration(
-      days,
-    )}`;
-    first = false;
-    return part;
-  };
-  for (const { spec, days } of stages) {
-    if (spec.parallelTo !== undefined) continue;
-    let part: string | null = null;
-    if (spec.kind === "uscis" && days !== null) part = figure(spec.form, days);
-    else if (spec.kind === "nvc-review" && days !== null)
-      part = figure("NVC", days);
-    else if (spec.kind === "interview")
-      part = "the interview queue at your consulate";
-    else if (spec.kind === "priority-date")
-      part =
-        spec.categories === "family"
-          ? "your priority date, often years"
-          : "your priority date";
-    if (part !== null) parts.push(part);
-    if (parts.length === 3) break;
-  }
-  const line =
-    parts.length > 1
-      ? `${parts.slice(0, -1).join(", ")}, then ${parts[parts.length - 1]}`
-      : parts.join("");
-  return `${line.charAt(0).toUpperCase()}${line.slice(1)}.`;
+/** The figure the home page shows for a path: how long its first steps
+ * take together, for a case started today, as far as they can be timed, and
+ * what comes after them. */
+export function pathFigure(
+  path: PathSpec,
+  data: TimelineData,
+): { value: string; note?: string } | null {
+  const note = path.home.then;
+  // a family preference case waits for its priority date longest by far
+  if (
+    path.stages.some(
+      (stage) =>
+        stage.kind === "priority-date" && stage.categories === "family",
+    )
+  )
+    return { value: "Often years" };
+  const { stages, total } = estimateTimeline(path, data, EMPTY_INPUTS, null);
+  // where the first step cannot be timed (the PERM), the first that can
+  const days = total?.days ?? stages.find(({ days }) => days !== null)?.days;
+  return days === undefined || days === null
+    ? null
+    : { value: formatDuration(days), note };
 }
 
 /** A case's note with its figure filled in: its sentences, then how long

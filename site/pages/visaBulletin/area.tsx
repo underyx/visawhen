@@ -1,10 +1,10 @@
 import { type Cutoff, getData } from "../../../api/visaBulletin";
-import { ChevronLeftIcon } from "../../../components/icons";
-import { ListRow, ListRows } from "../../../components/ListRow";
+import { ListRow, ListRows, RowFigure } from "../../../components/ListRow";
 import DiscordUpdates from "../../../components/DiscordUpdates";
 import MoreDetails from "../../../components/MoreDetails";
 import { VISA_BULLETIN_URL } from "../../../components/links";
 import { PolicyNews } from "../../../components/PolicyBanner";
+import { Sign } from "../../../components/Sign";
 import { Stat, Stats } from "../../../components/Stats";
 import VisaBulletinCases from "../../../components/VisaBulletinCases";
 import { breadcrumbs } from "../../../components/structuredData";
@@ -31,12 +31,12 @@ import {
   PRIORITY_DATE_DEFINITION,
   type Series,
 } from "../../../components/visaBulletin";
-import { daysBetween } from "../../../components/dates";
+import { daysBetween, signedChange } from "../../../components/dates";
 import TemporaryNotice from "../../../components/TemporaryNotice";
 import { Head, useToday } from "../../context";
 import { VisaBulletinChart } from "../../islands";
 import type { Page } from "../../render";
-import { Anchor, Button, Stack, Text, Title } from "../../../components/ui";
+import { Anchor, BackLink, Stack, Text, Title } from "../../../components/ui";
 
 // The page leads with the newest bulletin's two cutoffs as figures, each
 // with how it moved since the bulletin before, then one sentence on what
@@ -137,156 +137,102 @@ function StaleNotice({ month }: { month: string }) {
 
 interface CutoffStatProps {
   label: string;
+  /** What a priority date before it lets you do */
+  detail: string;
+  cutoff: Cutoff | undefined;
   series: Series;
-  /** The newest bulletin's month: a series that stops before it has no
-   * cutoff to show */
-  month: string;
 }
 
-/** One chart's cutoff in the newest bulletin, as a box, with how it moved
- * since the bulletin before under it (cutoffChange) */
-function CutoffStat({ label, series, month }: CutoffStatProps) {
-  const newest = series.at(-1);
-  if (newest === undefined || newest[0] !== month)
-    return <Stat label={label} value="Not given" line={null} />;
-  const change = cutoffChange(series);
+/** One chart's cutoff in the newest bulletin, with how it moved since the
+ * bulletin before under it (cutoffChange), or what it means that there is
+ * no date */
+function CutoffStat({ label, detail, cutoff, series }: CutoffStatProps) {
+  if (cutoff === undefined)
+    return <Stat label={label} detail={detail} value={null} line="Not given" />;
   return (
     <Stat
       label={label}
-      value={formatCutoff(newest[1])}
-      line={change?.text ?? null}
-      lineColor={change?.color}
+      detail={detail}
+      value={formatCutoff(cutoff)}
+      line={
+        cutoff === "C"
+          ? "No line: any priority date is fine"
+          : cutoff === "U"
+            ? "No visas are left this month"
+            : (cutoffChange(series)?.text ?? null)
+      }
     />
   );
 }
 
-const GET = "get your visa or green card";
-const SEND = "send your documents to the National Visa Center (NVC)";
-
-/** What the two cutoffs mean for the reader, in one or two sentences, or
- * null when the bulletin gives neither */
-function meaningSentence(
-  finalAction: Cutoff | undefined,
-  filing: Cutoff | undefined,
-): string | null {
-  if (finalAction === "C" && filing === "C")
-    return `No line this month: you can ${GET}, and ${SEND}, whatever your priority date is.`;
-  if (
-    finalAction !== undefined &&
-    isDate(finalAction) &&
-    filing !== undefined &&
-    isDate(filing)
-  )
-    return `Your priority date must be earlier than the Final Action Date to ${GET}, and earlier than the Date for Filing to ${SEND}.`;
-  const sentences: string[] = [];
-  if (finalAction === "C")
-    sentences.push(`You can ${GET} whatever your priority date is.`);
-  else if (finalAction === "U")
-    sentences.push(
-      "No visas are left in this category this month, whatever your priority date is.",
-    );
-  else if (finalAction !== undefined)
-    sentences.push(
-      `Your priority date must be earlier than the Final Action Date to ${GET}.`,
-    );
-  if (filing === "C")
-    sentences.push(`You can ${SEND} whatever your priority date is.`);
-  else if (filing === "U")
-    sentences.push(
-      "No one can send their documents to the National Visa Center (NVC) this month.",
-    );
-  else if (filing !== undefined)
-    sentences.push(
-      `Your priority date must be earlier than the Date for Filing to ${SEND}.`,
-    );
-  return sentences.length === 0 ? null : sentences.join(" ");
-}
-
-/** "moved forward 4 months", "did not move", "moved back 3 months" */
-function movedText(months: number): string {
-  if (months === 0) return "did not move";
-  return `moved ${months > 0 ? "forward" : "back"} ${formatMonths(months)}`;
-}
-
-/** What the last year's movement was, as a sentence, or null when it cannot
- * be said in months (one end is "C" or "U") */
-function yearSentence(movement: Movement): string | null {
-  if (movement.months !== null)
-    return `In the last year, the Final Action Date ${movedText(
-      movement.months,
-    )}.`;
-  const [, from] = movement.from;
-  const [, to] = movement.to;
-  if (from === to)
-    return `It was ${formatCutoff(from).toLowerCase()} a year ago too.`;
-  return null;
+/** How far the line moved over a span, in months, or null when it cannot be
+ * said (one end is "C" or "U") */
+function MovedStat({
+  label,
+  movement,
+}: {
+  label: string;
+  movement: Movement | null;
+}) {
+  if (movement === null) return null;
+  const [, was] = movement.from;
+  return (
+    <Stat
+      label={label}
+      value={
+        movement.months === null
+          ? null
+          : movement.months === 0
+            ? "Did not move"
+            : signedChange(
+                movement.months,
+                // in months alone, so that the two figures compare
+                `${Math.abs(movement.months)} ${
+                  Math.abs(movement.months) === 1 ? "month" : "months"
+                }`,
+              ).text
+      }
+      line={`from ${isDate(was) ? formatCutoff(was) : formatCutoff(was).toLowerCase()}`}
+    />
+  );
 }
 
 /** How long the people at the front of the line have waited, and how far
- * the line moved in the last year and the last 5 years. A current category
- * gets no first sentence: the sentence under the figures says it. */
+ * the line moved in the last year and the last 5 years */
 function Movements({ series, month }: { series: Series; month: string }) {
   const latest = series[series.length - 1]?.[1];
   const year = getMovement(series, 12);
   const fiveYears = getMovement(series, 60);
-  const sentences: string[] = [];
-  if (latest !== undefined && isDate(latest)) {
-    const waited = monthsBetweenDates(latest, monthStart(month));
-    // "about 0 months" is nonsense on a page whose line is nearly gone
-    sentences.push(
-      waited < 2
-        ? "There is almost no line now."
-        : `People at the front of the line have waited about ${formatMonths(
-            waited >= 24 ? Math.round(waited / 12) * 12 : waited,
-          )}.`,
-    );
-  } else if (latest === "U") {
-    sentences.push(
-      "No visas are left in this category this month, so the line is not moving.",
-    );
-    const lastDated = series.findLast(([, cutoff]) => isDate(cutoff));
-    if (lastDated !== undefined)
-      sentences.push(
-        `Its last cutoff date, in the ${formatBulletinMonth(
-          lastDated[0],
-        )} bulletin, was ${formatCutoff(lastDated[1])}.`,
-      );
-  }
-  const lastYear = year && yearSentence(year);
-  if (lastYear) sentences.push(lastYear);
-  if (fiveYears !== null && fiveYears.months !== null) {
-    const perYear = Math.round(fiveYears.months / 5);
-    sentences.push(
-      `In the last 5 years, it ${movedText(fiveYears.months)}${
-        fiveYears.months > 0 && perYear > 0
-          ? `, about ${
-              perYear === 1 ? "1 month" : `${perYear} months`
-            } each year`
-          : ""
-      }.`,
-    );
-  }
-  const shown = [year, fiveYears].filter(
-    (movement): movement is Movement => movement !== null,
-  );
+  const lastDated = series.findLast(([, cutoff]) => isDate(cutoff));
+  const waited =
+    latest !== undefined && isDate(latest)
+      ? monthsBetweenDates(latest, monthStart(month))
+      : null;
   return (
-    <Stack gap="xs">
-      {sentences.map((sentence) => (
-        <Text key={sentence}>{sentence}</Text>
-      ))}
-      <MoreDetails>
-        <Text size="sm">
-          The line can stand still for months, jump forward, or move back. It
-          often moves back in summer and forward again in October.
-        </Text>
-        {shown.map(({ from: [fromMonth, fromCutoff] }) => (
-          <Text size="sm" key={fromMonth}>
-            The {formatBulletinMonth(fromMonth)} bulletin&rsquo;s Final Action
-            Date was {formatCutoff(fromCutoff)}.
-          </Text>
-        ))}
-      </MoreDetails>
-    </Stack>
+    <>
+      {(year !== null || fiveYears !== null) && (
+        <Stats>
+          <MovedStat label="Moved in 1 year" movement={year} />
+          <MovedStat label="Moved in 5 years" movement={fiveYears} />
+        </Stats>
+      )}
+      <Text>
+        {waited !== null &&
+          // "about 0 months" is nonsense on a page whose line is nearly gone
+          (waited < 2
+            ? "There is almost no line now. "
+            : `People at the front of the line have waited about ${formatMonths(
+                waited >= 24 ? Math.round(waited / 12) * 12 : waited,
+              )}. `)}
+        {latest === "U" &&
+          lastDated !== undefined &&
+          `The last date was ${formatCutoff(lastDated[1])}, in ${formatBulletinMonth(
+            lastDated[0],
+          )}. `}
+        The line can stop, jump forward or move back. It often moves back in
+        summer and forward in October.
+      </Text>
+    </>
   );
 }
 
@@ -294,16 +240,14 @@ function OtherLinks({ title, links }: { title: string; links: OtherLink[] }) {
   if (links.length === 0) return null;
   return (
     <Stack gap="xs">
-      <Title order={2} size="h3">
-        {title}
-      </Title>
+      <Title order={2}>{title}</Title>
       <ListRows>
         {links.map(({ name, href, cutoff }) => (
           <ListRow
             key={href}
             href={href}
             label={name}
-            rightSection={<Text size="sm">{formatCutoff(cutoff)}</Text>}
+            figure={<RowFigure value={formatCutoff(cutoff)} />}
           />
         ))}
       </ListRows>
@@ -326,7 +270,6 @@ function AreaPage({
   const finalActionCutoff =
     finalAction?.[0] === month ? finalAction[1] : undefined;
   const filingCutoff = filing?.[0] === month ? filing[1] : undefined;
-  const meaning = meaningSentence(finalActionCutoff, filingCutoff);
   // a chart of fewer than two different dates would have nothing to show
   const hasDates =
     new Set(
@@ -360,61 +303,69 @@ function AreaPage({
           ]),
         ]}
       />
-      <Button
-        href="/visa-bulletin"
-        leftSection={<ChevronLeftIcon />}
-        style={{ alignSelf: "flex-start" }}
-      >
-        Change category
-      </Button>
-      <Stack gap="sm">
+      <Stack gap="lg">
         <Stack gap="xs">
-          <Title order={1}>{title}</Title>
+          <BackLink href="/visa-bulletin">All categories</BackLink>
+          <Title order={1}>
+            {category.name} priority dates: {area.name}
+          </Title>
           <Text size="lg">
-            {category.who}, {bornIn}. Newest bulletin:{" "}
-            {formatBulletinMonth(month)}.
+            {category.who}, {bornIn}
           </Text>
         </Stack>
         <StaleNotice month={month} />
-        <Stats columns={2} phoneColumns={2}>
-          <CutoffStat
-            label="Final Action Date"
-            series={series.finalAction}
-            month={month}
-          />
-          <CutoffStat
-            label="Date for Filing"
-            series={series.datesForFiling}
-            month={month}
-          />
-        </Stats>
-        {meaning !== null && <Text>{meaning}</Text>}
-        <DiscordUpdates when="when a new Visa Bulletin comes out" />
-      </Stack>
-      <Stack gap="sm">
-        <Stack gap="xs">
+        <Sign
+          lead={
+            [finalActionCutoff, filingCutoff].some(
+              (cutoff) => cutoff !== undefined && isDate(cutoff),
+            )
+              ? `In ${formatBulletinMonth(month)}, your priority date must be before`
+              : `${formatBulletinMonth(month)} Visa Bulletin`
+          }
+        >
+          <Stats plain>
+            <CutoffStat
+              label="Final Action Date"
+              detail="to get your visa or green card"
+              cutoff={finalActionCutoff}
+              series={series.finalAction}
+            />
+            <CutoffStat
+              label="Date for Filing"
+              detail="to send your documents to NVC"
+              cutoff={filingCutoff}
+              series={series.datesForFiling}
+            />
+          </Stats>
+        </Sign>
+        <Stack gap="xs" className="vw-rows">
           <PolicyNews page={path} />
           <VisaBulletinCases area={area} />
         </Stack>
-        <MoreDetails label="What is my priority date?">
-          <Text size="sm">{PRIORITY_DATE_DEFINITION}</Text>
-        </MoreDetails>
-        <Text size="xs" c="dimmed">
-          Source: the{" "}
-          <Anchor href={bulletinUrl} target="_blank" rel="noopener">
-            {formatBulletinMonth(month)} Visa Bulletin
-          </Anchor>
-          .
-        </Text>
+        <Stack gap="xs">
+          <MoreDetails label="What is my priority date?">
+            <Text>{PRIORITY_DATE_DEFINITION}</Text>
+          </MoreDetails>
+          <DiscordUpdates when="when a new Visa Bulletin comes out" />
+        </Stack>
       </Stack>
       <Stack gap="sm">
         <Title order={2}>How fast the line moves</Title>
         <Movements series={series.finalAction} month={month} />
-        {hasDates && (
+        {hasDates ? (
+          // which names its source
           <VisaBulletinChart
             series={series}
             label={`${category.name}, ${area.name}`}
           />
+        ) : (
+          <Text size="xs" c="dimmed">
+            Source: the{" "}
+            <Anchor href={bulletinUrl} target="_blank" rel="noopener">
+              {formatBulletinMonth(month)} Visa Bulletin
+            </Anchor>
+            .
+          </Text>
         )}
       </Stack>
       <OtherLinks

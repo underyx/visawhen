@@ -8,7 +8,7 @@ import { Stack, Text, Title } from "../../components/ui";
 // engine or a forum post, so it says where to look instead.
 
 const PLACES = [
-  { href: "/", title: "Your case, step by step", text: "Pick your path." },
+  { href: "/", title: "Your timeline", text: "Choose your case." },
   {
     href: "/uscis",
     title: "USCIS processing times",
@@ -52,14 +52,8 @@ function NotFound() {
           <ListRow
             key={href}
             href={href}
-            label={
-              <>
-                <Text fw={600}>{title}</Text>
-                <Text size="sm" c="dimmed">
-                  {text}
-                </Text>
-              </>
-            }
+            label={<strong>{title}</strong>}
+            detail={text}
           />
         ))}
       </ListRows>

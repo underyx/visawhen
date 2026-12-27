@@ -4,7 +4,7 @@ import { addDays, addMonths } from "../dates";
 import { type CategoryRange, planningRange, spreadOf } from "../estimate";
 import { formatDateRange } from "../dates";
 import type { BulletinCell, TimelineData } from "./data";
-import { caseNote, estimateTimeline, pathSummary } from "./estimateTimeline";
+import { caseNote, estimateTimeline, pathFigure } from "./estimateTimeline";
 import { EMPTY_INPUTS, inputsFromHash, inputsToHash } from "./inputs";
 import { queuePace } from "./interview";
 import { pathBySlug, pathForms, pathMilestones, PATHS } from "./paths";
@@ -257,10 +257,7 @@ describe("estimateTimeline", () => {
       EMPTY_INPUTS,
       null,
     );
-    assert.equal(
-      plain(stages[0].headline),
-      "Most likely 11–22 months after you file",
-    );
+    assert.equal(plain(stages[0].headline), "11–22 months after you file");
     assert.equal(stages[0].end, null);
     assert.ok(stages.every(({ status }) => status === "ahead"));
     // the I-130, NVC's creation with a month for the transfer, and its
@@ -277,7 +274,7 @@ describe("estimateTimeline", () => {
       low: addMonths(TODAY, 11),
       high: addMonths(TODAY, 22),
     });
-    assert.equal(plain(i130.headline), "Most likely Sep 2027 – Aug 2028");
+    assert.equal(plain(i130.headline), "Sep 2027 – Aug 2028");
     const creation = stage(SPOUSE_ABROAD, {}, "nvc-creation");
     assert.deepEqual(creation.start, i130.end);
     assert.deepEqual(creation.end, {
@@ -312,10 +309,7 @@ describe("estimateTimeline", () => {
       low: addDays(TODAY, 37),
       high: addDays(TODAY, 87),
     });
-    assert.equal(
-      plain(review.headline),
-      "Most likely Nov 16, 2026 – Jan 5, 2027",
-    );
+    assert.equal(plain(review.headline), "Nov 16, 2026 – Jan 5, 2027");
   });
 
   it("reads a submission date with the /nvc range", () => {
@@ -328,7 +322,7 @@ describe("estimateTimeline", () => {
     assert.deepEqual(review.start, { low: "2026-09-01", high: "2026-09-30" });
     assert.ok(review.end !== null);
     assert.ok(review.end.low >= TODAY);
-    assert.match(review.headline, /^Most likely/);
+    assert.equal(plain(review.headline), "By Dec 26, 2026");
   });
 
   it("says when a case has waited longer than the range, and counts the next step from today", () => {
@@ -416,10 +410,7 @@ describe("estimateTimeline", () => {
     // later than the 90th percentile of all cases, 30 months from its last
     // day, for the slowest tenth of those still waiting
     assert.ok(past.outer.high > addMonths("2024-10-31", 30));
-    assert.equal(
-      plain(past.headline),
-      `Most likely ${plain(formatDateRange(past.end))}`,
-    );
+    assert.equal(plain(past.headline), plain(formatDateRange(past.end)));
     // and one inside its range ends later than the same case at the start
     const inside = stage(
       SPOUSE_ABROAD,
@@ -452,7 +443,7 @@ describe("estimateTimeline", () => {
   it("says a side step is 'after you file', a gated step its median, and the visitor's own nothing", () => {
     const { stages } = estimateTimeline(FIANCE, DATA, EMPTY_INPUTS, null);
     const ead = stages.find(({ spec }) => spec.id === "i-765");
-    assert.equal(plain(ead?.headline), "Most likely 4–6 months after you file");
+    assert.equal(plain(ead?.headline), "4–6 months after you file");
     // USCIS decides the I-130 first; the wait for the date comes after
     const i130 = stage(OTHER_FAMILY, {}, "i-130");
     assert.equal(
@@ -519,7 +510,7 @@ describe("estimateTimeline", () => {
       interview.end?.high,
       addDays("2026-10-07", Math.round((7 / (6 / 11)) * 30.44)),
     );
-    assert.equal(plain(interview.headline), "Most likely May – Nov 2027");
+    assert.equal(plain(interview.headline), "May – Nov 2027");
     assert.equal(interview.warning, null);
   });
 
@@ -617,10 +608,7 @@ describe("estimateTimeline", () => {
       area: "philippines",
     };
     const priority = stage(OTHER_FAMILY, inputs, "priority-date");
-    assert.equal(
-      priority.headline,
-      "Final Action Date May 15, 2008 in the October 2026 Visa Bulletin",
-    );
+    assert.equal(priority.headline, "October 2026: dates before May 15, 2008");
     assert.equal(priority.end, null);
     assert.match(priority.basis[0], /May 2012, is 4 years after the cutoff/);
     assert.match(priority.basis[priority.basis.length - 1], /does not guess/);
@@ -926,20 +914,25 @@ describe("movementStat", () => {
   });
 });
 
-describe("pathSummary", () => {
-  it("is one line on the path's first steps, with 'most likely' once", () => {
-    assert.equal(
-      plain(pathSummary(SPOUSE_ABROAD, DATA)),
-      "I-130 most likely 11–22 months, NVC 37–87 days, then the interview queue at your consulate.",
-    );
-    assert.equal(
-      plain(pathSummary(OTHER_FAMILY, DATA)),
-      "Your priority date, often years, then I-485 most likely 6–12 months.",
-    );
-    assert.equal(
-      plain(pathSummary(FIANCE, DATA)),
-      "I-129F most likely 7–11 months, then I-485 6–12 months.",
-    );
+describe("pathFigure", () => {
+  const figure = (path: PathSpec) => {
+    const { value, note } = pathFigure(path, DATA) ?? { value: "" };
+    return [plain(value), note];
+  };
+
+  it("adds up the steps that can be timed, and names what comes after", () => {
+    assert.deepEqual(figure(SPOUSE_ABROAD), [
+      "13–27 months",
+      "+ interview wait",
+    ]);
+    assert.deepEqual(figure(FIANCE), [
+      "7–11 months",
+      "+ interview, then I-485",
+    ]);
+  });
+
+  it("gives no months where the priority date is the wait", () => {
+    assert.deepEqual(figure(OTHER_FAMILY), ["Often years", undefined]);
   });
 });
 

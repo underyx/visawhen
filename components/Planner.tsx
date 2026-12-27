@@ -1,21 +1,20 @@
 import type { RenderableProps } from "preact";
-import { formatDateRange, formatShortDate } from "./dates";
-import { WarningIcon } from "./icons";
+import { daysBetween, formatDateRange, formatShortDate } from "./dates";
 import MoreDetails from "./MoreDetails";
-import { NotShown, Stat, Stats } from "./Stats";
+import { Sign, SignAnswer } from "./Sign";
+import { Stat, Stats } from "./Stats";
+import TemporaryNotice from "./TemporaryNotice";
 import type { BulletinCell, TimelineData } from "./timeline/data";
 import { estimateTimeline } from "./timeline/estimateTimeline";
 import type { TimelineInputs } from "./timeline/inputs";
 import { type PathSpec, pathMilestones } from "./timeline/paths";
 import { movementStat } from "./timeline/priorityDate";
-import { formatDuration } from "./timeline/ranges";
+import { type DateRange, formatDuration } from "./timeline/ranges";
 import type { StageResult, TimelineResult } from "./timeline/stage";
-import stamp from "./UscisStats.module.css";
-import { formatCutoff } from "./visaBulletin";
+import { formatBulletinMonth, formatCutoff } from "./visaBulletin";
 import MonthInput from "./MonthInput";
-import { NoteChip } from "./NoteChip";
 import classes from "./Planner.module.css";
-import { Alert, Anchor, Box, NativeSelect, Stack, Text, Title } from "./ui";
+import { Alert, Anchor, NativeSelect, Stack, Text, Title } from "./ui";
 
 // The two parts of a timeline page that depend on where the visitor says
 // their case is: the form with its result over it, and the path's steps, in
@@ -50,164 +49,253 @@ export function To({ href, children }: RenderableProps<{ href: string }>) {
   );
 }
 
-/** The stamp's first line, short enough for one line on a phone, which the
- *  range line finishes: "Interview most likely:" + "May – Nov 2027" */
-function stampLabel({ spec }: StageResult): string {
+/** What the sign's dates are of, "USCIS will most likely decide your I-485" */
+function answerOf({ spec }: StageResult): string {
   switch (spec.kind) {
     case "uscis":
-      return `${spec.form} decision most likely:`;
+      return `USCIS will most likely decide your ${spec.form}`;
     case "nvc-creation":
-      return "NVC case number most likely:";
+      return "NVC will most likely create your case";
     case "nvc-review":
-      return "NVC review done most likely:";
+      return "NVC will most likely accept your documents";
     case "interview":
-      return "Interview most likely:";
+      return "your interview will most likely be";
     default:
-      return "Most likely:";
+      return "this will most likely be done";
   }
 }
 
 type Total = NonNullable<TimelineResult["total"]>;
 
-/** The estimate the stamp shows, or null when there is nothing to foretell:
+/** The estimate the sign shows, or null when there is nothing to foretell:
  * no step can be timed, or the last timed step should be over by now and
  * its own line says what to do */
-function stampTotal({ total }: TimelineResult, today: string): Total | null {
+function signTotal({ total }: TimelineResult, today: string): Total | null {
   if (total === null) return null;
   if (total.end !== null && total.end.high <= today) return null;
   return total;
 }
 
-function Stamp({
+function TimelineSign({
   total,
   reported,
+  choosePost,
 }: {
   total: Total;
   /** Whether the visitor said where their case is */
   reported: boolean;
+  /** Whether the interview is next, and needs a consulate */
+  choosePost: boolean;
 }) {
+  const answer = answerOf(total.stage);
+  const foot = [
+    !reported && total.end !== null
+      ? `${formatDuration(total.days)} from now.`
+      : null,
+    choosePost ? "Choose your consulate to see your interview date." : null,
+  ].filter((part) => part !== null);
   return (
-    <div className={stamp.estimate}>
-      <div className={stamp.stamp}>
-        <div className={stamp.stampLabel}>{stampLabel(total.stage)}</div>
-        <div className={stamp.stampRange}>
-          {total.end !== null
-            ? formatDateRange(total.end)
-            : `in ${formatDuration(total.days)}`}
-        </div>
-        {!reported && <div className={stamp.stampFoot}>if you start today</div>}
-      </div>
+    <Sign
+      lead={
+        reported
+          ? `${answer[0].toUpperCase()}${answer.slice(1)}:`
+          : `If you start today, ${answer}:`
+      }
+      foot={foot.length === 0 ? null : foot.join(" ")}
+    >
+      <SignAnswer>
+        {total.end !== null
+          ? formatDateRange(total.end)
+          : `in ${formatDuration(total.days)}`}
+      </SignAnswer>
+    </Sign>
+  );
+}
+
+/** The chosen line's cutoffs in the newest Visa Bulletin, as the sign of a
+ * path whose next step is the priority date: the site gives no arrival date
+ * for one, because the line moves unevenly (priorityDateStage). */
+function CutoffSign({ cell, month }: { cell: BulletinCell; month: string }) {
+  const movement = movementStat(cell);
+  return (
+    <Sign lead={`${formatBulletinMonth(month)} Visa Bulletin`}>
+      <Stats plain>
+        <Stat
+          label="Final Action Date"
+          value={formatCutoff(cell.final)}
+          line={cell.finalChange?.text ?? null}
+        />
+        <Stat
+          label="Date for Filing"
+          value={formatCutoff(cell.filing)}
+          line={cell.filingChange?.text ?? null}
+        />
+        <Stat
+          label="Moved in 1 year"
+          value={movement.value}
+          line={[movement.notShown, movement.line]
+            .filter((part) => part !== null)
+            .join(" ")}
+        />
+      </Stats>
+    </Sign>
+  );
+}
+
+/** The time the bars of the steps cover: from today to the last date */
+interface Scale {
+  from: string;
+  to: string;
+}
+
+/** The part of a scale a date is at, in percent */
+function at({ from, to }: Scale, date: string): number {
+  const part = daysBetween(from, date) / daysBetween(from, to);
+  return Math.round(Math.min(1, Math.max(0, part)) * 1000) / 10;
+}
+
+/** The January firsts of a scale: all, or every second or third of many. One
+ * near the bar's end has its year on its left (`atEnd`), where the year
+ * before may leave no room for it: it is left out then. */
+function years(scale: Scale): { year: number; left: number; atEnd: boolean }[] {
+  const first = Number(scale.from.slice(0, 4)) + 1;
+  const last = Number(scale.to.slice(0, 4));
+  const every = Math.ceil((last - first + 1) / 5);
+  return Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => {
+    const left = at(scale, `${first + index}-01-01`);
+    return { year: first + index, left, atEnd: left > 85 };
+  })
+    .filter((_, index) => index % every === 0)
+    .filter(
+      ({ left, atEnd }, index, all) =>
+        !atEnd || index === 0 || left - all[index - 1].left > 30,
+    );
+}
+
+/** The scale of a path's steps, or null when fewer than two have dates to
+ * compare */
+function stepsScale(stages: StageResult[], today: string): Scale | null {
+  const ends = stages
+    .filter(({ spec }) => spec.parallelTo === undefined)
+    .flatMap((stage) =>
+      hasBar(stage, today) && stage.end !== null ? [stage.end.high] : [],
+    )
+    .sort();
+  return ends.length < 2 ? null : { from: today, to: ends[ends.length - 1] };
+}
+
+/** Whether a step has likely dates that are still to come */
+function hasBar({ spec, status, end }: StageResult, today: string): boolean {
+  return (
+    status !== "done" &&
+    spec.kind !== "your-step" &&
+    end !== null &&
+    end.high > today
+  );
+}
+
+/** A step's likely dates as a bar on the scale, after the wait before them.
+ * The headline says the same, so screen readers skip it. */
+function StepBar({
+  scale,
+  start,
+  end,
+}: {
+  scale: Scale;
+  start: DateRange | null;
+  end: DateRange;
+}) {
+  const from = at(scale, start?.low ?? scale.from);
+  const low = at(scale, end.low);
+  const high = at(scale, end.high);
+  return (
+    <div className={classes.bar} aria-hidden="true">
+      {years(scale).map(({ year, left, atEnd }) => (
+        <span
+          key={year}
+          className={classes.tick}
+          data-end={atEnd ? "" : undefined}
+          style={{ left: `${left}%` }}
+        >
+          {year}
+        </span>
+      ))}
+      <span
+        className={classes.wait}
+        style={{ left: `${from}%`, width: `${Math.max(0, low - from)}%` }}
+      />
+      <span
+        className={classes.likely}
+        style={{ left: `${low}%`, width: `${Math.max(0, high - low)}%` }}
+      />
     </div>
   );
 }
 
-/** The chosen line's cutoffs in the newest Visa Bulletin, in the stamp's
- * place. A path whose next step is the priority date has no stamp: the site
- * gives no arrival date for a priority date, because the line moves
- * unevenly (priorityDateStage), so without this a visitor who has chosen
- * their category and country would see no figure above the form. The boxes
- * say where the line stands and how it moved, not when the visitor's date
- * comes; the priority-date step below says what the two dates mean. */
-function CutoffStrip({ cell }: { cell: BulletinCell }) {
-  const movement = movementStat(cell);
-  // one box per row on a phone: family lines often move two or three years
-  // in a year, and "+2 years and 10 months" takes four lines in a third of
-  // the width
+/** What happens in a step, and where to read more */
+function What({ spec }: Pick<StageResult, "spec">) {
   return (
-    <Stats columns={3} phoneColumns={1}>
-      <Stat
-        label="Final Action Date"
-        value={formatCutoff(cell.final)}
-        line={cell.finalChange?.text ?? null}
-        lineColor={cell.finalChange?.color}
-      />
-      <Stat
-        label="Date for Filing"
-        value={formatCutoff(cell.filing)}
-        line={cell.filingChange?.text ?? null}
-        lineColor={cell.filingChange?.color}
-      />
-      <Stat
-        label="Final Action Date moved in 12 months"
-        value={movement.value ?? <NotShown>{movement.notShown}</NotShown>}
-        line={movement.line}
-        lineColor={movement.lineColor}
-      />
-    </Stats>
+    <Text className={classes.what}>
+      {spec.what}
+      {spec.href !== null && spec.hrefText !== undefined && (
+        <>
+          {" See "}
+          <To href={spec.href}>{spec.hrefText}</To>.
+        </>
+      )}
+    </Text>
   );
 }
 
-/** One step's text: its headline, warning, what happens and the numbers
- * behind it */
+/** One step's text: its headline, warning, and behind a toggle what happens
+ * and the numbers behind the dates. A step with nothing to foretell says
+ * what happens in the open. */
 function StepBody({
   result,
+  scale = null,
   side = false,
 }: {
   result: StageResult;
+  scale?: Scale | null;
   /** A step filed alongside another: smaller */
   side?: boolean;
 }) {
-  const {
-    spec,
-    status,
-    headline,
-    warning,
-    news,
-    warningLabel,
-    warningLink,
-    line,
-    basis,
-  } = result;
+  const { spec, status, headline, warning, news, warningLabel, line, basis } =
+    result;
+  const { warningLink } = result;
+  if (status === "done") return <Text c="dimmed">Done</Text>;
+  if (headline === "") return <What spec={spec} />;
   return (
-    <>
-      {status === "done" ? (
-        <Text size="sm" fw={600} c="dimmed">
-          Done
-        </Text>
-      ) : (
-        headline !== "" && (
-          <Text className={side ? classes.sideHeadline : classes.headline}>
-            {headline}
-          </Text>
-        )
+    <Stack gap="xs">
+      <Text className={side ? classes.sideHeadline : classes.headline}>
+        {headline}
+      </Text>
+      {scale !== null && result.end !== null && (
+        <StepBar scale={scale} start={result.start} end={result.end} />
       )}
       {/* a step filed alongside another has its own line, but two strips in
           one step are too much */}
       {status === "current" && line !== undefined && !side && (
-        <Box mt="sm">
-          <Stats columns={2}>
-            <Stat
-              label="Cases waiting before yours"
-              value={`${line.ahead.toLocaleString("en-US")}+`}
-              line={`on ${formatShortDate(line.asOf)}`}
-            />
-            <Stat
-              label="Cases decided each month"
-              value={line.perMonth.toLocaleString("en-US")}
-              line="last 12 months"
-            />
-          </Stats>
-        </Box>
+        <Stats>
+          <Stat
+            label="Cases before yours"
+            value={`${line.ahead.toLocaleString("en-US")}+`}
+            line={`on ${formatShortDate(line.asOf)}`}
+          />
+          <Stat
+            label="Decided each month"
+            value={line.perMonth.toLocaleString("en-US")}
+            line="last 12 months"
+          />
+        </Stats>
       )}
-      {/* Our own reading of the numbers (a stall, old data) is a warning
-          chip that opens the text, as /nvc's "stalled" chip is: the
-          headline already carries the figure it qualifies. A warning
-          about the visitor's own case stays open. */}
-      {status !== "done" &&
-        warning !== null &&
-        (news && warningLabel !== null ? (
-          <Box mt="xs">
-            <NoteChip
-              label={warningLabel}
-              icon={<WarningIcon />}
-              tone="warning"
-              title={warningLabel}
-            >
-              <Text size="sm">{warning}</Text>
-            </NoteChip>
-          </Box>
+      {warning !== null &&
+        (news ? (
+          <TemporaryNotice title={warningLabel ?? undefined}>
+            {warning}
+          </TemporaryNotice>
         ) : (
-          <Alert color="yellow" role="note" mt="xs">
+          <Alert color="yellow" role="note">
             {warning}
             {warningLink !== undefined && (
               <>
@@ -217,37 +305,27 @@ function StepBody({
             )}
           </Alert>
         ))}
-      {status !== "done" && (
-        <Text size="sm" className={classes.what} mt="xs">
-          {spec.what}
-          {spec.href !== null && spec.hrefText !== undefined && (
-            <>
-              {" See "}
-              <To href={spec.href}>{spec.hrefText}</To>.
-            </>
-          )}
-        </Text>
-      )}
-      {status !== "done" && basis.length > 0 && (
-        <MoreDetails label="How we worked this out">
-          {basis.map((sentence) => (
-            <Text size="sm" key={sentence}>
-              {sentence}
-            </Text>
-          ))}
-        </MoreDetails>
-      )}
-    </>
+      <MoreDetails name={`Details: ${spec.name}`}>
+        <What spec={spec} />
+        {basis.map((sentence) => (
+          <Text size="sm" key={sentence}>
+            {sentence}
+          </Text>
+        ))}
+      </MoreDetails>
+    </Stack>
   );
 }
 
 function Step({
   result,
   side,
+  scale,
 }: {
   result: StageResult;
   /** The steps filed alongside this one */
   side: StageResult[];
+  scale: Scale | null;
 }) {
   const { spec, status } = result;
   const className = [
@@ -259,17 +337,15 @@ function Step({
     .join(" ");
   return (
     <li className={className}>
-      <Title order={2} className={classes.name}>
+      <Title order={3} className={classes.name}>
         {spec.name}
       </Title>
-      <StepBody result={result} />
-      {side.length > 0 && (
+      <StepBody result={result} scale={scale} />
+      {side.length > 0 && status !== "done" && (
         <ul className={classes.side}>
           {side.map((sideResult) => (
             <li key={sideResult.spec.id}>
-              <Title order={3} size="h5">
-                {sideResult.spec.name}
-              </Title>
+              <Title order={4}>{sideResult.spec.name}</Title>
               <StepBody result={sideResult} side />
             </li>
           ))}
@@ -290,13 +366,13 @@ function officeVerdict(
     form === "N-400" ? "the country as a whole" : "all field offices together";
   switch (office.verdict) {
     case "longer":
-      return `${office.name}’s backlog would take clearly longer to clear than ${base}’s: plan for the later end of each range.`;
+      return `${office.name} is slower than ${base}. Plan for the later dates.`;
     case "shorter":
-      return `${office.name}’s backlog would take clearly less time to clear than ${base}’s: your wait may be at the earlier end of each range.`;
+      return `${office.name} is faster than ${base}. Your wait may be shorter.`;
     case "close":
-      return `${office.name}’s backlog would take about as long to clear as ${base}’s.`;
+      return `${office.name} is about as fast as ${base}.`;
     default:
-      return `No verdict on ${office.name} this quarter.`;
+      return `We cannot say if ${office.name} is faster or slower right now.`;
   }
 }
 
@@ -312,7 +388,12 @@ export function PlannerForm({
   const milestone = milestones.find(({ id }) => id === inputs.milestone);
   const result = estimateTimeline(path, data, inputs, today);
   const reported = result.stages.some(({ status }) => status !== "ahead");
-  const stamped = stampTotal(result, today);
+  const total = signTotal(result, today);
+  const choosePost =
+    total !== null &&
+    result.stages.some(
+      ({ needs, status }) => needs === "consulate" && status !== "done",
+    );
   // the Visa Bulletin line the visitor chose, on a path that asks for one
   const cell = path.inputs.includes("bulletin")
     ? data.bulletin?.cells[inputs.category]?.[inputs.area]
@@ -320,15 +401,20 @@ export function PlannerForm({
   const office = data.offices?.find((option) => option.slug === inputs.office);
   const officeFormSlug = path.officeForm?.form.toLowerCase();
   return (
-    <Stack gap="xl">
-      {/* The stamp comes before the form (numbers first, as on /nvc): on
-          a phone it was under 3-6 inputs, and off the first screen once a
-          date was picked. "If you start today" says the inputs under it
-          refine it. */}
-      {stamped !== null ? (
-        <Stamp total={stamped} reported={reported} />
+    <Stack gap="lg">
+      {/* The sign comes before the form: on a phone it was under 3-6 inputs,
+          and off the first screen once a date was picked. */}
+      {total !== null ? (
+        <TimelineSign
+          total={total}
+          reported={reported}
+          choosePost={choosePost}
+        />
       ) : (
-        cell !== undefined && <CutoffStrip cell={cell} />
+        cell !== undefined &&
+        data.bulletin !== null && (
+          <CutoffSign cell={cell} month={data.bulletin.month} />
+        )
       )}
       <form
         className={classes.inputs}
@@ -343,7 +429,7 @@ export function PlannerForm({
             set?.({ milestone: event.currentTarget.value, date: "" })
           }
           data={[
-            { value: "", label: "Not started yet, or not sure" },
+            { value: "", label: "I have not started" },
             ...milestones.map(({ id, label }) => ({ value: id, label })),
           ]}
         />
@@ -440,7 +526,7 @@ export function PlannerForm({
         )}
         {/* The answers live in the page's address (Bence's ask in PR
             #444): one line keeps that findable. */}
-        <Text size="xs" c="dimmed" className={classes.wide}>
+        <Text size="sm" c="dimmed" className={classes.wide}>
           Bookmark this page to keep your answers.
         </Text>
       </form>
@@ -451,19 +537,27 @@ export function PlannerForm({
 /** The path's steps */
 export function PlannerSteps({ path, data, today, inputs }: Props) {
   const { stages } = estimateTimeline(path, data, inputs, today);
+  const scale = stepsScale(stages, today);
   return (
-    <ol className={classes.steps}>
-      {stages
-        .filter(({ spec }) => spec.parallelTo === undefined)
-        .map((stage) => (
-          <Step
-            key={stage.spec.id}
-            result={stage}
-            side={stages.filter(
-              ({ spec }) => spec.parallelTo === stage.spec.id,
-            )}
-          />
-        ))}
-    </ol>
+    <Stack gap="lg">
+      <Stack gap="xs">
+        <Title order={2}>Step by step</Title>
+        <Text>Dates show when each step will most likely end.</Text>
+      </Stack>
+      <ol className={classes.steps}>
+        {stages
+          .filter(({ spec }) => spec.parallelTo === undefined)
+          .map((stage) => (
+            <Step
+              key={stage.spec.id}
+              result={stage}
+              side={stages.filter(
+                ({ spec }) => spec.parallelTo === stage.spec.id,
+              )}
+              scale={hasBar(stage, today) ? scale : null}
+            />
+          ))}
+      </ol>
+    </Stack>
   );
 }

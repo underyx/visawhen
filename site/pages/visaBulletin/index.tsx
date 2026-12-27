@@ -137,7 +137,7 @@ function CutoffTable({
     Object.fromEntries(shown.map(({ key }) => [key, chart[key]])),
   );
   return (
-    <Table minWidth={720} striped>
+    <Table minWidth={720}>
       <thead>
         <tr>
           <th>Category</th>
@@ -277,16 +277,14 @@ function Categories({ month, firstMonth, bulletinUrl, charts, moves }: Props) {
           } satisfies WithContext<Dataset>,
         ]}
       />
-      <Stack gap="sm">
+      <Stack gap="lg">
         <Stack gap="xs">
           <Title order={1}>{TITLE}</Title>
           <Text size="lg">
-            The State Department&rsquo;s own monthly cutoff dates, by category
-            and country of birth (not citizenship). Newest:{" "}
-            {formatBulletinMonth(month)}.
+            {formatBulletinMonth(month)}, by category and country of birth
           </Text>
         </Stack>
-        <Stack gap="xs">
+        <Stack gap="sm">
           {/* on a wide screen: one chart at a time, for every country */}
           <ChoiceButtons
             name="chart"
@@ -308,32 +306,28 @@ function Categories({ month, firstMonth, bulletinUrl, charts, moves }: Props) {
             hiddenFrom="sm"
           />
           <MoreDetails label="What the dates mean">
-            <Text size="sm">
-              Final Action Dates: you can get your visa or green card if your
-              priority date is earlier than the date shown.
+            <Text>
+              <strong>Final Action Date:</strong> if your priority date is
+              earlier, you can get your visa or green card.
             </Text>
-            <Text size="sm">
-              Dates for Filing: you can send your documents to the National Visa
-              Center if your priority date is earlier than the date shown. In
-              the US, USCIS says each month which chart decides when you can
+            <Text>
+              <strong>Date for Filing:</strong> if your priority date is
+              earlier, you can send your documents to the National Visa Center.
+              In the US, USCIS says each month which of the two dates you use to
               file Form I-485.
             </Text>
-            <Text size="sm">
-              Current: there is no line, whatever your priority date is.
+            <Text>
+              <strong>Current:</strong> there is no line.{" "}
+              <strong>Unavailable:</strong> no visas are left this month.
             </Text>
-            <Text size="sm">
-              Unavailable: no visas are left in the category this month.
-            </Text>
-            <Text size="sm">{PRIORITY_DATE_DEFINITION}</Text>
+            <Text>{PRIORITY_DATE_DEFINITION}</Text>
           </MoreDetails>
-          <DiscordUpdates when="when a new Visa Bulletin comes out" />
         </Stack>
       </Stack>
       {KINDS.map(({ id, title }) => {
         const categories = CATEGORIES.filter(({ kind }) => kind === id);
         return (
-          // below the fixed header when a link jumps here
-          <Stack key={id} gap="xs" id={id} style={{ scrollMarginTop: "5rem" }}>
+          <Stack key={id} gap="xs" id={id} style={{ scrollMarginTop: "1rem" }}>
             <Title order={2}>{title}</Title>
             <Box visibleFrom="sm">
               <Choices name="chart" options={chartKeys.map((key) => ({ key }))}>
@@ -362,15 +356,17 @@ function Categories({ month, firstMonth, bulletinUrl, charts, moves }: Props) {
           </Stack>
         );
       })}
-      <Text size="xs" c="dimmed">
-        Under a date: how far it moved since the{" "}
-        {formatBulletinMonth(addMonthsToMonth(month, -1))} bulletin, if it did.
-        Source: the{" "}
-        <Anchor href={bulletinUrl} target="_blank" rel="noopener">
-          {formatBulletinMonth(month)} Visa Bulletin
-        </Anchor>
-        .
-      </Text>
+      <Stack gap="sm">
+        <DiscordUpdates when="when a new Visa Bulletin comes out" />
+        <Text size="xs" c="dimmed">
+          Under a date: how far it moved since{" "}
+          {formatBulletinMonth(addMonthsToMonth(month, -1))}. Source: the{" "}
+          <Anchor href={bulletinUrl} target="_blank" rel="noopener">
+            {formatBulletinMonth(month)} Visa Bulletin
+          </Anchor>
+          .
+        </Text>
+      </Stack>
     </Stack>
   );
 }

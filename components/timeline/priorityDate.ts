@@ -56,19 +56,17 @@ export function priorityDateStage(
   const basis: string[] = [];
   let headline: string;
   if (cell.final === "C") {
-    headline = `Current in the ${month} Visa Bulletin: there is no line`;
+    headline = `Current in ${month}: there is no line`;
     basis.push(
       "You can get your visa or green card whatever your priority date is, as long as the category stays current.",
     );
   } else if (cell.final === "U") {
-    headline = `Unavailable in the ${month} Visa Bulletin`;
+    headline = `Unavailable in ${month}`;
     basis.push(
       "No visas are left in this category this month, whatever your priority date is. The line usually opens again in October, when the US government’s year starts.",
     );
   } else {
-    headline = `Final Action Date ${formatCutoff(
-      cell.final,
-    )} in the ${month} Visa Bulletin`;
+    headline = `${month}: dates before ${formatCutoff(cell.final)}`;
     basis.push(
       `You can get your visa or green card once your priority date is earlier than this date. Dates for Filing: ${formatCutoff(
         cell.filing,
