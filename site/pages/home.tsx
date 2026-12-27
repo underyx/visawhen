@@ -14,7 +14,7 @@ import {
   formatBulletinMonth,
   newestMonth,
 } from "../../components/visaBulletin";
-import { Head } from "../context";
+import { getToday, Head } from "../context";
 import type { Page } from "../render";
 import { Stack, Text, Title, WholeCodes } from "../../components/ui";
 
@@ -107,7 +107,7 @@ async function getProps(): Promise<Props> {
         slug: path.slug,
         home: path.home,
         who: path.who,
-        figure: pathFigure(path, await getPathSummaryData(path)),
+        figure: pathFigure(path, await getPathSummaryData(path, getToday())),
       })),
     ),
     sections: await getSections(),

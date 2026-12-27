@@ -6,8 +6,13 @@ import {
 } from "./uscis";
 import type { NvcSeries } from "./nvc";
 import { getData as getNvcData } from "./nvc";
-import { getIvScheduleAsOf, getIvScheduleHistory } from "./consulates";
+import {
+  getIvScheduleAsOf,
+  getIvScheduleHistory,
+  getRecentIssuancesOfClasses,
+} from "./consulates";
 import { getData as getBulletinData } from "./visaBulletin";
+import { getWaitTimes } from "./waitTimes";
 import { POST_COUNTRIES } from "./searchTerms";
 import {
   casesMovedQuarters,
@@ -40,13 +45,17 @@ import {
   getSeries,
   newestMonth,
 } from "../components/visaBulletin";
+import { IV_CATEGORY_BY_CLASS, monthsBehind } from "../components/consulates";
 import { daysBetween } from "../components/dates";
+import { sortBy } from "../components/sortBy";
 import { scheduleOverrideFor } from "../components/policy";
 import type {
+  AppointmentPost,
   BulletinOptions,
   OfficeOption,
   PostQueue,
   TimelineData,
+  TypicalWait,
 } from "../components/timeline/data";
 import type { PathSpec } from "../components/timeline/paths";
 import { pathForms } from "../components/timeline/paths";
@@ -166,6 +175,120 @@ async function postQueues(today: string): Promise<PostQueue[]> {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+const regionNames = new Intl.DisplayNames(["en"], {
+  type: "region",
+  style: "short",
+});
+
+/** The countries POST_COUNTRIES names in another way than the browser does */
+const COUNTRY_CODES: Record<string, string> = {
+  "Bosnia and Herzegovina": "BA",
+  Burma: "MM",
+  "Cabo Verde": "CV",
+  "Côte d'Ivoire": "CI",
+  "Czech Republic": "CZ",
+  "Democratic Republic of the Congo": "CD",
+  "Hong Kong and Macau": "HK",
+  "Israel, the West Bank and Gaza": "IL",
+  "Republic of the Congo": "CG",
+  "Trinidad and Tobago": "TT",
+  Turkey: "TR",
+};
+const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+for (const code of letters.flatMap((a) => letters.map((b) => a + b))) {
+  const name = regionNames.of(code);
+  if (name !== undefined && name !== code) COUNTRY_CODES[name] ??= code;
+}
+
+async function appointmentPosts(
+  today: string,
+): Promise<NonNullable<TimelineData["appointments"]>> {
+  const { asOf, posts } = await getWaitTimes();
+  return {
+    asOf,
+    posts: posts
+      .map(({ slug, name, country, waits }): AppointmentPost => {
+        // a post State gives a wait for is open for these visas, whatever a
+        // notice says about its other ones
+        const override =
+          waits.work === null ? scheduleOverrideFor(slug, asOf, today) : null;
+        return {
+          slug,
+          name,
+          country,
+          // "Turkey (Türkiye)" is Turkey
+          code: COUNTRY_CODES[(country ?? "").replace(/ \(.*/, "")] ?? null,
+          wait: waits.work,
+          disruption: override && {
+            label: override.label,
+            summary: override.summary,
+          },
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  };
+}
+
+/** The visa classes of the work visas State gives an appointment wait for
+ * (H, L, O, P and Q), and of the family who apply with them */
+const WORK_CLASS = /^(h1b|h1c|h2a|h2b|h3|h4|l1|l2|o[123]|p[1234]|q1)$/;
+
+/** The waits of the middle half of the visas, when each post's wait counts
+ * once for each visa it issued: most posts are small, with a short wait, and
+ * most people are not at one */
+export function middleHalf(
+  posts: { wait: number; visas: number }[],
+): TypicalWait | null {
+  const sorted = sortBy(posts, ({ wait }) => wait);
+  const all = posts.reduce((sum, { visas }) => sum + visas, 0);
+  if (all === 0) return null;
+  const at = (share: number) => {
+    let sum = 0;
+    return sorted.find(({ visas }) => (sum += visas) >= all * share)!.wait;
+  };
+  return { low: at(0.25), high: at(0.75) };
+}
+
+/** The usual wait for a path's interview or visa appointment, before the
+ * visitor chooses a consulate, or null for a path with neither */
+async function typicalWait(
+  path: PathSpec,
+  today: string,
+): Promise<TypicalWait | null> {
+  const kinds = new Set(path.stages.map(({ kind }) => kind));
+  if (kinds.has("interview")) {
+    const issued = await getRecentIssuancesOfClasses(
+      (slug) => IV_CATEGORY_BY_CLASS[slug] === "relative",
+    );
+    return middleHalf(
+      (await postQueues(today)).flatMap(({ slug, history, disruption }) => {
+        const [asOf, month] = history[history.length - 1];
+        return month === null || disruption !== null
+          ? []
+          : [
+              {
+                wait: Math.max(0, monthsBehind(asOf, month)),
+                visas: issued.get(slug) ?? 0,
+              },
+            ];
+      }),
+    );
+  }
+  if (kinds.has("appointment")) {
+    const issued = await getRecentIssuancesOfClasses((slug) =>
+      WORK_CLASS.test(slug),
+    );
+    return middleHalf(
+      (await getWaitTimes()).posts.flatMap(({ slug, waits }) =>
+        waits.work === null
+          ? []
+          : [{ wait: waits.work, visas: issued.get(slug) ?? 0 }],
+      ),
+    );
+  }
+  return null;
+}
+
 async function bulletinOptions(
   kind: "family" | "employment",
 ): Promise<BulletinOptions> {
@@ -254,10 +377,12 @@ async function pathNvc(path: PathSpec): Promise<TimelineData["nvc"]> {
   };
 }
 
-/** The data the home page's line on each path rests on: the USCIS ranges
- * and NVC's readings, nothing a visitor has to choose */
+/** The data the home page's line on each path rests on: the USCIS ranges,
+ * NVC's readings and the usual wait at the consulates, nothing a visitor has
+ * to choose */
 export async function getPathSummaryData(
   path: PathSpec,
+  today: string,
 ): Promise<TimelineData> {
   const uscis = await getUscis();
   const newest = newestQuarter(uscis);
@@ -268,6 +393,8 @@ export async function getPathSummaryData(
     nvc: await pathNvc(path),
     posts: null,
     ivAsOf: null,
+    appointments: null,
+    typicalWait: await typicalWait(path, today),
     offices: null,
     bulletin: null,
   };
@@ -286,6 +413,7 @@ export async function getTimelineData(
     path.officeForm === undefined
       ? undefined
       : uscis.forms.find(({ form }) => form === path.officeForm?.form);
+  const hasInterview = path.stages.some(({ kind }) => kind === "interview");
   const priorityDate = path.stages.find(
     (stage) => stage.kind === "priority-date",
   );
@@ -293,10 +421,12 @@ export async function getTimelineData(
     quarterLabel: period === undefined ? "" : quarterLabel(period),
     ...pathRanges(uscis, path),
     nvc,
-    posts: path.inputs.includes("consulate") ? await postQueues(today) : null,
-    ivAsOf: path.inputs.includes("consulate")
-      ? await getIvScheduleAsOf()
+    posts: hasInterview ? await postQueues(today) : null,
+    ivAsOf: hasInterview ? await getIvScheduleAsOf() : null,
+    appointments: path.stages.some(({ kind }) => kind === "appointment")
+      ? await appointmentPosts(today)
       : null,
+    typicalWait: await typicalWait(path, today),
     offices:
       officeForm === undefined || path.officeForm === undefined
         ? null

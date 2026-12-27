@@ -104,15 +104,17 @@ function getPageDates(): {
   return {
     sections: {
       ...sections,
-      // the steps' ranges: USCIS, NVC, the interview queues and the Visa
-      // Bulletin
+      // the steps' ranges: USCIS, NVC, the interview queues, the visa
+      // appointments and the Visa Bulletin
       "/timeline": latest([
         uscis,
         sections["/nvc"],
         ivSchedule,
         sections["/visa-bulletin"],
+        sections["/visa-wait-times"],
       ]),
-      // its line on each path (the USCIS ranges and NVC's readings), and on
+      // its line on each path (the USCIS ranges, NVC's readings and the
+      // consulates' waits), and on
       // what is newest in each section
       "/": latest([
         uscisMonthly,

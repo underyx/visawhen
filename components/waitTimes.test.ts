@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formatWait } from "./waitTimes";
+import { formatWait, formatWaitRange } from "./waitTimes";
 
 describe("formatWait", () => {
   it("says State's half months in words", () => {
@@ -11,5 +11,13 @@ describe("formatWait", () => {
       "1 month",
       "7.5 months",
     ]);
+  });
+});
+
+describe("formatWaitRange", () => {
+  it("gives one number when both ends are the same", () => {
+    assert.equal(formatWaitRange(0, 1.5), "0–1.5 months");
+    assert.equal(formatWaitRange(1, 1), "about 1 month");
+    assert.equal(formatWaitRange(0, 0), "under 15 days");
   });
 });

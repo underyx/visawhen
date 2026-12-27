@@ -7,6 +7,8 @@ import { getAllPosts, getRecentIssuancesByPost } from "./consulates";
 import { POST_COUNTRIES } from "./searchTerms";
 
 export interface WaitTimesPost {
+  /** Its slug in the consulate data, or one of its own */
+  slug: string;
   name: string;
   /** Null for a post that State added and OTHER_POSTS does not have yet */
   country: string | null;
@@ -44,6 +46,9 @@ const OTHER_POSTS: Record<string, string | [name: string, country: string]> = {
   Tripoli: ["Tripoli", "Libya"],
 };
 
+/** The slug of a post that is not in the consulate data */
+const ownSlug = (name: string) => normalize(name).replace(/\W+/g, "-");
+
 /** State's newest appointment wait times, the posts that issue the most visas
  * first */
 export async function getWaitTimes(): Promise<WaitTimes> {
@@ -69,7 +74,13 @@ export async function getWaitTimes(): Promise<WaitTimes> {
       ? OTHER_POSTS[stateName]
       : undefined;
     if (Array.isArray(other))
-      return { name: other[0], country: other[1], waits, issued: 0 };
+      return {
+        slug: ownSlug(other[0]),
+        name: other[0],
+        country: other[1],
+        waits,
+        issued: 0,
+      };
     const post =
       other === undefined
         ? byName.get(normalize(stateName))
@@ -79,9 +90,16 @@ export async function getWaitTimes(): Promise<WaitTimes> {
       console.warn(
         `api/waitTimes.ts: OTHER_POSTS has no country for ${stateName}`,
       );
-      return { name: stateName, country: null, waits, issued: 0 };
+      return {
+        slug: ownSlug(stateName),
+        name: stateName,
+        country: null,
+        waits,
+        issued: 0,
+      };
     }
     return {
+      slug: post.postSlug,
       name: post.post,
       country: POST_COUNTRIES[post.postSlug] ?? null,
       waits,
@@ -94,6 +112,6 @@ export async function getWaitTimes(): Promise<WaitTimes> {
       posts,
       (post) => -post.issued,
       ({ name }) => name,
-    ).map(({ name, country, waits }) => ({ name, country, waits })),
+    ).map(({ slug, name, country, waits }) => ({ slug, name, country, waits })),
   };
 }
