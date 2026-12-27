@@ -1,10 +1,11 @@
 /* Site-wide tokens and base styles. The site is set like the signs of an
  * airport, which are made for tired people who read them in a second
  * language: a plain white page, dark text in one typeface, and one violet
- * sign with the answer (Sign.tsx). Violet is the logo's colour. No other
- * box is filled with it, and violet text is what can be tapped. The header
- * is a pale violet band. Its edge, and the footer's, is a ribbon of woven
- * waves (.vw-waves), like the fine lines printed in passports and visas.
+ * sign with the answer (Sign.tsx). Violet is the logo's colour, a soft one,
+ * like a faded stamp in a passport. No other box is filled with it, and
+ * violet text is what can be tapped. The header is a pale violet band. Its
+ * edge, and the footer's, is a ribbon of woven waves (.vw-waves), like the
+ * fine lines printed in passports and visas.
  *
  * What moves is small and says something: an answer that changes turns over
  * like the words of a departure board (client/motion.ts), and a timeline's
@@ -12,20 +13,20 @@
  * device for less motion.
  *
  * Contrast (WCAG), light and dark: text on the page 17:1 and 16:1, dimmed
- * text 8:1 and 9:1, links 8.5:1 and 9:1, the sign's text 8.5:1 and 6.5:1. */
+ * text 8:1 and 9:1, links 7:1 and 10:1, the sign's text 7:1 and 6:1. */
 :root {
   color-scheme: light;
   --vw-paper: #fff;
   --vw-ink: #211a2e;
   /* the header, also in render.tsx (theme-color) */
-  --vw-header: #ebe4f7;
-  --vw-waves: #a48ccb;
+  --vw-header: #ece6f2;
+  --vw-waves: #ab98bf;
   --vw-dimmed: #574f66;
-  --vw-accent: #5b3a94;
+  --vw-accent: #694d85;
   /* the sign: white on violet, in both themes */
-  --vw-sign: #5b3a94;
+  --vw-sign: #694d85;
   --vw-sign-ink: #fff;
-  --vw-sign-rule: #9f86cc;
+  --vw-sign-rule: #a996bd;
   /* a figure's change for the better or the worse */
   --vw-good: #0b7253;
   --vw-bad: #b8232b;
@@ -36,18 +37,18 @@
   /* what lies on the page: fields, notes, a chart's tooltip */
   --vw-surface: #fff;
   /* a quiet box: the secondary figures */
-  --vw-panel: #f5f3f8;
-  --vw-hover: #f0ecf6;
+  --vw-panel: #f6f3f8;
+  --vw-hover: #f1ecf5;
   --vw-badge: #4a4358;
   --vw-field-edge: #857d94;
   --vw-placeholder: #6d657c;
   /* a row of joined buttons, and the one that is on */
-  --vw-track: #ece8f2;
+  --vw-track: #ebe6f0;
   --vw-track-on: #fff;
-  --vw-match: #dccbf7;
-  --vw-selection: #e6ddf3;
+  --vw-match: #dfd0ec;
+  --vw-selection: #e7deee;
   /* a timeline step's bar: the wait before the likely dates */
-  --vw-bar-wait: #ddd7e7;
+  --vw-bar-wait: #ded6e6;
   /* The charts' marks: a set that colour-blind readers can tell apart, each
    * at least 3:1 on the surface but for the light theme's amber. The two
    * lines of the Visa Bulletin's chart differ in their dashes too. */
@@ -57,7 +58,7 @@
   --vw-chart-violet: #7048e8;
   --vw-chart-green: #0ca678;
   --vw-chart-break: #574f66;
-  --vw-chart-final: #5b3a94;
+  --vw-chart-final: #694d85;
   --vw-chart-filing: #857d94;
 
   /* Four sizes of text and two of headings. Nothing is smaller than xs. */
@@ -82,13 +83,13 @@
     color-scheme: dark;
     --vw-paper: #15111d;
     --vw-ink: #f1eef6;
-    --vw-header: #281e3a;
-    --vw-waves: #7a62a6;
+    --vw-header: #2a2135;
+    --vw-waves: #7f6a95;
     --vw-dimmed: #b9b1c8;
-    --vw-accent: #c3aaf0;
-    --vw-sign: #6b47ab;
+    --vw-accent: #cab5df;
+    --vw-sign: #73568f;
     --vw-sign-ink: #fff;
-    --vw-sign-rule: #a88fd6;
+    --vw-sign-rule: #ab98bf;
     --vw-good: #5bd3a5;
     --vw-bad: #ff9a94;
     --vw-rule: #3a3348;
@@ -102,8 +103,8 @@
     --vw-placeholder: #a49bb5;
     --vw-track: #2a2338;
     --vw-track-on: #4b4062;
-    --vw-match: #59438f;
-    --vw-selection: #4a3a78;
+    --vw-match: #5f4a78;
+    --vw-selection: #4e3e62;
     --vw-bar-wait: #3a3348;
     --vw-chart-blue: #3b8fe0;
     --vw-chart-red: #d93a4c;
@@ -111,7 +112,7 @@
     --vw-chart-violet: #8f6cf0;
     --vw-chart-green: #14a37f;
     --vw-chart-break: #b9b1c8;
-    --vw-chart-final: #a981f2;
+    --vw-chart-final: #ad8fcb;
     --vw-chart-filing: #a49bb5;
   }
 }

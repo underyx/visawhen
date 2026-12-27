@@ -116,8 +116,8 @@ function headHtml(
     meta("twitter:creator", "@underyx"),
     meta("twitter:creator:id", "222041531"),
     // the header's colour (--vw-header), so a phone's browser bar runs into it
-    '<meta name="theme-color" content="#ebe4f7" media="(prefers-color-scheme: light)">',
-    '<meta name="theme-color" content="#281e3a" media="(prefers-color-scheme: dark)">',
+    '<meta name="theme-color" content="#ece6f2" media="(prefers-color-scheme: light)">',
+    '<meta name="theme-color" content="#2a2135" media="(prefers-color-scheme: dark)">',
     '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
     '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">',
     '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">',

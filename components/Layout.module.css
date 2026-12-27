@@ -5,16 +5,12 @@
 }
 
 .bar {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
   max-width: 53rem;
   margin-inline: auto;
   padding: 0.5rem 1rem 0;
 }
 
 .sections {
-  grid-column: 1 / -1;
   justify-content: space-between;
 }
 
@@ -84,6 +80,7 @@
 @media (min-width: 48em) {
   .bar {
     display: flex;
+    align-items: center;
     gap: 1.5rem;
     min-height: 4.25rem;
     padding: 0 1.5rem;
@@ -93,7 +90,6 @@
     justify-content: start;
   }
 
-  .timelines,
   .sections a {
     min-height: 4.25rem;
   }

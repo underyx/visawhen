@@ -1,6 +1,8 @@
 .brand {
   display: flex;
   align-items: center;
+  width: fit-content;
+  min-height: 2.75rem;
   gap: 0.625rem;
   color: var(--vw-ink);
   text-decoration: none;
@@ -67,8 +69,6 @@
   font-size: var(--vw-font-size-sm);
   white-space: nowrap;
   text-decoration: none;
-  /* the current page's bar is on the header's own lower edge */
-  box-shadow: inset 0 0 0 var(--vw-accent);
 }
 
 .link:hover {
@@ -76,7 +76,9 @@
 }
 
 .link[aria-current="page"] {
-  box-shadow: inset 0 -4px 0 var(--vw-accent);
+  text-decoration: underline 3px var(--vw-accent);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.4em;
 }
 
 .discord {
