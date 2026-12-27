@@ -35,7 +35,9 @@ export function start(main: HTMLElement) {
   const path = pathBySlug(slug) as PathSpec;
   const allowed = {
     milestone: pathMilestones(path).map(({ id }) => id),
-    post: (data.posts ?? []).map((post) => post.slug),
+    post: (data.posts ?? data.appointments?.posts ?? []).map(
+      (post) => post.slug,
+    ),
     office: (data.offices ?? []).map((office) => office.slug),
     category: (data.bulletin?.categories ?? []).map(({ key }) => key),
     area: (data.bulletin?.areas ?? []).map(({ key }) => key),

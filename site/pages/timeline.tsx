@@ -108,6 +108,9 @@ function TimelinePage({ path, data }: { path: PathSpec; data: TimelineData }) {
     data.ivAsOf !== null
       ? `consulate queues: ${formatDate(data.ivAsOf)}`
       : null,
+    data.appointments !== null
+      ? `appointment waits: ${formatDate(data.appointments.asOf)}`
+      : null,
     data.bulletin !== null
       ? `Visa Bulletin: ${formatBulletinMonth(data.bulletin.month)}`
       : null,

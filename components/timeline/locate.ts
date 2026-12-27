@@ -1,7 +1,7 @@
 import type { AreaMap, Position } from "./areas";
 import { areaAt } from "./areas";
 import { postsFor, US_CODES } from "./consulates";
-import type { OfficeOption, PostQueue } from "./data";
+import type { AppointmentPost, OfficeOption, PostQueue } from "./data";
 
 // What the locate buttons next to the field office and consulate lists do.
 // The browser asks the visitor for their position, and the page looks it up
@@ -61,10 +61,38 @@ export function locateOffice(
   };
 }
 
+/** The consulate for an immigrant visa */
 export function locatePost(
   map: AreaMap,
   position: Position,
   posts: Pick<PostQueue, "slug" | "name">[],
+): Located {
+  return locateIn(map, position, (country) => {
+    // Okinawa has a consulate of its own
+    const slugs =
+      country === "JP" && position.latitude < 28 ? ["naha"] : postsFor(country);
+    return posts.filter(({ slug }) => slugs.includes(slug));
+  });
+}
+
+/** The consulate for a temporary visa: one in the visitor's country, where
+ * State gives a wait for one of them */
+export function locateAppointment(
+  map: AreaMap,
+  position: Position,
+  posts: Pick<AppointmentPost, "slug" | "name" | "code" | "wait">[],
+): Located {
+  return locateIn(map, position, (country) => {
+    const there = posts.filter(({ code }) => code === country);
+    const open = there.filter(({ wait }) => wait !== null);
+    return open.length > 0 ? open : there;
+  });
+}
+
+function locateIn(
+  map: AreaMap,
+  position: Position,
+  postsIn: (country: string) => { slug: string; name: string }[],
 ): Located {
   const country = areaAt(map, position, COUNTRY_REACH);
   if (country === null) return { value: null, note: NOT_FOUND };
@@ -74,10 +102,7 @@ export function locatePost(
       note: "You are in the US now. Choose the consulate for the country where the interview will be.",
     };
   const name = countryName(country);
-  // Okinawa has a consulate of its own
-  const slugs =
-    country === "JP" && position.latitude < 28 ? ["naha"] : postsFor(country);
-  const found = posts.filter(({ slug }) => slugs.includes(slug));
+  const found = postsIn(country);
   if (found.length === 0)
     return {
       value: null,

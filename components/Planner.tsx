@@ -14,6 +14,7 @@ import {
   loadCountries,
   loadOffices,
   locate,
+  locateAppointment,
   type Located,
   locateOffice,
   locatePost,
@@ -80,6 +81,8 @@ function answerOf({ spec }: StageResult): string {
       return "NVC will most likely accept your documents";
     case "interview":
       return "your interview will most likely be";
+    case "appointment":
+      return "your visa appointment will most likely be";
     default:
       return "this will most likely be done";
   }
@@ -104,15 +107,15 @@ function TimelineSign({
   total: Total;
   /** Whether the visitor said where their case is */
   reported: boolean;
-  /** Whether the interview is next, and needs a consulate */
-  choosePost: boolean;
+  /** What to say when the interview is next, and needs a consulate */
+  choosePost: string | null;
 }) {
   const answer = answerOf(total.stage);
   const foot = [
     !reported && total.end !== null
       ? `${formatDuration(total.days)} from now.`
       : null,
-    choosePost ? "Choose your consulate to see your interview date." : null,
+    choosePost,
   ].filter((part) => part !== null);
   return (
     <Sign
@@ -461,16 +464,21 @@ export function PlannerForm({
   const result = estimateTimeline(path, data, inputs, today);
   const reported = result.stages.some(({ status }) => status !== "ahead");
   const total = signTotal(result, today);
+  const unchosen = result.stages.find(
+    ({ needs, status }) => needs === "consulate" && status !== "done",
+  );
   const choosePost =
-    total !== null &&
-    result.stages.some(
-      ({ needs, status }) => needs === "consulate" && status !== "done",
-    );
+    unchosen === undefined
+      ? null
+      : unchosen.spec.kind === "appointment"
+        ? "Outside the US? Choose your consulate to see your appointment date."
+        : "Choose your consulate to see your interview date.";
   // the Visa Bulletin line the visitor chose, on a path that asks for one
   const cell = path.inputs.includes("bulletin")
     ? data.bulletin?.cells[inputs.category]?.[inputs.area]
     : undefined;
   const office = data.offices?.find((option) => option.slug === inputs.office);
+  const posts = data.posts ?? data.appointments?.posts ?? null;
   const officeFormSlug = path.officeForm?.form.toLowerCase();
   return (
     <Stack gap="lg">
@@ -512,20 +520,26 @@ export function PlannerForm({
             today={today}
           />
         )}
-        {path.inputs.includes("consulate") && data.posts !== null && (
+        {posts !== null && (
           <LocatedSelect
             what="consulate"
             loadMap={loadCountries}
             find={(map, position) =>
-              locatePost(map, position, data.posts ?? [])
+              data.appointments !== null
+                ? locateAppointment(map, position, data.appointments.posts)
+                : locatePost(map, position, posts)
             }
             name="post"
-            label="Your consulate"
+            label={
+              data.appointments !== null
+                ? "Your consulate, if you are outside the US"
+                : "Your consulate"
+            }
             value={inputs.post}
             onPick={set && ((post) => set({ post }))}
             data={[
               { value: "", label: "Choose your consulate" },
-              ...data.posts.map(({ slug: postSlug, name, country }) => ({
+              ...posts.map(({ slug: postSlug, name, country }) => ({
                 value: postSlug,
                 label: country === null ? name : `${name}, ${country}`,
               })),

@@ -1,3 +1,5 @@
+import { formatWaitRange } from "../waitTimes";
+import { appointmentStage } from "./appointment";
 import type { TimelineData } from "./data";
 import type { TimelineInputs } from "./inputs";
 import { EMPTY_INPUTS } from "./inputs";
@@ -36,6 +38,8 @@ import { uscisStage } from "./uscis";
 // - the interview takes State's IV Scheduling Status Tool: the month of
 //   documentarily complete cases a post is scheduling now, and how that
 //   month moved over the last year (interview.ts);
+// - a visa appointment takes State's wait for the next free one
+//   (appointment.ts);
 // - a priority date takes the Visa Bulletin's cutoffs and how far they
 //   moved, and says nothing about when they will reach a date.
 //
@@ -136,8 +140,9 @@ export function estimateTimeline(
       } else if (index === reportedIndex + 1 && at === "end") {
         // the step after one that ended on the date has been under way
         // since then, unless the visitor files it (a USCIS form), which
-        // they would have said: that one starts today at the earliest
-        if (stage.kind === "uscis")
+        // they would have said, or books it: that one starts today at the
+        // earliest
+        if (stage.kind === "uscis" || stage.kind === "appointment")
           start = today !== null ? { low: today, high: today } : span;
         else {
           status = "current";
@@ -213,11 +218,43 @@ function estimateStage(
       return nvcReviewStage(stage, start, status, context);
     case "interview":
       return interviewStage(stage, start, status, context);
+    case "appointment":
+      return appointmentStage(stage, start, status, context);
     case "priority-date":
       return priorityDateStage(stage, start, status, context, priorityMonth);
     case "note":
       return noteStage(stage, start, status);
   }
+}
+
+/** What comes after a path's figure on the home page, with how long it takes
+ * when we can tell */
+function thenNote({ home }: PathSpec, data: TimelineData): string | undefined {
+  const { plain, timed } = home.then ?? {};
+  if (timed === undefined) return plain;
+  const { before, time, after } = timed;
+  let words: string | null;
+  if (time === "consulate")
+    words =
+      data.typicalWait &&
+      formatWaitRange(data.typicalWait.low, data.typicalWait.high);
+  else {
+    const days = formDays(time, data);
+    words = days && formatDuration(days);
+  }
+  return words === null ? plain : `${before}${words}${after}`;
+}
+
+/** How long USCIS most likely takes to decide a form, by the range its own
+ * step would show, or null when it would show none */
+function formDays(
+  { form, category }: { form: string; category: string },
+  data: TimelineData,
+): Days | null {
+  const range = data.ranges[`${form}/${category}`];
+  if (range === undefined || range.suppressed !== null || range.priorityDate)
+    return null;
+  return { low: monthsToDays(range.q[1]), high: monthsToDays(range.q[3]) };
 }
 
 /** The figure the home page shows for a path: how long its first steps
@@ -227,7 +264,7 @@ export function pathFigure(
   path: PathSpec,
   data: TimelineData,
 ): { value: string; note?: string } | null {
-  const note = path.home.then;
+  const note = thenNote(path, data);
   // a family preference case waits for its priority date longest by far
   if (
     path.stages.some(
@@ -249,15 +286,7 @@ export function pathFigure(
  * (the one its own step would show), when the data has one */
 export function caseNote(pathCase: PathCase, data: TimelineData): string {
   const { note, form } = pathCase;
-  const range =
-    form === undefined
-      ? undefined
-      : data.ranges[`${form.form}/${form.category}`];
-  if (range === undefined || range.suppressed !== null || range.priorityDate)
-    return note;
-  const days = {
-    low: monthsToDays(range.q[1]),
-    high: monthsToDays(range.q[3]),
-  };
+  const days = form === undefined ? null : formDays(form, data);
+  if (days === null) return note;
   return `${note} USCIS most likely decides it in ${formatDuration(days)}.`;
 }

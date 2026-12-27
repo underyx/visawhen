@@ -7,6 +7,7 @@ import {
   formatShortDate,
   MONTH_DAYS,
 } from "../dates";
+import { formatWaitRange } from "../waitTimes";
 import type { PostQueue } from "./data";
 import type { StageSpec } from "./paths";
 import type { DateRange } from "./ranges";
@@ -115,7 +116,14 @@ export function interviewStage(
     return {
       ...base,
       needs: "consulate",
-      headline: "Choose your consulate above to see its queue",
+      headline: `${
+        data.typicalWait === null
+          ? ""
+          : `Often ${formatWaitRange(
+              data.typicalWait.low,
+              data.typicalWait.high,
+            )}. `
+      }Choose your consulate above to see its queue`,
     };
   const [asOf, month] = post.history[post.history.length - 1];
   const { disruption } = post;

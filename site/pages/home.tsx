@@ -3,7 +3,7 @@ import { getData as getNvcData } from "../../api/nvc";
 import { getPathSummaryData } from "../../api/timeline";
 import { getMonthlyData } from "../../api/uscis";
 import { getData as getBulletinData } from "../../api/visaBulletin";
-import { getWaitTimes } from "../../api/waitTimes";
+import { getWaitTimes, typicalAppointmentWait } from "../../api/waitTimes";
 import { formatMonthYear, formatShortDate } from "../../components/dates";
 import { ListRow, ListRows, RowFigure } from "../../components/ListRow";
 import { webSite } from "../../components/structuredData";
@@ -14,7 +14,8 @@ import {
   formatBulletinMonth,
   newestMonth,
 } from "../../components/visaBulletin";
-import { Head } from "../context";
+import { formatWaitRange, type VisaKind } from "../../components/waitTimes";
+import { getToday, Head } from "../context";
 import type { Page } from "../render";
 import { Stack, Text, Title, WholeCodes } from "../../components/ui";
 
@@ -22,7 +23,11 @@ import { Stack, Text, Title, WholeCodes } from "../../components/ui";
 // gets its timeline. The figure at each path's right is what its steps take
 // right now, from the same numbers its timeline page shows.
 
-interface PathRow extends Pick<PathSpec, "slug" | "home" | "who"> {
+interface Row {
+  href: string;
+  group: PathSpec["home"]["group"];
+  title: string;
+  who: string;
   figure: ReturnType<typeof pathFigure>;
 }
 
@@ -35,15 +40,63 @@ interface Section {
 }
 
 interface Props {
-  paths: PathRow[];
+  rows: Row[];
   sections: Section[];
 }
 
 const GROUPS: { key: PathSpec["home"]["group"]; title: string }[] = [
   { key: "citizen", title: "Family of a US citizen" },
   { key: "other", title: "Other family and work" },
+  { key: "temporary", title: "Temporary visas" },
   { key: "after", title: "After your green card" },
 ];
+
+/** The visas whose only wait is the one for an appointment. They have no
+ * timeline: their rows go to the waits at each consulate, with that visa's
+ * tab open. */
+const APPOINTMENT_ONLY: {
+  kind: Exclude<VisaKind, "work">;
+  title: string;
+  who: string;
+}[] = [
+  {
+    kind: "visitor",
+    title: "Visitor visa",
+    who: "Tourism, family visits and business, B-1 and B-2",
+  },
+  {
+    kind: "student",
+    title: "Student or exchange visa",
+    who: "F-1, M-1 and J-1",
+  },
+  { kind: "crew", title: "Crew or transit visa", who: "C-1 and D" },
+];
+
+async function getRows(): Promise<Row[]> {
+  const paths = PATHS.map(async (path) => ({
+    href: `/timeline/${path.slug}`,
+    group: path.home.group,
+    title: path.home.title,
+    who: path.who,
+    figure: pathFigure(path, await getPathSummaryData(path, getToday())),
+  }));
+  const appointments = APPOINTMENT_ONLY.map(async ({ kind, title, who }) => {
+    const wait = await typicalAppointmentWait(kind);
+    return {
+      href: `/visa-wait-times#visa=${kind}`,
+      group: "temporary" as const,
+      title,
+      who,
+      figure: wait && {
+        value: formatWaitRange(wait.low, wait.high),
+        note: "for visa appointment",
+      },
+    };
+  });
+  // the work visa, a path, comes before the crew visa, which few people need
+  const [visitor, student, crew] = appointments;
+  return Promise.all([visitor, student, ...paths, crew]);
+}
 
 /** The section pages, for people who want the numbers without a path */
 async function getSections(): Promise<Section[]> {
@@ -90,8 +143,8 @@ async function getSections(): Promise<Section[]> {
     },
     {
       href: "/visa-wait-times",
-      title: "Visitor, student and work visas",
-      text: `Appointment waits on ${formatShortDate((await getWaitTimes()).asOf)}.`,
+      title: "Visa appointments",
+      text: `Waits at each consulate on ${formatShortDate((await getWaitTimes()).asOf)}.`,
     },
   ];
 }
@@ -102,14 +155,7 @@ export async function pages(): Promise<Page[]> {
 
 async function getProps(): Promise<Props> {
   return {
-    paths: await Promise.all(
-      PATHS.map(async (path) => ({
-        slug: path.slug,
-        home: path.home,
-        who: path.who,
-        figure: pathFigure(path, await getPathSummaryData(path)),
-      })),
-    ),
+    rows: await getRows(),
     sections: await getSections(),
   };
 }
@@ -119,7 +165,7 @@ const TITLE = "VisaWhen: when will your US visa or green card come?";
 const DESCRIPTION =
   "Say where your US immigration case is, and see when each step will most likely come, as dates: USCIS processing times, National Visa Center waits, consulate interview queues and the Visa Bulletin, for family, fiancé(e), employment and citizenship cases.";
 
-function Home({ paths, sections }: Props) {
+function Home({ rows, sections }: Props) {
   return (
     <Stack gap="xl">
       <Head
@@ -139,15 +185,15 @@ function Home({ paths, sections }: Props) {
         <Stack key={key} gap="sm">
           <Title order={2}>{title}</Title>
           <ListRows>
-            {paths
-              .filter(({ home }) => home.group === key)
-              .map(({ slug, home, who, figure }) => (
+            {rows
+              .filter(({ group }) => group === key)
+              .map(({ href, title, who, figure }) => (
                 <ListRow
-                  key={slug}
-                  href={`/timeline/${slug}`}
+                  key={href}
+                  href={href}
                   label={
                     <strong>
-                      <WholeCodes>{home.title}</WholeCodes>
+                      <WholeCodes>{title}</WholeCodes>
                     </strong>
                   }
                   detail={<WholeCodes>{who}</WholeCodes>}

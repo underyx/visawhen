@@ -20,6 +20,28 @@ export interface PostQueue {
   disruption: { label: string; summary: string } | null;
 }
 
+/** An embassy or consulate, for the step where the visitor books a visa
+ * appointment */
+export interface AppointmentPost {
+  slug: string;
+  name: string;
+  country: string | null;
+  /** The country's ISO 3166 code, for the locate button, or null */
+  code: string | null;
+  /** The wait for the next free work visa appointment, in months (0: less
+   * than half of one), or null where State gives none */
+  wait: number | null;
+  /** Why State gives none, when a policy entry says so, or null */
+  disruption: { label: string; summary: string } | null;
+}
+
+/** Months, for the middle half of the visas: a quarter of them are issued at
+ * consulates with a shorter wait, and a quarter at ones with a longer wait */
+export interface TypicalWait {
+  low: number;
+  high: number;
+}
+
 export interface OfficeOption {
   slug: string;
   /** "San Francisco, CA" */
@@ -70,6 +92,11 @@ export interface TimelineData {
   /** The posts in State's tool, with the date of its newest update */
   posts: PostQueue[] | null;
   ivAsOf: string | null;
+  /** State's newest appointment waits, on a path with that step */
+  appointments: { asOf: string; posts: AppointmentPost[] } | null;
+  /** The wait at the consulates for the path's interview or appointment,
+   * before the visitor chooses one */
+  typicalWait: TypicalWait | null;
   /** The field offices of the path's office form, if any */
   offices: OfficeOption[] | null;
   bulletin: BulletinOptions | null;

@@ -10,6 +10,7 @@ import {
   loadOffices,
   locate,
   locateOffice,
+  locateAppointment,
   locatePost,
 } from "./locate";
 
@@ -161,6 +162,26 @@ describe("locatePost", () => {
     assert.match(said(51.5, -0.12), /in the UK\.$/);
     assert.match(said(48.2, 16.37), /in Austria\.$/);
   });
+});
+
+describe("locateAppointment", () => {
+  const posts = [
+    { slug: "berlin", name: "Berlin", code: "DE", wait: 1 },
+    { slug: "munich", name: "Munich", code: "DE", wait: 0 },
+    { slug: "ankara", name: "Ankara", code: "TR", wait: 2 },
+    { slug: "adana", name: "Adana", code: "TR", wait: null },
+    { slug: "lusaka", name: "Lusaka", code: "ZM", wait: null },
+  ];
+  const located = (latitude: number, longitude: number) =>
+    locateAppointment(countries, at(latitude, longitude), posts);
+
+  it("picks the one consulate of the country with a wait", () => {
+    assert.equal(located(39.93, 32.86).value, "ankara");
+    assert.equal(located(-15.41, 28.28).value, "lusaka");
+  });
+
+  it("lets the visitor choose between two", () =>
+    assert.match(located(52.52, 13.4).note, /it can be Berlin or Munich\./));
 });
 
 describe("locate", () => {

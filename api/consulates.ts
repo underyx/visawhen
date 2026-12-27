@@ -253,18 +253,13 @@ export const getRecentIssuancesByClass = keptPerPost(
   },
 );
 
-/** Each post's family and employment immigrant visas, the classes State's
- * IV Scheduling Status Tool covers, issued in the last 12 months of the
- * data, by post slug: the count each post's own page uses (see
- * countToolClassIssuances). */
-export async function getRecentToolIssuancesByPost(): Promise<
-  Record<string, number>
+/** The visas each post issued in the last 12 months of the data, by class */
+async function getRecentRows(): Promise<
+  { postSlug: string; visaClassSlug: string; issuances: number }[]
 > {
   const db = await openDb();
   const { from } = await getStoredRecentWindow();
-  const rows = await db.all<
-    { postSlug: string; visaClassSlug: string; issuances: number }[]
-  >(
+  return await db.all(
     `
     SELECT "Post Slug" AS postSlug, "Visa Class Slug" AS visaClassSlug, SUM("Issuances") AS issuances
     FROM backlogs
@@ -273,6 +268,28 @@ export async function getRecentToolIssuancesByPost(): Promise<
   `,
     from,
   );
+}
+
+/** The visas of some classes that each post issued in the last 12 months of
+ * the data, by post slug */
+export async function getRecentIssuancesOfClasses(
+  isOne: (visaClassSlug: string) => boolean,
+): Promise<Map<string, number>> {
+  const issued = new Map<string, number>();
+  for (const { postSlug, visaClassSlug, issuances } of await getRecentRows())
+    if (isOne(visaClassSlug))
+      issued.set(postSlug, (issued.get(postSlug) ?? 0) + issuances);
+  return issued;
+}
+
+/** Each post's family and employment immigrant visas, the classes State's
+ * IV Scheduling Status Tool covers, issued in the last 12 months of the
+ * data, by post slug: the count each post's own page uses (see
+ * countToolClassIssuances). */
+export async function getRecentToolIssuancesByPost(): Promise<
+  Record<string, number>
+> {
+  const rows = await getRecentRows();
   const byPost = new Map<string, typeof rows>();
   for (const row of rows)
     byPost.set(row.postSlug, [...(byPost.get(row.postSlug) ?? []), row]);

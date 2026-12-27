@@ -47,6 +47,7 @@ export type StageSpec =
   | (StageBase & { kind: "your-step" })
   | (StageBase & { kind: "nvc-review" })
   | (StageBase & { kind: "interview" })
+  | (StageBase & { kind: "appointment" })
   | (StageBase & { kind: "priority-date"; categories: "family" | "employment" })
   | (StageBase & { kind: "note" });
 
@@ -82,10 +83,19 @@ export interface PathSpec {
   /** Its row on the home page */
   home: {
     /** The heading it is under, which its title goes on from */
-    group: "citizen" | "other" | "after";
+    group: "citizen" | "other" | "temporary" | "after";
     title: string;
-    /** What the figure leaves out: "+ interview wait" */
-    then?: string;
+    /** What the figure leaves out: "+ interview wait", or with how long it
+     * takes, when we can tell: "+ 8–22 months for interview" */
+    then?: {
+      plain: string;
+      timed?: {
+        before: string;
+        /** The wait at the consulates, or for a USCIS form */
+        time: "consulate" | { form: string; category: string };
+        after: string;
+      };
+    };
   };
   /** The page's <title> and meta description, written for search */
   pageTitle: string;
@@ -184,7 +194,10 @@ export const PATHS: PathSpec[] = [
     home: {
       group: "citizen",
       title: "Spouse, parent or child, living abroad",
-      then: "+ interview wait",
+      then: {
+        plain: "+ interview wait",
+        timed: { before: "+ ", time: "consulate", after: " for interview" },
+      },
     },
     pageTitle:
       "Spouse visa timeline (CR-1, IR-1): I-130, NVC and interview waits",
@@ -324,7 +337,14 @@ export const PATHS: PathSpec[] = [
     home: {
       group: "citizen",
       title: "Fiancé(e)",
-      then: "+ interview, then I-485",
+      then: {
+        plain: "+ interview, then I-485",
+        timed: {
+          before: "+ interview, then ",
+          time: { form: "I-485", category: "family" },
+          after: " for I-485",
+        },
+      },
     },
     pageTitle:
       "K-1 fiancé(e) visa timeline: I-129F, interview and green card waits",
@@ -520,7 +540,7 @@ export const PATHS: PathSpec[] = [
     home: {
       group: "other",
       title: "Green card through work",
-      then: "+ priority date wait",
+      then: { plain: "+ priority date wait" },
     },
     pageTitle:
       "Employment green card timeline (EB-1, EB-2, EB-3): I-140, priority date and I-485",
@@ -654,16 +674,23 @@ export const PATHS: PathSpec[] = [
     slug: "temporary",
     title: "Temporary work visa",
     home: {
-      group: "other",
+      group: "temporary",
       title: "Temporary work visa",
-      then: "+ visa appointment",
+      then: {
+        plain: "+ visa appointment",
+        timed: {
+          before: "+ ",
+          time: "consulate",
+          after: " for visa appointment",
+        },
+      },
     },
     pageTitle:
       "Work visa timeline (H-1B, L-1, O-1): the I-129 petition and the consulate",
     description:
-      "How long the I-129 petition takes right now for H, L, O, P, Q and R work visas, as dates, and where to find the appointment wait at your consulate.",
+      "How long the I-129 petition takes right now for H, L, O, P, Q and R work visas, and the wait for a visa appointment at your consulate, as dates.",
     who: "H, L, O, P, Q and R visas",
-    inputs: [],
+    inputs: ["consulate"],
     stages: [
       {
         kind: "uscis",
@@ -686,12 +713,12 @@ export const PATHS: PathSpec[] = [
         },
       },
       {
-        kind: "note",
+        kind: "appointment",
         id: "appointment",
         name: "Outside the US: visa appointment",
-        what: "You book the visa interview at a US consulate.",
+        what: "After USCIS approves the petition, you book a visa interview at a US consulate.",
         href: "/visa-wait-times",
-        hrefText: "the appointment wait times",
+        hrefText: "appointment wait times",
       },
     ],
     cases: [],

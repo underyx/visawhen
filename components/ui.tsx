@@ -245,13 +245,14 @@ export function NoWrap(props: Props) {
   return <span {...styled(props, classes.noWrap)} />;
 }
 
-/** A text whose form numbers, visa classes and lengths ("2-year") stay
- * whole: browsers may otherwise end a line after the hyphen of "I-485". */
+/** A text whose form numbers, visa classes, lengths ("2-year") and ranges of
+ * numbers ("5–16") stay whole: browsers may otherwise end a line after the
+ * hyphen of "I-485". */
 export function WholeCodes({ children }: { children: string }) {
   return (
     <>
       {children
-        .split(/(\b(?:[A-Z]+-\d+[A-Z]?|\d+-year)\b)/)
+        .split(/(\b(?:[A-Z]+-\d+[A-Z]?|\d+-year|[\d.]+–[\d.]+)\b)/)
         .map((part, i) =>
           i % 2 === 1 ? <NoWrap key={i}>{part}</NoWrap> : part,
         )}

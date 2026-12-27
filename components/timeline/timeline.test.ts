@@ -5,7 +5,12 @@ import { type CategoryRange, planningRange, spreadOf } from "../estimate";
 import { formatDateRange } from "../dates";
 import type { BulletinCell, TimelineData } from "./data";
 import { caseNote, estimateTimeline, pathFigure } from "./estimateTimeline";
-import { EMPTY_INPUTS, inputsFromHash, inputsToHash } from "./inputs";
+import {
+  EMPTY_INPUTS,
+  inputsFromHash,
+  inputsToHash,
+  type TimelineInputs,
+} from "./inputs";
 import { queuePace } from "./interview";
 import { pathBySlug, pathForms, pathMilestones, PATHS } from "./paths";
 import type { PathSpec } from "./paths";
@@ -74,6 +79,7 @@ const DATA: TimelineData = {
     ),
     "I-485/family": range("family", "Family", 7, [4, 6, 7, 12, 18]),
     "I-129F/all": range("all", "I-129F", 9, [5, 7, 9, 11, 14]),
+    "I-129/all": range("all", "I-129", 3, [1, 2, 3, 6, 10]),
     "I-751/all": range("all", "I-751", 8, [4, 6, 8, 11, 16]),
     "I-765/adjustment-of-status": range(
       "adjustment-of-status",
@@ -122,6 +128,36 @@ const DATA: TimelineData = {
     },
   ],
   ivAsOf: "2026-10-07",
+  appointments: {
+    asOf: "2026-09-18",
+    posts: [
+      {
+        slug: "hyderabad",
+        name: "Hyderabad",
+        country: "India",
+        code: "IN",
+        wait: 7,
+        disruption: null,
+      },
+      {
+        slug: "london",
+        name: "London",
+        country: "United Kingdom",
+        code: "GB",
+        wait: 0,
+        disruption: null,
+      },
+      {
+        slug: "lusaka",
+        name: "Lusaka",
+        country: "Zambia",
+        code: "ZM",
+        wait: null,
+        disruption: { label: "Visa services moved", summary: "Moved." },
+      },
+    ],
+  },
+  typicalWait: { low: 8, high: 22 },
   offices: null,
   bulletin: {
     month: "2026-10",
@@ -151,6 +187,7 @@ const DATA: TimelineData = {
 
 const SPOUSE_ABROAD = pathBySlug("spouse-abroad") as PathSpec;
 const FIANCE = pathBySlug("fiance") as PathSpec;
+const TEMPORARY = pathBySlug("temporary") as PathSpec;
 const OTHER_FAMILY = pathBySlug("other-family") as PathSpec;
 const EMPLOYMENT = pathBySlug("employment") as PathSpec;
 
@@ -488,6 +525,37 @@ describe("estimateTimeline", () => {
     const interview = stage(SPOUSE_ABROAD, {}, "interview");
     assert.equal(interview.needs, "consulate");
     assert.equal(interview.end, null);
+    assert.equal(
+      interview.headline,
+      "Often 8–22 months. Choose your consulate above to see its queue",
+    );
+  });
+
+  it("adds the consulate's appointment wait to a work visa", () => {
+    const appointment = (inputs: Partial<TimelineInputs>) =>
+      stage(TEMPORARY, inputs, "appointment");
+    assert.equal(appointment({}).needs, "consulate");
+
+    // 7 months, give or take half a month, after the petition's 2–6
+    const ahead = appointment({ post: "hyderabad" });
+    assert.deepEqual(ahead.end, {
+      low: addDays(addMonths(TODAY, 2), 195),
+      high: addDays(addMonths(TODAY, 6), 225),
+    });
+
+    // approved in June, and not booked yet: the wait counts from today
+    const approved = { milestone: "i-129-approved", date: "2026-06" };
+    assert.deepEqual(appointment({ ...approved, post: "london" }).end, {
+      low: TODAY,
+      high: addDays(TODAY, 15),
+    });
+  });
+
+  it("gives no appointment date where State gives no wait", () => {
+    const lusaka = stage(TEMPORARY, { post: "lusaka" }, "appointment");
+    assert.equal(lusaka.headline, "No wait time given");
+    assert.equal(lusaka.end, null);
+    assert.equal(lusaka.warningLabel, "Visa services moved");
   });
 
   it("estimates the interview from the queue as it is and its pace", () => {
@@ -917,18 +985,28 @@ describe("movementStat", () => {
 describe("pathFigure", () => {
   const figure = (path: PathSpec) => {
     const { value, note } = pathFigure(path, DATA) ?? { value: "" };
-    return [plain(value), note];
+    return [plain(value), note && plain(note)];
   };
 
   it("adds up the steps that can be timed, and names what comes after", () => {
     assert.deepEqual(figure(SPOUSE_ABROAD), [
       "13–27 months",
-      "+ interview wait",
+      "+ 8–22 months for interview",
     ]);
     assert.deepEqual(figure(FIANCE), [
       "7–11 months",
-      "+ interview, then I-485",
+      "+ interview, then 6–12 months for I-485",
     ]);
+  });
+
+  it("names what comes after without a time when there is none", () => {
+    const bare = { ...DATA, typicalWait: null };
+    assert.equal(pathFigure(SPOUSE_ABROAD, bare)?.note, "+ interview wait");
+    const { "I-485/family": _, ...ranges } = DATA.ranges;
+    assert.equal(
+      pathFigure(FIANCE, { ...DATA, ranges })?.note,
+      "+ interview, then I-485",
+    );
   });
 
   it("gives no months where the priority date is the wait", () => {
