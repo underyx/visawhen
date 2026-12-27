@@ -12,7 +12,7 @@ import {
   getRecentIssuancesOfClasses,
 } from "./consulates";
 import { getData as getBulletinData } from "./visaBulletin";
-import { getWaitTimes } from "./waitTimes";
+import { getWaitTimes, middleHalf, typicalAppointmentWait } from "./waitTimes";
 import { POST_COUNTRIES } from "./searchTerms";
 import {
   casesMovedQuarters,
@@ -47,7 +47,6 @@ import {
 } from "../components/visaBulletin";
 import { IV_CATEGORY_BY_CLASS, monthsBehind } from "../components/consulates";
 import { daysBetween } from "../components/dates";
-import { sortBy } from "../components/sortBy";
 import { scheduleOverrideFor } from "../components/policy";
 import type {
   AppointmentPost,
@@ -229,26 +228,6 @@ async function appointmentPosts(
   };
 }
 
-/** The visa classes of the work visas State gives an appointment wait for
- * (H, L, O, P and Q), and of the family who apply with them */
-const WORK_CLASS = /^(h1b|h1c|h2a|h2b|h3|h4|l1|l2|o[123]|p[1234]|q1)$/;
-
-/** The waits of the middle half of the visas, when each post's wait counts
- * once for each visa it issued: most posts are small, with a short wait, and
- * most people are not at one */
-export function middleHalf(
-  posts: { wait: number; visas: number }[],
-): TypicalWait | null {
-  const sorted = sortBy(posts, ({ wait }) => wait);
-  const all = posts.reduce((sum, { visas }) => sum + visas, 0);
-  if (all === 0) return null;
-  const at = (share: number) => {
-    let sum = 0;
-    return sorted.find(({ visas }) => (sum += visas) >= all * share)!.wait;
-  };
-  return { low: at(0.25), high: at(0.75) };
-}
-
 /** The usual wait for a path's interview or visa appointment, before the
  * visitor chooses a consulate, or null for a path with neither */
 async function typicalWait(
@@ -274,18 +253,7 @@ async function typicalWait(
       }),
     );
   }
-  if (kinds.has("appointment")) {
-    const issued = await getRecentIssuancesOfClasses((slug) =>
-      WORK_CLASS.test(slug),
-    );
-    return middleHalf(
-      (await getWaitTimes()).posts.flatMap(({ slug, waits }) =>
-        waits.work === null
-          ? []
-          : [{ wait: waits.work, visas: issued.get(slug) ?? 0 }],
-      ),
-    );
-  }
+  if (kinds.has("appointment")) return typicalAppointmentWait("work");
   return null;
 }
 

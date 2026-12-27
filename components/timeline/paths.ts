@@ -83,7 +83,7 @@ export interface PathSpec {
   /** Its row on the home page */
   home: {
     /** The heading it is under, which its title goes on from */
-    group: "citizen" | "other" | "after";
+    group: "citizen" | "other" | "temporary" | "after";
     title: string;
     /** What the figure leaves out: "+ interview wait", or with how long it
      * takes, when we can tell: "+ 8–22 months for interview" */
@@ -674,7 +674,7 @@ export const PATHS: PathSpec[] = [
     slug: "temporary",
     title: "Temporary work visa",
     home: {
-      group: "other",
+      group: "temporary",
       title: "Temporary work visa",
       then: {
         plain: "+ visa appointment",

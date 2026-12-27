@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { middleHalf } from "./timeline";
+import { middleHalf } from "./waitTimes";
 
 describe("middleHalf", () => {
   it("counts a post's wait once for each visa it issued", () => {

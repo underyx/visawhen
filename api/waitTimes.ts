@@ -3,7 +3,13 @@ import { join } from "path";
 import type { PostWaits, WaitTimesData } from "../data/consulates/wait_times";
 import { normalize } from "../components/search";
 import { sortBy } from "../components/sortBy";
-import { getAllPosts, getRecentIssuancesByPost } from "./consulates";
+import type { TypicalWait } from "../components/timeline/data";
+import type { VisaKind } from "../components/waitTimes";
+import {
+  getAllPosts,
+  getRecentIssuancesByPost,
+  getRecentIssuancesOfClasses,
+} from "./consulates";
 import { POST_COUNTRIES } from "./searchTerms";
 
 export interface WaitTimesPost {
@@ -114,4 +120,45 @@ export async function getWaitTimes(): Promise<WaitTimes> {
       ({ name }) => name,
     ).map(({ slug, name, country, waits }) => ({ slug, name, country, waits })),
   };
+}
+
+/** The visa classes that each of State's waits is for, and of the family who
+ * apply with them. bbbccbbbcv is the border crossing card, the visitor visa of
+ * most people in Mexico. */
+const CLASSES: Record<VisaKind, RegExp> = {
+  visitor: /^(b1b2|bbbccbbbcv)$/,
+  student: /^(f[123]|m[123]|j[12])$/,
+  work: /^(h1b|h1c|h2a|h2b|h3|h4|l1|l2|o[123]|p[1234]|q1)$/,
+  crew: /^(c1|c1d|c2|c3|d)$/,
+};
+
+/** The waits of the middle half of the visas, when each post's wait counts
+ * once for each visa it issued: most posts are small, with a short wait, and
+ * most people are not at one */
+export function middleHalf(
+  posts: { wait: number; visas: number }[],
+): TypicalWait | null {
+  const sorted = sortBy(posts, ({ wait }) => wait);
+  const all = posts.reduce((sum, { visas }) => sum + visas, 0);
+  if (all === 0) return null;
+  const at = (share: number) => {
+    let sum = 0;
+    return sorted.find(({ visas }) => (sum += visas) >= all * share)!.wait;
+  };
+  return { low: at(0.25), high: at(0.75) };
+}
+
+/** The usual wait for an appointment for a kind of visa, over all posts */
+export async function typicalAppointmentWait(
+  kind: VisaKind,
+): Promise<TypicalWait | null> {
+  const issued = await getRecentIssuancesOfClasses((slug) =>
+    CLASSES[kind].test(slug),
+  );
+  return middleHalf(
+    (await getWaitTimes()).posts.flatMap(({ slug, waits }) => {
+      const wait = waits[kind];
+      return wait === null ? [] : [{ wait, visas: issued.get(slug) ?? 0 }];
+    }),
+  );
 }

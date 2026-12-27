@@ -11,7 +11,7 @@ import {
 import { PolicyNews } from "../../components/PolicyBanner";
 import { SearchBox } from "../../components/SearchBox";
 import { Anchor, Stack, Text, Title } from "../../components/ui";
-import { formatWait } from "../../components/waitTimes";
+import { formatWait, VISA_KINDS } from "../../components/waitTimes";
 import { Head } from "../context";
 import type { Page } from "../render";
 
@@ -20,21 +20,6 @@ import type { Page } from "../render";
 // that a search stays when the visitor picks another visa.
 
 const PATH = "/visa-wait-times";
-
-const VISAS = [
-  { key: "visitor", name: "Visitor", codes: "B-1 and B-2 visas" },
-  {
-    key: "student",
-    name: "Student",
-    codes: "F, M and J visas, for students and exchange visitors",
-  },
-  { key: "work", name: "Work", codes: "H, L, O, P and Q visas" },
-  {
-    key: "crew",
-    name: "Crew",
-    codes: "C and D visas, for crew and for transit",
-  },
-] as const;
 
 export async function pages(): Promise<Page[]> {
   return [
@@ -61,10 +46,10 @@ function VisaWaitTimes({ asOf, posts }: WaitTimes) {
         </Text>
       </Stack>
       <PolicyNews page={PATH} />
-      <ChoiceTabs name="visa" label="Your visa" options={VISAS} around>
+      <ChoiceTabs name="visa" label="Your visa" options={VISA_KINDS} around>
         <Stack gap="md">
           <Text size="sm" c="dimmed">
-            <Choices name="visa" options={VISAS} inline>
+            <Choices name="visa" options={VISA_KINDS} inline>
               {({ codes }) => codes}
             </Choices>
           </Text>
@@ -80,7 +65,7 @@ function VisaWaitTimes({ asOf, posts }: WaitTimes) {
                 key={name}
                 label={<PlaceLabel name={name} region={country} />}
                 figure={
-                  <Choices name="visa" options={VISAS}>
+                  <Choices name="visa" options={VISA_KINDS}>
                     {({ key }) => (
                       <RowFigure
                         value={formatWait(waits[key])}
