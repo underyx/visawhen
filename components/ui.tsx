@@ -511,6 +511,62 @@ export function NativeSelect({
   );
 }
 
+/** The most options that are all in view as radio buttons */
+const MAX_RADIOS = 3;
+
+/** A question with one answer. Up to three options are radio buttons, so that
+ * all are in view and one tap picks; more are a drop-down list. */
+export function OneOf({
+  label,
+  name,
+  data,
+  value,
+  onChange,
+  className,
+}: {
+  label: string;
+  name: string;
+  data: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}) {
+  const id = useId();
+  if (data.length > MAX_RADIOS) {
+    return (
+      <NativeSelect
+        className={className}
+        label={label}
+        name={name}
+        data={data}
+        value={value}
+        onChange={(event) => onChange(event.currentTarget.value)}
+      />
+    );
+  }
+  return (
+    <div role="radiogroup" aria-labelledby={id} className={className}>
+      <InputLabel id={id}>{label}</InputLabel>
+      <div className={classes.radios}>
+        {data.map((option) => (
+          <label key={option.value} className={classes.radio}>
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={option.value === value}
+              onChange={() => onChange(option.value)}
+            />
+            <span>
+              <WholeCodes>{option.label}</WholeCodes>
+            </span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** A row of joined buttons of which one is on */
 export function SegmentedControl({
   data,

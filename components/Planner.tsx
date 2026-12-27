@@ -14,7 +14,7 @@ import type { StageResult, TimelineResult } from "./timeline/stage";
 import { formatBulletinMonth, formatCutoff } from "./visaBulletin";
 import MonthInput from "./MonthInput";
 import classes from "./Planner.module.css";
-import { Alert, Anchor, NativeSelect, Stack, Text, Title } from "./ui";
+import { Alert, Anchor, NativeSelect, OneOf, Stack, Text, Title } from "./ui";
 
 // The two parts of a timeline page that depend on where the visitor says
 // their case is: the form with its result over it, and the path's steps, in
@@ -420,14 +420,12 @@ export function PlannerForm({
         className={classes.inputs}
         onSubmit={(event) => event.preventDefault()}
       >
-        <NativeSelect
+        <OneOf
           className={classes.wide}
           name="milestone"
           label="Where is your case?"
           value={inputs.milestone}
-          onChange={(event) =>
-            set?.({ milestone: event.currentTarget.value, date: "" })
-          }
+          onChange={(milestone) => set?.({ milestone, date: "" })}
           data={[
             { value: "", label: "I have not started" },
             ...milestones.map(({ id, label }) => ({ value: id, label })),
