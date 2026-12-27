@@ -27,6 +27,21 @@ describe("a browser script", () => {
   });
 });
 
+describe("the timelines' script", () => {
+  it("leaves the maps of the locate buttons for when one is tapped", async () => {
+    const [script, ...shared] = built.scripts.planner;
+    const text = await built.files.get(script.replace("/static/", ""))!.text();
+    const later = [
+      ...text.matchAll(/import\(["'][./\w]*\/([\w-]+\.js)["']\)/g),
+    ];
+    assert.equal(later.length, 2);
+    for (const [, name] of later) {
+      assert.ok(built.files.has(name), name);
+      assert.ok(!shared.includes(`/static/${name}`), name);
+    }
+  });
+});
+
 describe("a page", () => {
   it("escapes what its head says", async () => {
     const { h, Head } = built.renderer.testing;

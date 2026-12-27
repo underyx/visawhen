@@ -350,10 +350,52 @@
   text-overflow: ellipsis;
   cursor: pointer;
 }
+/* A list with a button at its right, as tall as the list */
+.withButton {
+  display: flex;
+  gap: 0.5rem;
+}
+.withButton .select {
+  flex: 1;
+  min-width: 0;
+}
+.iconButton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  border: 1px solid var(--vw-field-edge);
+  border-radius: var(--vw-radius-sm);
+  background: var(--vw-surface);
+  color: var(--vw-accent);
+  font-size: 1.5rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.iconButton:hover {
+  background: var(--vw-hover);
+}
+.iconButton:focus-visible {
+  outline: 3px solid var(--vw-accent);
+  outline-offset: -1px;
+}
+.iconButton[aria-busy="true"] svg {
+  animation: busy 1s ease-in-out infinite alternate;
+}
+@keyframes busy {
+  to {
+    opacity: 0.25;
+  }
+}
 .description {
   margin-top: 0.5rem;
   color: var(--vw-dimmed);
   font-size: var(--vw-font-size-sm);
+}
+.description:empty {
+  margin: 0;
 }
 .inputBox {
   position: relative;
