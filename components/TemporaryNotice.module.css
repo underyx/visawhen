@@ -1,0 +1,11 @@
+/* The hourglass turns over once, when it comes on the screen
+ * (client/motion.ts) */
+.hourglass[data-moving] {
+  animation: turn 900ms cubic-bezier(0.6, 0, 0.3, 1.2) 400ms backwards;
+}
+
+@keyframes turn {
+  from {
+    transform: rotate(-180deg);
+  }
+}

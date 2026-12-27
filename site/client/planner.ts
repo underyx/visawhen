@@ -17,6 +17,7 @@ import {
 } from "../../components/Planner";
 import { unpackProps } from "../props";
 import { withIds } from "./hydrate";
+import { turnAnswer } from "./motion";
 
 // The timeline pages' script: renders the form and the steps (Planner.tsx)
 // again whenever an answer changes. The answers live in the page's address,
@@ -57,7 +58,7 @@ export function start(main: HTMLElement) {
       "",
       location.pathname + location.search + inputsToHash(inputs),
     );
-    draw(render);
+    turnAnswer(main, () => draw(render));
   }
 
   function read() {

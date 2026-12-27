@@ -76,6 +76,11 @@ a.row:active {
 .chevron {
   flex-shrink: 0;
   color: var(--vw-accent);
+  transition: transform 150ms ease;
+}
+
+a.row:hover .chevron {
+  transform: translateX(4px);
 }
 
 .more {

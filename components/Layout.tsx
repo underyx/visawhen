@@ -1,6 +1,6 @@
 import type { RenderableProps } from "preact";
 import { DiscordFooterLine } from "./DiscordUpdates";
-import { DiscordIcon, Logo } from "./icons";
+import { DiscordIcon, Logo, PlaneIcon, Wordmark } from "./icons";
 import { DISCORD_URL } from "./links";
 import nav from "./Navbar.module.css";
 import classes from "./Layout.module.css";
@@ -14,8 +14,8 @@ const NAV_LINKS = [
   { href: "/visa-bulletin", label: "Visa Bulletin" },
 ];
 
-/** The site's name with the way to the timelines, and the sections: under it
- * on a phone, beside it from sm up. Where the sections do not fit (a phone
+/** The site's name, which leads to the home page and its timelines, and the
+ * sections: under it on a phone, beside it from sm up. Where the sections do not fit (a phone
  * with large text), their strip scrolls sideways, and client/page.ts fades
  * the edge that has links past it. */
 function Header({ path }: { path: string }) {
@@ -23,16 +23,14 @@ function Header({ path }: { path: string }) {
   return (
     <header className={classes.header}>
       <div className={classes.bar}>
-        <a href="/" className={nav.brand} aria-label="VisaWhen home">
-          <Logo />
-          <span className={nav.wordmark}>VisaWhen</span>
-        </a>
         <a
           href="/"
-          className={`${nav.link} ${classes.timelines}`}
-          aria-current={current(path === "/" || path.startsWith("/timeline/"))}
+          className={nav.brand}
+          aria-label="VisaWhen home"
+          aria-current={current(path === "/")}
         >
-          Your timeline
+          <Logo />
+          <Wordmark />
         </a>
         <nav
           className={`${nav.links} ${classes.sections}`}
@@ -62,6 +60,7 @@ function Header({ path }: { path: string }) {
           Discord
         </a>
       </div>
+      <div className="vw-waves" />
     </header>
   );
 }
@@ -91,6 +90,10 @@ function ThemeSwitch() {
 function Footer() {
   return (
     <footer className={classes.footer}>
+      <div className={classes.crossing} aria-hidden="true">
+        <PlaneIcon className={classes.plane} data-moves="once" />
+        <div className="vw-waves" />
+      </div>
       <Stack gap="sm">
         <Text size="sm">
           VisaWhen is not a government website, and this is not legal advice.{" "}

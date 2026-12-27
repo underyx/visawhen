@@ -1,4 +1,4 @@
-import type { ComponentChildren, RenderableProps } from "preact";
+import { type ComponentChildren, Fragment, type RenderableProps } from "preact";
 import classes from "./Sign.module.css";
 
 // The violet sign: a page's answer, and the one loud thing on it. A page has
@@ -28,18 +28,24 @@ export function Sign({
 }
 
 /** The answer itself: "Aug 2027 – Jul 2028". It may break after the dash, and
- * nowhere else. */
+ * nowhere else: the other spaces are no-break ones. Each word is an element,
+ * which turns over when it changes (client/motion.ts). */
 export function SignAnswer({ children }: { children: string }) {
-  const [low, high] = children.split(" – ");
   return (
-    <p className={classes.answer}>
-      {high === undefined ? (
-        children
-      ) : (
-        <>
-          <span>{low} –</span> <span>{high}</span>
-        </>
-      )}
+    <p className={classes.answer} data-flaps="">
+      {children.split(" ").map((line, at) => (
+        <Fragment key={at}>
+          {at > 0 && " "}
+          <span className={classes.unbroken}>
+            {line.split("\u00a0").map((word, index) => (
+              <Fragment key={index}>
+                {index > 0 && "\u00a0"}
+                <span>{word}</span>
+              </Fragment>
+            ))}
+          </span>
+        </Fragment>
+      ))}
     </p>
   );
 }
