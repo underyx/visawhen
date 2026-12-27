@@ -1,0 +1,1694 @@
+{
+  "source": "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/global-visa-wait-times.html",
+  "snapshots": {
+    "2026-12-18": {
+      "Abidjan": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 0,
+        "work": 2,
+        "crew": 0
+      },
+      "Abu Dhabi": {
+        "visitorAverage": 1,
+        "visitor": 10,
+        "student": 0,
+        "work": null,
+        "crew": 0
+      },
+      "Abuja": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Accra": {
+        "visitorAverage": 3,
+        "visitor": 12,
+        "student": 11,
+        "work": 4.5,
+        "crew": 1.5
+      },
+      "Adana": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Addis Ababa": {
+        "visitorAverage": null,
+        "visitor": 3,
+        "student": 3,
+        "work": 2.5,
+        "crew": 2.5
+      },
+      "Algiers": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 3,
+        "work": 0,
+        "crew": 0
+      },
+      "Almaty": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 0,
+        "work": 1,
+        "crew": 1
+      },
+      "Amman": {
+        "visitorAverage": null,
+        "visitor": 1.5,
+        "student": 1.5,
+        "work": 1.5,
+        "crew": 1.5
+      },
+      "Amsterdam": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 1.5
+      },
+      "Ankara": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 0,
+        "work": 0,
+        "crew": null
+      },
+      "Antananarivo": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Apia": {
+        "visitorAverage": null,
+        "visitor": 3.5,
+        "student": 2.5,
+        "work": 0,
+        "crew": 1.5
+      },
+      "Ashgabat": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Asmara": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Astana": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 1,
+        "work": 1,
+        "crew": 1
+      },
+      "Asuncion": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Athens": {
+        "visitorAverage": null,
+        "visitor": 1.5,
+        "student": 1,
+        "work": 1,
+        "crew": 1.5
+      },
+      "Auckland": {
+        "visitorAverage": null,
+        "visitor": 2,
+        "student": 0,
+        "work": 1,
+        "crew": 1.5
+      },
+      "Baghdad": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Baku": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 1.5,
+        "work": 0,
+        "crew": 0
+      },
+      "Bamako": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Bandar Seri Begawan": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Bangkok": {
+        "visitorAverage": null,
+        "visitor": 1.5,
+        "student": 1,
+        "work": 1,
+        "crew": 1.5
+      },
+      "Bangui": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Banjul": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Barcelona": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Beijing": {
+        "visitorAverage": 2,
+        "visitor": 6,
+        "student": 4.5,
+        "work": 5,
+        "crew": 2
+      },
+      "Beirut": {
+        "visitorAverage": 6,
+        "visitor": 5.5,
+        "student": 0,
+        "work": 0,
+        "crew": null
+      },
+      "Belfast": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Belgrade": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Belmopan": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Berlin": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Bern": {
+        "visitorAverage": null,
+        "visitor": 5.5,
+        "student": 3.5,
+        "work": 3.5,
+        "crew": 3.5
+      },
+      "Bishkek": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Bogota": {
+        "visitorAverage": 7.5,
+        "visitor": 5.5,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Brasilia": {
+        "visitorAverage": null,
+        "visitor": 2,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Bratislava": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Brazzaville": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Bridgetown": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Brussels": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 1,
+        "crew": 0
+      },
+      "Bucharest": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Budapest": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Buenos Aires": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Bujumbura": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Cairo": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Calgary": {
+        "visitorAverage": 8,
+        "visitor": 8.5,
+        "student": 1.5,
+        "work": 1.5,
+        "crew": 0
+      },
+      "Canberra": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Cape Town": {
+        "visitorAverage": null,
+        "visitor": 3.5,
+        "student": 0,
+        "work": 4,
+        "crew": 0
+      },
+      "Caracas": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Casablanca": {
+        "visitorAverage": 3.5,
+        "visitor": 3,
+        "student": 1,
+        "work": 3,
+        "crew": 3
+      },
+      "Chengdu": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Chennai (Madras)": {
+        "visitorAverage": 4.5,
+        "visitor": 5,
+        "student": 2,
+        "work": 2,
+        "crew": null
+      },
+      "Chiang Mai": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Chisinau": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 1,
+        "work": 1,
+        "crew": 1
+      },
+      "Ciudad Juarez": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Colombo": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 1.5,
+        "work": 1,
+        "crew": 1
+      },
+      "Conakry": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Copenhagen": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 1,
+        "crew": 1
+      },
+      "Cotonou": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Curacao": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Dakar": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Damascus": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Dar Es Salaam": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Dhahran": {
+        "visitorAverage": null,
+        "visitor": 2.5,
+        "student": 2.5,
+        "work": 2.5,
+        "crew": null
+      },
+      "Dhaka": {
+        "visitorAverage": 10,
+        "visitor": 1,
+        "student": 1.5,
+        "work": 1,
+        "crew": 1
+      },
+      "Dili": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": null,
+        "crew": null
+      },
+      "Djibouti": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Doha": {
+        "visitorAverage": null,
+        "visitor": 2.5,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Dubai": {
+        "visitorAverage": null,
+        "visitor": 10.5,
+        "student": 2.5,
+        "work": 4.5,
+        "crew": 4.5
+      },
+      "Dublin": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Durban": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Dushanbe": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Edinburgh": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Erbil": {
+        "visitorAverage": null,
+        "visitor": 6,
+        "student": 6,
+        "work": 6,
+        "crew": 6
+      },
+      "Florence": {
+        "visitorAverage": null,
+        "visitor": 1.5,
+        "student": 1.5,
+        "work": 3,
+        "crew": 1.5
+      },
+      "Frankfurt": {
+        "visitorAverage": null,
+        "visitor": 2.5,
+        "student": 1.5,
+        "work": 2,
+        "crew": 1.5
+      },
+      "Freetown": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Fukuoka": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Gaborone": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Georgetown": {
+        "visitorAverage": 3,
+        "visitor": 5.5,
+        "student": 0,
+        "work": 0,
+        "crew": 1
+      },
+      "Guadalajara": {
+        "visitorAverage": 7,
+        "visitor": 3,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Guangzhou": {
+        "visitorAverage": 2.5,
+        "visitor": 2.5,
+        "student": 0,
+        "work": 3,
+        "crew": 2
+      },
+      "Guatemala City": {
+        "visitorAverage": 1,
+        "visitor": 1,
+        "student": 0,
+        "work": 0,
+        "crew": null
+      },
+      "Guayaquil": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Halifax": {
+        "visitorAverage": 1,
+        "visitor": 9.5,
+        "student": 8.5,
+        "work": 1.5,
+        "crew": 1
+      },
+      "Hamilton": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Hanoi": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Harare": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Havana": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Helsinki": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Hermosillo": {
+        "visitorAverage": null,
+        "visitor": 3,
+        "student": 0,
+        "work": 1.5,
+        "crew": 1.5
+      },
+      "Ho Chi Minh City": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Hong Kong": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 2,
+        "crew": 0
+      },
+      "Hyderabad": {
+        "visitorAverage": 5.5,
+        "visitor": 9.5,
+        "student": 1.5,
+        "work": 7,
+        "crew": 0
+      },
+      "Islamabad": {
+        "visitorAverage": 9,
+        "visitor": 12,
+        "student": 2.5,
+        "work": 2,
+        "crew": 2
+      },
+      "Istanbul": {
+        "visitorAverage": 4,
+        "visitor": 6,
+        "student": 2,
+        "work": 3,
+        "crew": 1
+      },
+      "Jakarta": {
+        "visitorAverage": null,
+        "visitor": 2,
+        "student": 0,
+        "work": 2,
+        "crew": 3
+      },
+      "Jeddah": {
+        "visitorAverage": null,
+        "visitor": 2,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Jerusalem": {
+        "visitorAverage": 4,
+        "visitor": 1,
+        "student": 0,
+        "work": 0,
+        "crew": 1
+      },
+      "Johannesburg": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 0,
+        "work": 1,
+        "crew": 1
+      },
+      "Juba": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Kabul": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Kampala": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Kaohsiung": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Karachi": {
+        "visitorAverage": 6.5,
+        "visitor": 7.5,
+        "student": 4,
+        "work": 1.5,
+        "crew": 0
+      },
+      "Kathmandu": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 1,
+        "work": 0,
+        "crew": 0
+      },
+      "Khartoum": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Kigali": {
+        "visitorAverage": null,
+        "visitor": 3,
+        "student": 3,
+        "work": 3,
+        "crew": 3
+      },
+      "Kingston": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Kinshasa": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Kolkata": {
+        "visitorAverage": 8,
+        "visitor": 8.5,
+        "student": 3,
+        "work": 1,
+        "crew": null
+      },
+      "Kolonia": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Koror": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 1,
+        "work": 1,
+        "crew": 1
+      },
+      "Krakow": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": null
+      },
+      "Kuala Lumpur": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Kuwait": {
+        "visitorAverage": null,
+        "visitor": 4,
+        "student": 0,
+        "work": null,
+        "crew": 4
+      },
+      "Kyiv": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "La Paz": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Lagos": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Lahore": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Libreville": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Lilongwe": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Lima": {
+        "visitorAverage": 7.5,
+        "visitor": 8.5,
+        "student": 0,
+        "work": 1,
+        "crew": 0
+      },
+      "Lisbon": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Ljubljana": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Lome": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 1,
+        "work": 1,
+        "crew": 1
+      },
+      "London": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Luanda": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Lusaka": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Luxembourg": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Madrid": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 1,
+        "work": 1,
+        "crew": 1
+      },
+      "Majuro": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Malabo": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 2,
+        "crew": null
+      },
+      "Managua": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Manama": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Manila": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Maputo": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Marseille": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Maseru": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Matamoros": {
+        "visitorAverage": null,
+        "visitor": 2,
+        "student": 0,
+        "work": 0,
+        "crew": null
+      },
+      "Mbabane": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Melbourne": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 3,
+        "work": 1,
+        "crew": 1
+      },
+      "Merida": {
+        "visitorAverage": null,
+        "visitor": 2.5,
+        "student": 1,
+        "work": 1.5,
+        "crew": 1.5
+      },
+      "Mexicali Tpf": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Mexico City": {
+        "visitorAverage": 3,
+        "visitor": 3.5,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Milan": {
+        "visitorAverage": 4.5,
+        "visitor": 5,
+        "student": 1,
+        "work": 1.5,
+        "crew": 1
+      },
+      "Minsk": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Monrovia": {
+        "visitorAverage": 7,
+        "visitor": 21.5,
+        "student": 6,
+        "work": 2.5,
+        "crew": 2.5
+      },
+      "Monterrey": {
+        "visitorAverage": null,
+        "visitor": 3,
+        "student": 0,
+        "work": 0,
+        "crew": null
+      },
+      "Montevideo": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Montreal": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Mumbai (Bombay)": {
+        "visitorAverage": 7,
+        "visitor": 7.5,
+        "student": 3,
+        "work": 3,
+        "crew": 1
+      },
+      "Munich": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Muscat": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "N`Djamena": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Naha": {
+        "visitorAverage": null,
+        "visitor": 1.5,
+        "student": 0,
+        "work": 1.5,
+        "crew": 1.5
+      },
+      "Nairobi": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 1,
+        "work": 1,
+        "crew": 0
+      },
+      "Naples": {
+        "visitorAverage": 2,
+        "visitor": 2,
+        "student": 1,
+        "work": 1,
+        "crew": 0
+      },
+      "Nassau": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 1,
+        "work": 1,
+        "crew": 1
+      },
+      "New Delhi": {
+        "visitorAverage": 6.5,
+        "visitor": 11,
+        "student": 1,
+        "work": 2,
+        "crew": 2
+      },
+      "Niamey": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Nicosia": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Nogales": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 1,
+        "crew": 1
+      },
+      "Nouakchott": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Nuevo Laredo": {
+        "visitorAverage": null,
+        "visitor": 2,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Osaka/Kobe": {
+        "visitorAverage": null,
+        "visitor": 1.5,
+        "student": 1.5,
+        "work": 1.5,
+        "crew": 1.5
+      },
+      "Oslo": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Ottawa": {
+        "visitorAverage": 9.5,
+        "visitor": 9.5,
+        "student": 8.5,
+        "work": 1.5,
+        "crew": 1
+      },
+      "Ouagadougou": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Panama City": {
+        "visitorAverage": null,
+        "visitor": 2,
+        "student": 2,
+        "work": 2,
+        "crew": 2
+      },
+      "Paramaribo": {
+        "visitorAverage": 0,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Paris": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": null
+      },
+      "Perth": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Phnom Penh": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Podgorica": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Ponta Delgada": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Port Au Prince": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Port Louis": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Port Moresby": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Port Of Spain": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Porto Alegre": {
+        "visitorAverage": null,
+        "visitor": 2.5,
+        "student": 1,
+        "work": 1,
+        "crew": 0
+      },
+      "Prague": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Praia": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Pretoria": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Pristina": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Quebec": {
+        "visitorAverage": null,
+        "visitor": 9.5,
+        "student": 8.5,
+        "work": 1.5,
+        "crew": 1
+      },
+      "Quito": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Rangoon": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Recife": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 0,
+        "work": 0,
+        "crew": 1
+      },
+      "Reykjavik": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Riga": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Rio De Janeiro": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Riyadh": {
+        "visitorAverage": null,
+        "visitor": 2.5,
+        "student": 2.5,
+        "work": 2.5,
+        "crew": 2.5
+      },
+      "Rome": {
+        "visitorAverage": 2,
+        "visitor": 3,
+        "student": 1,
+        "work": 1,
+        "crew": 1.5
+      },
+      "San Jose": {
+        "visitorAverage": 7,
+        "visitor": 7,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "San Salvador": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Sanaa": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Santiago": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Santo Domingo": {
+        "visitorAverage": 3,
+        "visitor": 2,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Sao Paulo": {
+        "visitorAverage": null,
+        "visitor": 1.5,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Sapporo": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Sarajevo": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Seoul": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 1.5,
+        "work": 0,
+        "crew": 0
+      },
+      "Shanghai": {
+        "visitorAverage": null,
+        "visitor": 3.5,
+        "student": 3.5,
+        "work": 3.5,
+        "crew": 3.5
+      },
+      "Shenyang": {
+        "visitorAverage": null,
+        "visitor": 1.5,
+        "student": 1.5,
+        "work": 3.5,
+        "crew": null
+      },
+      "Singapore": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Skopje": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Sofia": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 1,
+        "work": 1,
+        "crew": 1
+      },
+      "St Georges": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "St Petersburg": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Stockholm": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 1,
+        "work": 0,
+        "crew": 0
+      },
+      "Surabaya": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 1
+      },
+      "Suva": {
+        "visitorAverage": null,
+        "visitor": 2.5,
+        "student": 0,
+        "work": null,
+        "crew": 0
+      },
+      "Sydney": {
+        "visitorAverage": 4,
+        "visitor": 6,
+        "student": 0,
+        "work": 1.5,
+        "crew": 1.5
+      },
+      "Taipei": {
+        "visitorAverage": null,
+        "visitor": 1.5,
+        "student": 1,
+        "work": 1.5,
+        "crew": 1.5
+      },
+      "Tallinn": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Tashkent": {
+        "visitorAverage": 1.5,
+        "visitor": 2,
+        "student": 2.5,
+        "work": 1.5,
+        "crew": 1
+      },
+      "Tbilisi": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Tegucigalpa": {
+        "visitorAverage": 1.5,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Tel Aviv": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 1,
+        "work": 1,
+        "crew": 0
+      },
+      "Tijuana": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Tirana": {
+        "visitorAverage": null,
+        "visitor": 2,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Tokyo": {
+        "visitorAverage": null,
+        "visitor": 6,
+        "student": 6,
+        "work": 3,
+        "crew": 2.5
+      },
+      "Toronto": {
+        "visitorAverage": 23,
+        "visitor": 23,
+        "student": 1,
+        "work": 2,
+        "crew": 2
+      },
+      "Tripoli": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Tunis": {
+        "visitorAverage": null,
+        "visitor": 2,
+        "student": 2,
+        "work": 1,
+        "crew": 1
+      },
+      "Ulaanbaatar": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 2.5,
+        "work": 0,
+        "crew": 0
+      },
+      "Valletta": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Vancouver": {
+        "visitorAverage": 10.5,
+        "visitor": 10.5,
+        "student": 9.5,
+        "work": 1.5,
+        "crew": 1
+      },
+      "Vienna": {
+        "visitorAverage": null,
+        "visitor": 1,
+        "student": 1,
+        "work": 1,
+        "crew": 1
+      },
+      "Vientiane": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Vilnius": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Vladivostok": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Warsaw": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      },
+      "Windhoek": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Wuhan": {
+        "visitorAverage": null,
+        "visitor": 4.5,
+        "student": 4.5,
+        "work": 4,
+        "crew": null
+      },
+      "Yaounde": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 1,
+        "crew": 0
+      },
+      "Yekaterinburg": {
+        "visitorAverage": null,
+        "visitor": null,
+        "student": null,
+        "work": null,
+        "crew": null
+      },
+      "Yerevan": {
+        "visitorAverage": null,
+        "visitor": 1.5,
+        "student": 1,
+        "work": 1,
+        "crew": 1
+      },
+      "Zagreb": {
+        "visitorAverage": null,
+        "visitor": 0,
+        "student": 0,
+        "work": 0,
+        "crew": 0
+      }
+    }
+  }
+}

@@ -323,7 +323,12 @@
             "nonimmigrantClasses": []
           }
         ],
-        "pages": ["/nvc", "/timeline/spouse-abroad", "/timeline/other-family"]
+        "pages": [
+          "/nvc",
+          "/visa-wait-times",
+          "/timeline/spouse-abroad",
+          "/timeline/other-family"
+        ]
       },
       "suspendsIssuance": true,
       "start": "2026-01-01",

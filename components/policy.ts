@@ -126,6 +126,7 @@ export const POLICY_ENTRIES = policyData.entries as PolicyEntry[];
  * The timeline paths are spelled out: the modules in timeline/ import this one. */
 export const POLICY_PAGES = [
   "/nvc",
+  "/visa-wait-times",
   "/uscis/i-485",
   "/uscis/n-400",
   "/timeline/spouse-abroad",

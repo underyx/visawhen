@@ -19,6 +19,7 @@ import * as uscisFormPages from "./pages/uscis/form";
 import * as uscisOfficePages from "./pages/uscis/office";
 import * as visaBulletinPage from "./pages/visaBulletin";
 import * as visaBulletinAreaPages from "./pages/visaBulletin/area";
+import * as waitTimesPage from "./pages/waitTimes";
 
 // Turns the pages into HTML. build.ts bundles this file and what it imports,
 // then imports the bundle.
@@ -43,6 +44,7 @@ const MODULES: { pages: () => Promise<Page[]> }[] = [
   nvcPage,
   visaBulletinPage,
   visaBulletinAreaPages,
+  waitTimesPage,
   aboutPage,
   notFoundPage,
 ];

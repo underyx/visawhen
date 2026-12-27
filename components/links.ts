@@ -33,7 +33,7 @@ export const USCIS_PROCESSING_TIMES_URL =
 export const DOL_PROCESSING_TIMES_URL = "https://flag.dol.gov/processingtimes";
 
 /** State's appointment wait times for visitor, student and other
- * nonimmigrant visas, which this site does not cover */
+ * nonimmigrant visas */
 export const GLOBAL_VISA_WAIT_TIMES_URL =
   "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/global-visa-wait-times.html";
 

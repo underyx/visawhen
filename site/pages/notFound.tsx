@@ -29,6 +29,11 @@ const PLACES = [
     title: "Visa Bulletin dates",
     text: "Find your category.",
   },
+  {
+    href: "/visa-wait-times",
+    title: "Visitor, student and work visa waits",
+    text: "Find your embassy or consulate.",
+  },
 ];
 
 const TITLE = "Page not found";
