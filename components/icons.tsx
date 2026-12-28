@@ -116,11 +116,12 @@ export function DiscordIcon(props: IconProps) {
 const LOGO_LINE = "M6.5 20 16 44 25.5 20 33.5 44 41.5 20 49.5 44 57.5 20";
 
 /** The site's logo, as in public/logo.svg: a V and a W in one line, the W in
- * front. The gap between them is the edge of a short dash that lies on the
- * line, at the start of the W; under the mouse, the dash takes the gap along
- * the line, off its end and in at its start (Navbar.module.css). It is part of the page, since an image file is drawn a moment after
- * the page itself: the logo would blink on the way from one page to the next.
- * The images in public/ are made from logo.svg. */
+ * front, with a gap between them. Each path is a dash on that line: the V, the
+ * violet edge of the W's start, which makes the gap, and the W. Under the mouse
+ * they move along the line, and what leaves at its end comes in at its start
+ * (Navbar.module.css). The logo is part of the page, since an image file is
+ * drawn a moment after the page itself: it would blink on the way from one page
+ * to the next. The images in public/ are made from logo.svg. */
 export function Logo({ gapClass }: { gapClass?: string }) {
   return (
     <svg
@@ -134,22 +135,27 @@ export function Logo({ gapClass }: { gapClass?: string }) {
       aria-hidden="true"
     >
       <circle cx="32" cy="32" r="32" fill="var(--vw-sign)" />
-      <path d={LOGO_LINE} stroke="#fff" />
       <clipPath id="vw-logo-disc">
         <circle cx="32" cy="32" r="32" />
       </clipPath>
-      <g
-        className={gapClass}
-        stroke-dashoffset={254}
-        clip-path="url(#vw-logo-disc)"
-      >
+      <g className={gapClass} stroke="#fff" clip-path="url(#vw-logo-disc)">
+        <path
+          d={LOGO_LINE}
+          stroke-dasharray="51.62 101.19"
+          stroke-dashoffset={152.81}
+        />
         <path
           d={LOGO_LINE}
           stroke="var(--vw-sign)"
           stroke-width={6.75}
           stroke-dasharray="12 140.81"
+          stroke-dashoffset={254}
         />
-        <path d={LOGO_LINE} stroke="#fff" stroke-dasharray="24 128.81" />
+        <path
+          d={LOGO_LINE}
+          stroke-dasharray="101.19 51.62"
+          stroke-dashoffset={254}
+        />
       </g>
     </svg>
   );
