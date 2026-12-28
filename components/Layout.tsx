@@ -14,10 +14,10 @@ const NAV_LINKS = [
   { href: "/visa-bulletin", label: "Visa Bulletin" },
 ];
 
-/** The site's name, which leads to the home page and its timelines, and the
- * sections: under it on a phone, beside it from sm up. Where the sections do not fit (a phone
- * with large text), their strip scrolls sideways, and client/page.ts fades
- * the edge that has links past it. */
+/** The site's name, which leads to the home page and its timelines, Discord at
+ * the other end, and the sections: under them on a phone, between them from sm
+ * up. Where the sections do not fit (a phone with large text), their strip
+ * scrolls sideways, and client/page.ts fades the edge that has links past it. */
 function Header({ path }: { path: string }) {
   const current = (isCurrent: boolean) => (isCurrent ? "page" : undefined);
   return (
@@ -49,7 +49,6 @@ function Header({ path }: { path: string }) {
             </a>
           ))}
         </nav>
-        {/* on a phone, the footer has it */}
         <a
           className={`${nav.discord} ${classes.discord}`}
           target="_blank"

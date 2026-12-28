@@ -1,21 +1,27 @@
 /* The header scrolls away with the page: on a phone it takes two lines, the
- * name over the sections, so that nothing in it is small or hidden. */
+ * name and Discord over the sections, so that nothing in it is small or
+ * hidden. */
 .header {
   background: var(--vw-header);
 }
 
 .bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.5rem;
   max-width: 53rem;
   margin-inline: auto;
   padding: 0.5rem 1rem 0;
 }
 
 .sections {
-  justify-content: space-between;
+  order: 1;
+  flex-basis: 100%;
 }
 
 .discord {
-  display: none;
+  margin-left: auto;
 }
 
 .main {
@@ -79,24 +85,18 @@
 
 @media (min-width: 48em) {
   .bar {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
+    flex-wrap: nowrap;
     min-height: 4.25rem;
     padding: 0 1.5rem;
   }
 
   .sections {
-    justify-content: start;
+    order: 0;
+    flex-basis: auto;
   }
 
   .sections a {
     min-height: 4.25rem;
-  }
-
-  .discord {
-    display: inline-flex;
-    margin-left: auto;
   }
 
   .main {
