@@ -29,7 +29,7 @@ function Header({ path }: { path: string }) {
           aria-label="VisaWhen home"
           aria-current={current(path === "/")}
         >
-          <Logo />
+          <Logo gapClass={nav.gap} />
           <Wordmark />
         </a>
         <nav
