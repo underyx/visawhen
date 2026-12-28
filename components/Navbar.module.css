@@ -8,21 +8,27 @@
   text-decoration: none;
 }
 
-/* the logo's line is drawn again under the mouse: the V, then the W */
-@media (prefers-reduced-motion: no-preference) {
-  .brand:hover path[stroke="#fff"] {
-    stroke-dasharray: 110;
-    animation: draw 700ms ease-out backwards;
-  }
-
-  .brand:hover path[stroke="#fff"]:last-child {
-    animation-delay: 180ms;
-  }
+/* Under the mouse, the gap between the logo's V and W goes once around: along
+ * the line, off its end and in at its start (Logo in icons.tsx). It goes back
+ * the same way after, from wherever it is, so nothing jumps. It is a little
+ * wider meanwhile, to be seen at this size. */
+.gap {
+  stroke-dashoffset: 254;
+  transition: stroke-dashoffset 1.1s cubic-bezier(0.45, 0, 0.2, 1);
 }
 
-@keyframes draw {
-  from {
-    stroke-dashoffset: 110;
+.gap path:first-child {
+  transition: stroke-width 0.3s;
+}
+
+@media (hover: hover) {
+  .brand:hover .gap {
+    /* the line's length less */
+    stroke-dashoffset: 101.19;
+  }
+
+  .brand:hover .gap path:first-child {
+    stroke-width: 8.75;
   }
 }
 
