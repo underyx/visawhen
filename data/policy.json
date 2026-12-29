@@ -24,6 +24,33 @@
       "lastChecked": "2026-12-22"
     },
     {
+      "id": "havana-services-stopped",
+      "status": "official",
+      "title": "Visa services paused at this embassy",
+      "label": "Visa services paused",
+      "summary": "On December 28, 2026, the U.S. Embassy in Havana stopped its routine services, and Cuba told U.S. diplomats to leave. The embassy says it will contact people who had an appointment from December 28 to January 1, to give them a new date.",
+      "body": "On December 28, 2026, after U.S. military strikes in Havana, the U.S. Embassy there said that it could not offer routine consular services on December 28 and 29, or during the holidays through January 1, 2027. Visa appointments are a routine consular service. Emergency services for U.S. citizens are still available. The embassy said it will contact people to change the date of appointments that were planned for those days.\n\nOn the same day, Cuba said that it was ending diplomatic relations with the United States and that U.S. diplomats must leave the country. It did not say by what date. The State Department said it was talking with Cuba about how its staff would leave, if they have to.\n\nBy December 29, we found no State Department notice that says if the embassy will close, when visa services will start again, or if another embassy will take immigrant visa cases from Cuba. Check cu.usembassy.gov for the embassy's current status.\n\nThis is separate from Presidential Proclamation 10998, which has suspended immigrant visas and some other visas for citizens of Cuba since January 1, 2026.",
+      "scope": { "posts": ["havana"] },
+      "overridesSchedule": true,
+      "start": "2026-12-28",
+      "end": null,
+      "sources": [
+        {
+          "label": "U.S. Embassy in Cuba: Security Alert (December 28, 2026)",
+          "url": "https://cu.usembassy.gov/security-alert-u-s-embassy-havana-december-28-2026/"
+        },
+        {
+          "label": "Associated Press, via Santa Fe New Mexican: U.S. strikes Cuba in a major escalation leading to a diplomatic rupture (December 28, 2026)",
+          "url": "https://www.santafenewmexican.com/ap/international/u-s-strikes-cuba-in-a-major-escalation-leading-to-a-diplomatic-rupture/article_4e9caad2-6740-530d-a74c-c1859568e230.html"
+        },
+        {
+          "label": "ABC News, via ABC7 New York: live updates about the strikes on Cuba and the U.S. embassy staff (December 29, 2026)",
+          "url": "https://abc7ny.com/live-updates/us-launches-strike-cuba-trump-says-targeted-cuban-drones-missiles-havana/20201529/"
+        }
+      ],
+      "lastChecked": "2026-12-29"
+    },
+    {
       "id": "beirut-limited-services",
       "status": "official",
       "title": "Visa services may still be limited",
