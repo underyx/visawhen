@@ -1,6 +1,5 @@
 import { Alert, type AlertProps, VisuallyHidden } from "./ui";
 import { HourglassIcon } from "./icons";
-import classes from "./TemporaryNotice.module.css";
 
 /** What the hourglass stands for, for screen readers and as its tooltip */
 const MEANING = "For now, from our reading of the numbers:";
@@ -17,12 +16,7 @@ export default function TemporaryNotice({ children, ...props }: AlertProps) {
       role="note"
       icon={
         <span title={MEANING} style={{ display: "flex" }}>
-          <HourglassIcon
-            width={22}
-            height={22}
-            className={classes.hourglass}
-            data-moves=""
-          />
+          <HourglassIcon width={22} height={22} />
         </span>
       }
       {...props}
