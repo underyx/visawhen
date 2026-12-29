@@ -464,6 +464,40 @@
       "lastChecked": "2026-12-29"
     },
     {
+      "id": "uscis-unlawful-presence-travel-2026",
+      "status": "official",
+      "title": "Travel can now block your green card",
+      "label": "Travel can block a green card",
+      "summary": "If you stayed in the U.S. for more than 180 days without legal status, leaving the country can now block your green card for 3 or 10 years. This is true even if you have advance parole (a travel permit). Talk to an immigration lawyer before you travel.",
+      "body": "This applies if you leave the United States on or after August 14, 2026. If you had more than 180 days but less than 1 year of unlawful presence (time in the U.S. without legal status) in one stay, you can be blocked for 3 years after you leave. If you had 1 year or more, you can be blocked for 10 years.\n\nBefore this change, a trip with advance parole did not count as leaving for these rules. On August 13, 2026, the Board of Immigration Appeals (the top immigration court inside the Justice Department) decided that it does count. The case is called Matter of Delcarmen-Lara. On December 18, 2026, USCIS published guidance that follows this decision. USCIS also uses it for people who travel with a Temporary Protected Status (TPS) travel document.\n\nTrips that began before August 14, 2026 follow the old rule.\n\nSome time does not count as unlawful presence. USCIS says that the count stops while a correctly filed Form I-485 is pending, but days before you filed can still count. Time before you turned 18 also does not count. Some people can ask for a waiver (permission to get a green card anyway). An immigration lawyer can tell you if this applies to you.",
+      "scope": {
+        "pages": [
+          "/uscis/i-485",
+          "/timeline/spouse-in-us",
+          "/timeline/fiance",
+          "/timeline/employment",
+          "/timeline/other-family"
+        ]
+      },
+      "start": "2026-08-14",
+      "end": null,
+      "sources": [
+        {
+          "label": "USCIS: Unlawful Presence and Inadmissibility",
+          "url": "https://www.uscis.gov/laws-and-policy/other-resources/unlawful-presence-and-inadmissibility"
+        },
+        {
+          "label": "USCIS Policy Manual, Volume 8, Part O, Chapter 5: Determining Admissibility",
+          "url": "https://www.uscis.gov/policy-manual/volume-8-part-o-chapter-5"
+        },
+        {
+          "label": "USCIS Policy Alert: Unlawful Presence Grounds of Inadmissibility (Dec 18, 2026)",
+          "url": "https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261218-UnlawfulPresence.pdf"
+        }
+      ],
+      "lastChecked": "2026-12-29"
+    },
+    {
       "id": "n-400-edition-2027",
       "status": "official",
       "title": "The old edition of Form N-400 ends on January 19, 2027",
