@@ -31,6 +31,7 @@ import { Head, useToday } from "../context";
 import { NvcChart } from "../islands";
 import type { Page } from "../render";
 import { Anchor, Stack, Text, Title } from "../../components/ui";
+import classes from "./nvc.module.css";
 
 // The page's sign has NVC's three times, and when NVC will most likely review
 // documents submitted today. The notices and who the times are for come after
@@ -120,16 +121,50 @@ function QueueStat({
   return <Stat label={label} value={formatDays(days)} line={line} />;
 }
 
-/** What it means that a queue has stalled (getStall): the time it shows is
- * only how much older the queue got, and goes on growing */
-function StallNotice({ queue: { label, series, at, now } }: { queue: Queue }) {
-  const stall = getStall(series);
-  if (stall === null) return null;
+/** What it means that queues have stalled (getStall): the time each shows is
+ * only how much older the queue got, and goes on growing. One notice for all
+ * of them, as NVC tends to pause everything at once, over a holiday say. */
+function StallNotice({ queues }: { queues: Queue[] }) {
+  const stalled = queues.flatMap((queue) => {
+    const stall = getStall(queue.series);
+    if (stall === null) return [];
+    return [
+      {
+        ...queue,
+        since: formatMonthDay(stall.from[0]),
+        reached: formatMonthDay(front(stall.to)),
+      },
+    ];
+  });
+  if (stalled.length === 0) return null;
+  const [first, ...others] = stalled;
+  if (others.length === 0)
+    return (
+      <TemporaryNotice title={`${first.label} has stopped moving`}>
+        Since {first.since}, NVC has not moved past {first.at} around{" "}
+        {first.reached}. {first.now} will take longer than{" "}
+        {formatDays(latest(first.series)[1])}.
+      </TemporaryNotice>
+    );
+  const together = others.every(({ since }) => since === first.since);
   return (
-    <TemporaryNotice title={`${label} has stopped moving`}>
-      Since {formatMonthDay(stall.from[0])}, NVC has not moved past {at} around{" "}
-      {formatMonthDay(front(stall.to))}. {now} will take longer than{" "}
-      {formatDays(latest(series)[1])}.
+    <TemporaryNotice
+      title={
+        stalled.length === queues.length
+          ? "NVC has stopped moving"
+          : "Parts of NVC have stopped moving"
+      }
+    >
+      {together && `Since ${first.since}, `}NVC has not moved past:
+      <ul className={classes.stalled}>
+        {stalled.map(({ label, at, since, reached }) => (
+          <li key={label}>
+            {at} around {reached}
+            {!together && `, since ${since}`}
+          </li>
+        ))}
+      </ul>
+      New ones will take longer than the times above.
     </TemporaryNotice>
   );
 }
@@ -405,9 +440,7 @@ function Nvc({ data }: Props) {
               ))}
             </Stats>
           </Sign>
-          {queues.map((queue) => (
-            <StallNotice key={queue.label} queue={queue} />
-          ))}
+          <StallNotice queues={queues} />
           {estimate !== null && (
             <MoreDetails label="How we worked this out">
               {estimate.gap && (
