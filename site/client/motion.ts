@@ -20,27 +20,6 @@ export function startMotion() {
   });
 }
 
-/** Whether something that moves once in a visit has */
-let moved = false;
-
-const seen = new IntersectionObserver((entries) => {
-  for (const { isIntersecting, target } of entries) {
-    if (!isIntersecting) continue;
-    seen.unobserve(target);
-    if (target.getAttribute("data-moves") === "once") {
-      if (moved) continue;
-      moved = true;
-    }
-    move(target);
-  }
-});
-
-/** Has what a page has to move when it is first seen (data-moves) do so */
-export function watch() {
-  for (const element of document.querySelectorAll("[data-moves]"))
-    seen.observe(element);
-}
-
 /** The words of the answers on the screen (SignAnswer) */
 function words(main: HTMLElement): HTMLElement[] {
   return [

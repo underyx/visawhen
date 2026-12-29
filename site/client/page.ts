@@ -5,7 +5,7 @@
 // next page (navigate.ts). It is small, so that what is on the screen answers
 // as soon as the page's HTML has arrived.
 
-import { startMotion, watch } from "./motion";
+import { startMotion } from "./motion";
 import { startNavigation } from "./navigate";
 import { setSwitch, startTheme } from "./theme";
 
@@ -204,7 +204,6 @@ function arrive(again: boolean) {
   setSwitch();
   if (again) return;
   fadeStrip();
-  watch();
   for (const island of document.querySelectorAll("[data-island]"))
     near.observe(island);
 }

@@ -58,22 +58,6 @@ export function HourglassIcon(props: IconProps) {
   );
 }
 
-/** A plane from above, on its way to the right */
-export function PlaneIcon(props: IconProps) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      focusable="false"
-      {...props}
-    >
-      <path d="M22.5 12c0-.9-1.3-1.6-3-1.6h-4.6L9.6 2.5H7.4l2.5 7.9H5.4L3.6 8H1.9l1 4-1 4h1.7l1.8-2.4h4.5l-2.5 7.9h2.2l5.3-7.9h4.6c1.7 0 3-.7 3-1.6z" />
-    </svg>
-  );
-}
-
 /** For finding where the visitor is */
 export function LocateIcon(props: IconProps) {
   return (
